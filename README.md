@@ -2,6 +2,17 @@
 
 A comprehensive peer-to-peer marketplace built specifically for EKSU students to buy and sell items, find hostels, connect with services, and more.
 
+## Codebase Statistics
+
+| Category | Lines of Code |
+|----------|---------------|
+| **Total** | **~96,593** |
+| Server (Backend) | 24,975 |
+| Client (Frontend) | 66,998 |
+| Shared (Types/Schemas) | 4,620 |
+
+> For detailed file structure, see [STRUCTURE.md](./STRUCTURE.md)
+
 ## Features
 
 - **Student Verification**: NIN-based identity verification with selfie matching
@@ -172,21 +183,42 @@ FRONTEND_URL=https://your-app-domain.com
 ## Project Structure
 
 ```
-├── client/              # React frontend
-│   ├── src/
-│   │   ├── pages/      # Route pages
-│   │   ├── components/ # Reusable components
-│   │   └── lib/        # Utilities
-├── server/             # Express backend
-│   ├── index.ts        # Server entry
-│   ├── routes.ts       # API routes
-│   ├── storage.ts      # Database interface
-│   ├── squad.ts        # Squad payment integration
-│   └── replitAuth.ts   # Authentication
-├── shared/             # Shared types & schemas
-│   └── schema.ts       # Database schema & Zod schemas
-└── uploads/            # User uploaded images
+├── client/                  # React Frontend (66,998 lines)
+│   └── src/
+│       ├── pages/          # 27+ modular page directories
+│       │   ├── admin/      # Admin dashboard
+│       │   ├── messages/   # Real-time chat
+│       │   ├── vtu/        # VTU services
+│       │   ├── wallet/     # Wallet & transactions
+│       │   └── ...         # Each with components/, hooks/
+│       ├── components/     # Reusable UI components
+│       │   ├── features/   # Feature components
+│       │   ├── layout/     # Header, BottomNav, etc.
+│       │   ├── modals/     # Modal dialogs
+│       │   └── ui/         # Shadcn base components
+│       ├── hooks/          # Custom React hooks
+│       └── lib/            # Utilities
+├── server/                  # Express Backend (24,975 lines)
+│   ├── routes/             # 26 API route modules
+│   │   ├── auth/           # Authentication
+│   │   ├── products/       # Marketplace
+│   │   ├── vtu/            # VTU services
+│   │   ├── wallet/         # Payments
+│   │   └── ...             # Each domain separate
+│   ├── storage/            # Database access layer
+│   │   ├── interface.ts    # IStorage interface
+│   │   └── */              # Domain-specific storage
+│   ├── services/           # Business logic
+│   ├── integrations/       # Third-party APIs
+│   ├── routes.ts           # Main router (barrel export)
+│   └── storage.ts          # Storage re-export
+├── shared/                  # Shared Types (4,620 lines)
+│   ├── schemas/            # 22 schema domains
+│   └── schema.ts           # Barrel export
+└── uploads/                 # User uploaded files
 ```
+
+> See [STRUCTURE.md](./STRUCTURE.md) for complete documentation
 
 ---
 
