@@ -1,7 +1,7 @@
 # EKSU Campus Marketplace
 
 A comprehensive peer-to-peer marketplace built specifically for EKSU students to buy and sell items, find hostels, connect with services, and more.
-
+![TypeScript code with line numbers]([https://github.com/YOUR_USERNAME/YOUR_REPO](https://github.com/OptionsTradingUni/Eksu-digital-marketplace)/blob/main/src/index.ts?plain=1#L10-L25)
 ## Codebase Statistics
 
 | Category | Lines of Code |
