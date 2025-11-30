@@ -17,6 +17,7 @@ import {
   cartItems,
   passwordResetTokens,
   users,
+  products,
   type Review,
   type InsertReview,
   type Watchlist,
@@ -37,6 +38,7 @@ import {
   type RewardPoints,
   type BillPayment,
   type CartItem,
+  type Product,
   type PasswordResetToken,
   type User,
 } from "../../../shared/schema";
@@ -442,12 +444,17 @@ export class MiscStorage {
       .orderBy(desc(billPayments.createdAt));
   }
 
-  async getCartItems(userId: string): Promise<CartItem[]> {
-    return await db
+  async getCartItems(userId: string): Promise<(CartItem & { product: Product })[]> {
+    const results = await db
       .select()
       .from(cartItems)
+      .leftJoin(products, eq(cartItems.productId, products.id))
       .where(eq(cartItems.userId, userId))
       .orderBy(desc(cartItems.createdAt));
+    
+    return results
+      .filter(r => r.cart_items && r.products)
+      .map(r => ({ ...r.cart_items!, product: r.products! }));
   }
 
   async addToCart(data: { userId: string; productId: string; quantity?: number }): Promise<CartItem> {
