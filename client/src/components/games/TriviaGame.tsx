@@ -719,7 +719,7 @@ export default function TriviaGame({ stake, onGameEnd, isPractice }: TriviaGameP
                   <span>Stake</span>
                 </div>
                 <Badge className="bg-green-500/20 text-green-600 dark:text-green-400 border-0">
-                  {stake} NGN
+                  {stake} tokens
                 </Badge>
               </div>
             )}
@@ -839,7 +839,7 @@ export default function TriviaGame({ stake, onGameEnd, isPractice }: TriviaGameP
             <div className="flex items-center gap-2">
               {!isPractice && (
                 <Badge variant="secondary" className="text-xs">
-                  {stake} NGN
+                  {stake} tokens
                 </Badge>
               )}
               {isPractice && (
@@ -1127,10 +1127,10 @@ export default function TriviaGame({ stake, onGameEnd, isPractice }: TriviaGameP
                 >
                   <p className="text-sm font-medium">
                     {winner === "player" 
-                      ? `You earned ${Math.floor(stake * 2 * 0.95)} NGN!` 
+                      ? `You earned ${Math.round(stake * 2 * 0.95)} tokens!` 
                       : winner === "tie"
                       ? "Stakes returned to wallet."
-                      : `You lost ${stake} NGN.`}
+                      : `You lost ${stake} tokens.`}
                   </p>
                 </motion.div>
               )}

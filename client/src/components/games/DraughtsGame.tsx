@@ -484,7 +484,7 @@ export default function DraughtsGame({ stake, onGameEnd, isPractice }: DraughtsG
           
           {!isPractice && (
             <div className="p-3 bg-amber-500/10 rounded-lg text-center">
-              <p className="text-sm"><span className="font-semibold">Stake:</span> {stake.toLocaleString()} NGN</p>
+              <p className="text-sm"><span className="font-semibold">Stake:</span> {stake.toLocaleString()} tokens</p>
             </div>
           )}
           
@@ -507,7 +507,7 @@ export default function DraughtsGame({ stake, onGameEnd, isPractice }: DraughtsG
               Draughts
             </CardTitle>
             <div className="flex items-center gap-2">
-              {!isPractice && <Badge variant="secondary">{stake.toLocaleString()} NGN</Badge>}
+              {!isPractice && <Badge variant="secondary">{stake.toLocaleString()} tokens</Badge>}
               <Badge variant={currentPlayer === "player" ? "default" : "outline"}>
                 {currentPlayer === "player" ? <><User className="h-3 w-3 mr-1" />Your Turn</> : <><Bot className="h-3 w-3 mr-1" />AI Turn</>}
               </Badge>
@@ -559,7 +559,7 @@ export default function DraughtsGame({ stake, onGameEnd, isPractice }: DraughtsG
                 </p>
                 {!isPractice && (
                   <p className={`font-semibold ${winner === "player" ? "text-green-600" : "text-red-600"}`}>
-                    {winner === "player" ? `+${(stake * 0.95 * 2).toLocaleString()} NGN` : `-${stake.toLocaleString()} NGN`}
+                    {winner === "player" ? `+${Math.round(stake * 0.95 * 2).toLocaleString()} tokens` : `-${stake.toLocaleString()} tokens`}
                   </p>
                 )}
                 <div className="flex gap-2 justify-center flex-wrap">

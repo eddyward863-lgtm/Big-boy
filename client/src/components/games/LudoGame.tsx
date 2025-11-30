@@ -749,7 +749,7 @@ export default function LudoGame({ stake, onGameEnd, isPractice }: LudoGameProps
                 Ludo
                 {!isPractice && (
                   <Badge variant="secondary" className="text-xs">
-                    Stake: {stake} NGN
+                    Stake: {stake} tokens
                   </Badge>
                 )}
                 {isPractice && (
@@ -780,7 +780,7 @@ export default function LudoGame({ stake, onGameEnd, isPractice }: LudoGameProps
               Ludo
               {!isPractice && (
                 <Badge variant="secondary" className="text-xs">
-                  Stake: {stake} NGN
+                  Stake: {stake} tokens
                 </Badge>
               )}
               {isPractice && (
@@ -866,8 +866,8 @@ export default function LudoGame({ stake, onGameEnd, isPractice }: LudoGameProps
               {!isPractice && (
                 <p className="text-sm text-muted-foreground">
                   {winner === "player" 
-                    ? `You earned ${(stake * 2 * 0.95).toLocaleString()} NGN!` 
-                    : `You lost ${stake.toLocaleString()} NGN.`}
+                    ? `You earned ${Math.round(stake * 2 * 0.95).toLocaleString()} tokens!` 
+                    : `You lost ${stake.toLocaleString()} tokens.`}
                 </p>
               )}
               <Button onClick={resetGame} variant="outline" size="lg" className="shadow-md" data-testid="button-play-again">

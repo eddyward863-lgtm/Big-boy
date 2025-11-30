@@ -11,6 +11,7 @@ import { ConfessionsStorage } from "./social/confessions.storage";
 import { CommunitiesStorage } from "./social/communities.storage";
 import { MiscStorage } from "./misc/misc.storage";
 import { AdminStorage } from "./admin/admin.storage";
+import { TokensStorage } from "./tokens/tokens.storage";
 import { db } from "../db";
 import {
   users,
@@ -162,6 +163,7 @@ export class DatabaseStorage implements IStorage {
   private communitiesStorage = new CommunitiesStorage();
   private miscStorage = new MiscStorage();
   private adminStorage = new AdminStorage();
+  private tokensStorage = new TokensStorage();
 
   // ==================== USER OPERATIONS ====================
   async getUser(id: string) { return this.usersStorage.getUser(id); }
@@ -850,6 +852,63 @@ export class DatabaseStorage implements IStorage {
   async getResellerCustomers(siteId: string): Promise<ResellerCustomer[]> { return []; }
   async createResellerWithdrawal(data: any): Promise<ResellerWithdrawal> { throw new Error('Not implemented'); }
   async getResellerWithdrawals(siteId: string): Promise<ResellerWithdrawal[]> { return []; }
+
+  // ==================== TOKEN WALLET OPERATIONS ====================
+  async getOrCreateTokenWallet(userId: string) { return this.tokensStorage.getOrCreateTokenWallet(userId); }
+  async getTokenWallet(userId: string) { return this.tokensStorage.getTokenWallet(userId); }
+  async getTokenWalletById(walletId: string) { return this.tokensStorage.getTokenWalletById(walletId); }
+  async updateTokenBalance(userId: string, amount: number, type: 'add' | 'subtract', updateStats?: any) {
+    return this.tokensStorage.updateTokenBalance(userId, amount, type, updateStats);
+  }
+  async depositTokens(userId: string, amount: number, description?: string) {
+    return this.tokensStorage.depositTokens(userId, amount, description);
+  }
+  async createTokenTransaction(transaction: any) { return this.tokensStorage.createTokenTransaction(transaction); }
+  async getUserTokenTransactions(walletId: string, limit?: number) {
+    return this.tokensStorage.getUserTokenTransactions(walletId, limit);
+  }
+
+  // ==================== GIFT OPERATIONS ====================
+  async getGiftItems(category?: string) { return this.tokensStorage.getGiftItems(category); }
+  async getGiftItem(giftItemId: string) { return this.tokensStorage.getGiftItem(giftItemId); }
+  async sendGift(senderId: string, recipientId: string, giftItemId: string, message?: string, isAnonymous?: boolean) {
+    return this.tokensStorage.sendGift(senderId, recipientId, giftItemId, message, isAnonymous);
+  }
+  async getReceivedGifts(userId: string, limit?: number) { return this.tokensStorage.getReceivedGifts(userId, limit); }
+  async getSentGifts(userId: string, limit?: number) { return this.tokensStorage.getSentGifts(userId, limit); }
+
+  // ==================== CREATOR CASHOUT OPERATIONS ====================
+  async requestCashout(userId: string, tokenAmount: number, bankName: string, accountNumber: string, accountName: string) {
+    return this.tokensStorage.requestCashout(userId, tokenAmount, bankName, accountNumber, accountName);
+  }
+  async getUserCashouts(userId: string) { return this.tokensStorage.getUserCashouts(userId); }
+  async getPendingCashouts() { return this.tokensStorage.getPendingCashouts(); }
+  async processCashout(cashoutId: string, adminId: string, status: 'completed' | 'rejected', adminNote?: string, paymentReference?: string) {
+    return this.tokensStorage.processCashout(cashoutId, adminId, status, adminNote, paymentReference);
+  }
+
+  // ==================== GAME TOKEN OPERATIONS ====================
+  async gameStake(userId: string, amount: number, gameType: string, gameId: string) {
+    return this.tokensStorage.gameStake(userId, amount, gameType, gameId);
+  }
+  async gameWin(userId: string, amount: number, gameType: string, gameId: string) {
+    return this.tokensStorage.gameWin(userId, amount, gameType, gameId);
+  }
+  async gameLoss(userId: string, amount: number, gameType: string, gameId: string) {
+    return this.tokensStorage.gameLoss(userId, amount, gameType, gameId);
+  }
+  async vtuPurchase(userId: string, amount: number, description: string) {
+    return this.tokensStorage.vtuPurchase(userId, amount, description);
+  }
+  async adminCreditTokens(userId: string, amount: number, adminId: string, reason: string) {
+    return this.tokensStorage.adminCreditTokens(userId, amount, adminId, reason);
+  }
+  async adminDebitTokens(userId: string, amount: number, adminId: string, reason: string) {
+    return this.tokensStorage.adminDebitTokens(userId, amount, adminId, reason);
+  }
+  async bonusTokens(userId: string, amount: number, reason: string) {
+    return this.tokensStorage.bonusTokens(userId, amount, reason);
+  }
 }
 
 export const storage = new DatabaseStorage();

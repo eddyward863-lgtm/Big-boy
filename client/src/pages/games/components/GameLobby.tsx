@@ -47,7 +47,7 @@ export function UserWaitingGames({ games, onCancelGame, cancelPending }: UserWai
                 <p className="font-medium">Waiting for opponent...</p>
                 <div className="flex items-center gap-2">
                   <Badge variant="secondary" className="text-xs">
-                    {parseInt(game.stakeAmount).toLocaleString()} NGN
+                    {parseInt(game.stakeAmount).toLocaleString()} tokens
                   </Badge>
                   <Badge variant="outline" className="text-xs">
                     <Users className="h-3 w-3 mr-1" />
@@ -69,7 +69,7 @@ export function UserWaitingGames({ games, onCancelGame, cancelPending }: UserWai
                 <AlertDialogHeader>
                   <AlertDialogTitle>Cancel Game?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Your stake of {parseInt(game.stakeAmount).toLocaleString()} NGN will be refunded to your wallet.
+                    Your stake of {parseInt(game.stakeAmount).toLocaleString()} tokens will be refunded to your wallet.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -162,14 +162,14 @@ export function AvailableLobbies({
                     <div className="flex items-center gap-2 flex-wrap">
                       <Badge variant="secondary" className="text-xs">
                         <Coins className="h-3 w-3 mr-1" />
-                        {parseInt(game.stakeAmount).toLocaleString()} NGN
+                        {parseInt(game.stakeAmount).toLocaleString()} tokens
                       </Badge>
                       <Badge variant="outline" className="text-xs">
                         <Users className="h-3 w-3 mr-1" />
                         Multi
                       </Badge>
                       <span className="text-xs text-green-600 font-medium">
-                        Win: {(parseFloat(game.stakeAmount) * 2 * winMultiplier).toLocaleString()} NGN
+                        Win: {Math.round(parseFloat(game.stakeAmount) * 2 * winMultiplier).toLocaleString()} tokens
                       </span>
                     </div>
                   </div>

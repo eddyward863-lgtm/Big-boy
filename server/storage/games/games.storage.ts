@@ -18,9 +18,12 @@ import {
 } from "../../../shared/schema";
 import { eq, and, or, desc, sql } from "drizzle-orm";
 
+type TransactionClient = typeof db;
+
 export class GamesStorage {
-  async createGame(game: { gameType: string; player1Id: string; stakeAmount: string; mode?: string }): Promise<Game> {
-    const [created] = await db.insert(games).values({
+  async createGame(game: { gameType: string; player1Id: string; stakeAmount: string; mode?: string }, tx?: TransactionClient): Promise<Game> {
+    const conn = tx ?? db;
+    const [created] = await conn.insert(games).values({
       gameType: game.gameType as any,
       player1Id: game.player1Id,
       stakeAmount: game.stakeAmount,
@@ -87,8 +90,9 @@ export class GamesStorage {
       .orderBy(desc(games.createdAt));
   }
 
-  async joinGame(gameId: string, player2Id: string): Promise<Game> {
-    const [game] = await db
+  async joinGame(gameId: string, player2Id: string, tx?: TransactionClient): Promise<Game> {
+    const conn = tx ?? db;
+    const [game] = await conn
       .select()
       .from(games)
       .where(eq(games.id, gameId));
@@ -105,7 +109,7 @@ export class GamesStorage {
       throw new Error("Cannot join your own game");
     }
 
-    const [updated] = await db
+    const [updated] = await conn
       .update(games)
       .set({
         player2Id,
@@ -135,8 +139,9 @@ export class GamesStorage {
     return updated;
   }
 
-  async completeGame(gameId: string, winnerId: string): Promise<Game> {
-    const [updated] = await db
+  async completeGame(gameId: string, winnerId: string, tx?: TransactionClient): Promise<Game> {
+    const conn = tx ?? db;
+    const [updated] = await conn
       .update(games)
       .set({
         status: "completed",
@@ -153,8 +158,9 @@ export class GamesStorage {
     return updated;
   }
 
-  async cancelGame(gameId: string): Promise<Game> {
-    const [updated] = await db
+  async cancelGame(gameId: string, tx?: TransactionClient): Promise<Game> {
+    const conn = tx ?? db;
+    const [updated] = await conn
       .update(games)
       .set({
         status: "cancelled",

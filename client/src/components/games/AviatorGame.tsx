@@ -349,7 +349,7 @@ export default function AviatorGame({ stake, onGameEnd, isPractice }: AviatorGam
                 <div className="flex items-center justify-between gap-4 p-3 bg-primary/10 rounded-md">
                   <span className="text-sm font-medium">Stake Amount</span>
                   <Badge variant="secondary" data-testid="badge-stake">
-                    {stake.toLocaleString()} NGN
+                    {stake.toLocaleString()} tokens
                   </Badge>
                 </div>
               )}
@@ -491,7 +491,7 @@ export default function AviatorGame({ stake, onGameEnd, isPractice }: AviatorGam
                   <span className="text-sm font-medium">Potential Win</span>
                 </div>
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400" data-testid="text-potential-win">
-                  {potentialWinnings.toLocaleString()} NGN
+                  {potentialWinnings.toLocaleString()} tokens
                 </p>
               </div>
               <div className="p-4 bg-muted/30 rounded-md text-center">
@@ -512,7 +512,7 @@ export default function AviatorGame({ stake, onGameEnd, isPractice }: AviatorGam
               data-testid="button-cash-out"
             >
               <Zap className="h-5 w-5 mr-2" />
-              Cash Out @ {formatMultiplier(currentMultiplier)} ({potentialWinnings.toLocaleString()} NGN)
+              Cash Out @ {formatMultiplier(currentMultiplier)} ({potentialWinnings.toLocaleString()} tokens)
             </Button>
           </CardContent>
         </Card>
@@ -568,7 +568,7 @@ export default function AviatorGame({ stake, onGameEnd, isPractice }: AviatorGam
                 <p className="text-muted-foreground">
                   {isPractice 
                     ? `Great timing! You cashed out at ${formatMultiplier(cashedOutAt || 1)}`
-                    : `You won ${calculatePotentialWinnings(stake, cashedOutAt || 1).toLocaleString()} NGN!`
+                    : `You won ${calculatePotentialWinnings(stake, cashedOutAt || 1).toLocaleString()} tokens!`
                   }
                 </p>
               </div>
@@ -586,7 +586,7 @@ export default function AviatorGame({ stake, onGameEnd, isPractice }: AviatorGam
                 <p className="text-muted-foreground">
                   {isPractice 
                     ? `The plane crashed at ${formatMultiplier(crashPoint || 1)}. Better luck next time!`
-                    : `You lost ${stake.toLocaleString()} NGN. The plane crashed at ${formatMultiplier(crashPoint || 1)}`
+                    : `You lost ${stake.toLocaleString()} tokens. The plane crashed at ${formatMultiplier(crashPoint || 1)}`
                   }
                 </p>
               </div>
@@ -611,7 +611,7 @@ export default function AviatorGame({ stake, onGameEnd, isPractice }: AviatorGam
                     {formatMultiplier(cashedOutAt)}
                   </p>
                   <p className="text-sm text-green-600">
-                    +{calculatePotentialWinnings(stake, cashedOutAt).toLocaleString()} NGN
+                    +{calculatePotentialWinnings(stake, cashedOutAt).toLocaleString()} tokens
                   </p>
                 </div>
               ) : (
@@ -620,7 +620,7 @@ export default function AviatorGame({ stake, onGameEnd, isPractice }: AviatorGam
                     {formatMultiplier(crashPoint || 1)}
                   </p>
                   <p className="text-sm text-red-500">
-                    -{stake.toLocaleString()} NGN
+                    -{stake.toLocaleString()} tokens
                   </p>
                 </div>
               )}

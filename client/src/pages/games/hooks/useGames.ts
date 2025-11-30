@@ -2,9 +2,19 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { Game, User as UserType, Wallet } from "@shared/schema";
+import type { Game, User as UserType } from "@shared/schema";
 import type { GameType, GameMode, SinglePlayerMode, GameWithPlayer, ActiveGame } from "../types";
 import { GAME_INFO, ALL_GAME_TYPES } from "../constants";
+
+interface TokenWallet {
+  id: string;
+  userId: string;
+  balance: number;
+  totalEarned: number;
+  totalSpent: number;
+  totalGifted: number;
+  totalReceived: number;
+}
 
 export function useGames() {
   const { toast } = useToast();
@@ -21,8 +31,8 @@ export function useGames() {
   const [singlePlayerGameInProgress, setSinglePlayerGameInProgress] = useState(false);
   const [activeGame, setActiveGame] = useState<ActiveGame | null>(null);
 
-  const { data: wallet, isLoading: walletLoading } = useQuery<Wallet>({
-    queryKey: ["/api/wallet"],
+  const { data: wallet, isLoading: walletLoading } = useQuery<TokenWallet>({
+    queryKey: ["/api/tokens/wallet"],
   });
 
   const { data: availableGames, isLoading: gamesLoading } = useQuery<GameWithPlayer[]>({
@@ -46,10 +56,10 @@ export function useGames() {
     onSuccess: (game) => {
       toast({
         title: "Game Created",
-        description: `Waiting for opponent to join. Stake: ${game.stakeAmount} NGN`,
+        description: `Waiting for opponent to join. Stake: ${game.stakeAmount} tokens`,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/games"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/wallet"] });
       setCreateDialogOpen(false);
     },
     onError: (error: Error) => {
@@ -72,7 +82,7 @@ export function useGames() {
         description: "Game starting now!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/games"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/wallet"] });
       setCurrentPlayingGame(game);
       setGameInProgress(true);
     },
@@ -93,10 +103,10 @@ export function useGames() {
     onSuccess: () => {
       toast({
         title: "Game Cancelled",
-        description: "Your stake has been refunded",
+        description: "Your tokens have been refunded",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/games"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/wallet"] });
     },
     onError: (error: Error) => {
       toast({
@@ -116,7 +126,7 @@ export function useGames() {
       if (data.game.winnerId === user?.id) {
         toast({
           title: "You Won!",
-          description: `You earned ${data.winnings.toFixed(2)} NGN`,
+          description: `You earned ${Math.round(data.winnings).toLocaleString()} tokens`,
         });
       } else {
         toast({
@@ -125,7 +135,7 @@ export function useGames() {
         });
       }
       queryClient.invalidateQueries({ queryKey: ["/api/games"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/wallet"] });
       queryClient.invalidateQueries({ queryKey: ["/api/games/history"] });
       setGameInProgress(false);
       setCurrentPlayingGame(null);
@@ -141,12 +151,12 @@ export function useGames() {
 
   const handleCreateGame = () => {
     const stakeNum = parseFloat(selectedStake);
-    const walletBalance = parseFloat(wallet?.balance || "0");
+    const walletBalance = wallet?.balance || 0;
 
     if (walletBalance < stakeNum) {
       toast({
-        title: "Insufficient Balance",
-        description: `You need ${selectedStake} NGN but have ${wallet?.balance || 0} NGN`,
+        title: "Insufficient Tokens",
+        description: `You need ${stakeNum.toLocaleString()} tokens but have ${walletBalance.toLocaleString()} tokens`,
         variant: "destructive",
       });
       return;
@@ -165,12 +175,12 @@ export function useGames() {
 
   const handleJoinGame = (game: GameWithPlayer) => {
     const stakeNum = parseFloat(game.stakeAmount);
-    const walletBalance = parseFloat(wallet?.balance || "0");
+    const walletBalance = wallet?.balance || 0;
 
     if (walletBalance < stakeNum) {
       toast({
-        title: "Insufficient Balance",
-        description: `You need ${game.stakeAmount} NGN but have ${wallet?.balance || 0} NGN`,
+        title: "Insufficient Tokens",
+        description: `You need ${stakeNum.toLocaleString()} tokens but have ${walletBalance.toLocaleString()} tokens`,
         variant: "destructive",
       });
       return;
@@ -190,12 +200,12 @@ export function useGames() {
 
   const handleStartChallenge = () => {
     const stakeNum = parseFloat(selectedStake);
-    const walletBalance = parseFloat(wallet?.balance || "0");
+    const walletBalance = wallet?.balance || 0;
 
     if (walletBalance < stakeNum) {
       toast({
-        title: "Insufficient Balance",
-        description: `You need ${selectedStake} NGN but have ${wallet?.balance || 0} NGN`,
+        title: "Insufficient Tokens",
+        description: `You need ${stakeNum.toLocaleString()} tokens but have ${walletBalance.toLocaleString()} tokens`,
         variant: "destructive",
       });
       return;
@@ -221,7 +231,7 @@ export function useGames() {
       toast({
         title: won ? "Practice Complete - You Won!" : "Practice Complete",
         description: won 
-          ? `Great job! You beat the AI${score ? ` with a score of ${score}` : ""}. No stakes in practice mode.`
+          ? `Great job! You beat the AI${score ? ` with a score of ${score}` : ""}. No tokens at stake in practice mode.`
           : "Keep practicing! The AI won this round.",
       });
     } else {
@@ -229,16 +239,16 @@ export function useGames() {
         const winnings = stakeNum * 2 * winMultiplier;
         toast({
           title: "Challenge Won!",
-          description: `You beat the AI and earned ${winnings.toLocaleString()} NGN!`,
+          description: `You beat the AI and earned ${Math.round(winnings).toLocaleString()} tokens!`,
         });
       } else {
         toast({
           title: "Challenge Lost",
-          description: `The AI won this round. You lost ${stakeNum.toLocaleString()} NGN.`,
+          description: `The AI won this round. You lost ${stakeNum.toLocaleString()} tokens.`,
           variant: "destructive",
         });
       }
-      queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/wallet"] });
       queryClient.invalidateQueries({ queryKey: ["/api/games/history"] });
     }
   };

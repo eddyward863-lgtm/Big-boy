@@ -122,7 +122,7 @@ export function SinglePlayerGameDialog({
             <span className="text-sm">
               {singlePlayerMode === "practice" 
                 ? "This is just practice - no stakes!" 
-                : `Stakes: ${parseInt(selectedStake).toLocaleString()} NGN`
+                : `Stakes: ${parseInt(selectedStake).toLocaleString()} tokens`
               }
             </span>
           </p>
@@ -204,7 +204,7 @@ export function GameHistory({ games, isLoading, userId }: GameHistoryProps) {
                     </Badge>
                   )}
                   <p className="text-xs text-muted-foreground mt-1">
-                    {parseInt(game.stakeAmount).toLocaleString()} NGN
+                    {parseInt(game.stakeAmount).toLocaleString()} tokens
                   </p>
                 </div>
               </CardContent>
@@ -243,7 +243,7 @@ export function ActiveGameBackButton({
           {gameInfo.name}
         </Badge>
         <Badge variant={isPractice ? "outline" : "default"}>
-          {isPractice ? "Practice" : `${stake.toLocaleString()} NGN`}
+          {isPractice ? "Practice" : `${stake.toLocaleString()} tokens`}
         </Badge>
       </div>
     </div>

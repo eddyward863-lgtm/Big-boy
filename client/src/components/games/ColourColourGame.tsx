@@ -89,7 +89,7 @@ const generateSecureResult = (): WheelSegment => {
 };
 
 const formatCurrency = (amount: number): string => {
-  return amount.toLocaleString() + " NGN";
+  return amount.toLocaleString() + " tokens";
 };
 
 const calculateWinnings = (bets: Bet[], result: WheelSegment): number => {

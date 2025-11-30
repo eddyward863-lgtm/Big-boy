@@ -358,7 +358,7 @@ export default function TruthOrDareGame({ stake, onGameEnd, isPractice }: TruthO
           
           {!isPractice && stake > 0 && (
             <div className="text-center p-3 bg-primary/10 rounded-lg">
-              <p className="text-sm font-medium">Stake: {stake.toLocaleString()} NGN</p>
+              <p className="text-sm font-medium">Stake: {stake.toLocaleString()} tokens</p>
               <p className="text-xs text-muted-foreground">Win to double your stake!</p>
             </div>
           )}
@@ -438,12 +438,12 @@ export default function TruthOrDareGame({ stake, onGameEnd, isPractice }: TruthO
                 <>
                   <Sparkles className="h-8 w-8 mx-auto text-green-500 mb-2" />
                   <p className="font-bold text-green-600 dark:text-green-400">
-                    You earned {(stake * 1.8).toLocaleString()} NGN!
+                    You earned {Math.round(stake * 1.8).toLocaleString()} tokens!
                   </p>
                 </>
               ) : (
                 <p className="font-medium text-red-600 dark:text-red-400">
-                  You lost {stake.toLocaleString()} NGN
+                  You lost {stake.toLocaleString()} tokens
                 </p>
               )}
             </motion.div>

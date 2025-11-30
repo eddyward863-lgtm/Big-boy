@@ -60,3 +60,6 @@ export * from '../ads';
 
 // Rewards domain - depends on auth/users
 export * from '../rewards';
+
+// Tokens domain - depends on auth/users (Campus Tokens for games/gifting)
+export * from '../tokens';

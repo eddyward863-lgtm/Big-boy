@@ -565,7 +565,7 @@ export default function GuessThePriceGame({ stake, onGameEnd, isPractice }: Gues
           
           {!isPractice && stake > 0 && (
             <div className="text-center p-3 bg-primary/10 rounded-lg">
-              <p className="text-sm font-medium">Stake: {formatPrice(stake)} NGN</p>
+              <p className="text-sm font-medium">Stake: {stake.toLocaleString()} tokens</p>
               <p className="text-xs text-muted-foreground">Win to double your stake!</p>
             </div>
           )}
@@ -665,11 +665,11 @@ export default function GuessThePriceGame({ stake, onGameEnd, isPractice }: Gues
             <div className="text-center p-3 rounded-lg bg-muted/50">
               {won ? (
                 <p className="text-green-600 dark:text-green-400 font-medium">
-                  You won {formatPrice(stake * 1.9)} NGN!
+                  You won {Math.round(stake * 1.9).toLocaleString()} tokens!
                 </p>
               ) : (
                 <p className="text-muted-foreground">
-                  You lost {formatPrice(stake)} NGN. Better luck next time!
+                  You lost {stake.toLocaleString()} tokens. Better luck next time!
                 </p>
               )}
             </div>

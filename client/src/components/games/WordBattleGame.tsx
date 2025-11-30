@@ -410,7 +410,7 @@ export default function WordBattleGame({ stake, onGameEnd, isPractice }: WordBat
               )}
               {!isPractice && (
                 <Badge variant="secondary" className="text-xs">
-                  Stake: {stake} NGN
+                  Stake: {stake} tokens
                 </Badge>
               )}
               {isPractice && (
@@ -633,10 +633,10 @@ export default function WordBattleGame({ stake, onGameEnd, isPractice }: WordBat
               {!isPractice && (
                 <p className="text-sm text-muted-foreground">
                   {winner === "player" 
-                    ? `You earned ${stake * 2 * 0.95} NGN!` 
+                    ? `You earned ${Math.round(stake * 2 * 0.95)} tokens!` 
                     : winner === "tie"
                     ? "Stakes returned."
-                    : `You lost ${stake} NGN.`}
+                    : `You lost ${stake} tokens.`}
                 </p>
               )}
               <Button onClick={resetGame} variant="outline" data-testid="button-play-again">

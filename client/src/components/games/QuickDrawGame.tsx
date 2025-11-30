@@ -308,7 +308,7 @@ export default function QuickDrawGame({ stake, onGameEnd, isPractice }: QuickDra
                 <div className="flex items-center justify-between gap-4 p-3 bg-primary/10 rounded-md">
                   <span className="text-sm font-medium">Stake Amount</span>
                   <Badge variant="secondary" data-testid="badge-stake">
-                    {stake.toLocaleString()} NGN
+                    {stake.toLocaleString()} tokens
                   </Badge>
                 </div>
               )}
@@ -507,7 +507,7 @@ export default function QuickDrawGame({ stake, onGameEnd, isPractice }: QuickDra
                 <p className="text-muted-foreground">
                   {isPractice 
                     ? "Lightning reflexes! You beat the AI."
-                    : `You earned ${Math.round(stake * 1.9).toLocaleString()} NGN!`
+                    : `You earned ${Math.round(stake * 1.9).toLocaleString()} tokens!`
                   }
                 </p>
               </div>
@@ -520,7 +520,7 @@ export default function QuickDrawGame({ stake, onGameEnd, isPractice }: QuickDra
                 <p className="text-muted-foreground">
                   {isPractice 
                     ? "You clicked before 'DRAW!' appeared. Patience is key!"
-                    : `You lost ${stake.toLocaleString()} NGN. Don't jump the gun!`
+                    : `You lost ${stake.toLocaleString()} tokens. Don't jump the gun!`
                   }
                 </p>
               </div>
@@ -533,7 +533,7 @@ export default function QuickDrawGame({ stake, onGameEnd, isPractice }: QuickDra
                 <p className="text-muted-foreground">
                   {isPractice 
                     ? "The AI was faster this time. Keep practicing!"
-                    : `You lost ${stake.toLocaleString()} NGN. Better luck next time!`
+                    : `You lost ${stake.toLocaleString()} tokens. Better luck next time!`
                   }
                 </p>
               </div>
@@ -613,7 +613,7 @@ export default function QuickDrawGame({ stake, onGameEnd, isPractice }: QuickDra
               <div className="flex items-center justify-between gap-4">
                 <span className="text-sm font-medium">Result</span>
                 <span className={`font-bold ${playerWon ? 'text-green-600' : 'text-red-600'}`}>
-                  {playerWon ? `+${Math.round(stake * 0.9).toLocaleString()}` : `-${stake.toLocaleString()}`} NGN
+                  {playerWon ? `+${Math.round(stake * 0.9).toLocaleString()}` : `-${stake.toLocaleString()}`} tokens
                 </span>
               </div>
             </div>

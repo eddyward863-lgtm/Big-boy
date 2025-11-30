@@ -14,6 +14,16 @@ Do not make changes to the file `Y`.
 
 ## Recent Changes (November 2025)
 
+- **Campus Token System (Nov 30)**:
+  - Converted from real-money Naira betting to token-based gaming for regulatory compliance
+  - New token wallet system separate from Naira wallet (games use tokens, VTU/marketplace use Naira)
+  - Token schema: token_wallets, token_transactions, gift_items, gift_transactions, creator_cashouts
+  - All 16 games updated to display and transact in "tokens" instead of "NGN"
+  - Game routes wrap token operations in db.transaction() for data consistency
+  - Gift system with 30% platform fee, creator cashouts with 50k+ token minimum
+  - Token purchase interface on /tokens page with balance display and transaction history
+  - Token rates: 1 token = 1 Naira, tokens are non-refundable virtual currency
+
 - **Codebase Organization & Build Fixes (Nov 30)**:
   - Fixed ChatBot export error (changed to default export in index.ts)
   - Fixed getInitials import in CreatePostButton (corrected path to hooks/utils)

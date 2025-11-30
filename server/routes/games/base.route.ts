@@ -4,6 +4,8 @@ import { storage } from "../../storage";
 import { isAuthenticated } from "../../auth";
 import { createGameSchema, completeGameSchema } from "../../../shared/schema";
 import { getUserId } from "../common";
+import { tokensStorage } from "../../storage/tokens/tokens.storage";
+import { db } from "../../db";
 
 export function registerBaseRoutes(app: Express | Router) {
   app.get("/games", isAuthenticated, async (req: any, res) => {
@@ -55,30 +57,32 @@ export function registerBaseRoutes(app: Express | Router) {
       const validated = createGameSchema.parse(req.body);
       const stakeAmount = parseFloat(validated.stakeAmount);
 
-      const wallet = await storage.getOrCreateWallet(userId);
-      if (parseFloat(wallet.balance) < stakeAmount) {
+      const tokenWallet = await tokensStorage.getOrCreateWallet(userId);
+      if (tokenWallet.balance < stakeAmount) {
         return res.status(400).json({ 
-          message: `Insufficient balance. You need ${stakeAmount} but have ${wallet.balance}` 
+          message: `Insufficient tokens. You need ${stakeAmount} but have ${tokenWallet.balance} tokens` 
         });
       }
 
-      await storage.updateWalletBalance(userId, validated.stakeAmount, 'subtract');
+      const result = await db.transaction(async (tx) => {
+        await tokensStorage.deductTokens(
+          tokenWallet.id,
+          stakeAmount,
+          'game_stake',
+          `Game stake for ${validated.gameType.replace('_', ' ')}`,
+          tx
+        );
 
-      await storage.createTransaction({
-        walletId: wallet.id,
-        type: 'escrow_hold',
-        amount: validated.stakeAmount,
-        description: `Game stake for ${validated.gameType.replace('_', ' ')}`,
-        status: 'completed',
+        const game = await storage.createGame({
+          gameType: validated.gameType,
+          player1Id: userId,
+          stakeAmount: validated.stakeAmount,
+        });
+
+        return game;
       });
 
-      const game = await storage.createGame({
-        gameType: validated.gameType,
-        player1Id: userId,
-        stakeAmount: validated.stakeAmount,
-      });
-
-      res.json(game);
+      res.json(result);
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid input", errors: error.errors });
@@ -112,26 +116,27 @@ export function registerBaseRoutes(app: Express | Router) {
 
       const stakeAmount = parseFloat(existingGame.stakeAmount);
 
-      const wallet = await storage.getOrCreateWallet(userId);
-      if (parseFloat(wallet.balance) < stakeAmount) {
+      const tokenWallet = await tokensStorage.getOrCreateWallet(userId);
+      if (tokenWallet.balance < stakeAmount) {
         return res.status(400).json({ 
-          message: `Insufficient balance. You need ${stakeAmount} but have ${wallet.balance}` 
+          message: `Insufficient tokens. You need ${stakeAmount} but have ${tokenWallet.balance} tokens` 
         });
       }
 
-      await storage.updateWalletBalance(userId, existingGame.stakeAmount, 'subtract');
+      const result = await db.transaction(async (tx) => {
+        await tokensStorage.deductTokens(
+          tokenWallet.id,
+          stakeAmount,
+          'game_stake',
+          `Game stake for ${existingGame.gameType.replace('_', ' ')}`,
+          tx
+        );
 
-      await storage.createTransaction({
-        walletId: wallet.id,
-        type: 'escrow_hold',
-        amount: existingGame.stakeAmount,
-        description: `Game stake for ${existingGame.gameType.replace('_', ' ')}`,
-        status: 'completed',
+        const game = await storage.joinGame(gameId, userId);
+        return game;
       });
 
-      const game = await storage.joinGame(gameId, userId);
-
-      res.json(game);
+      res.json(result);
     } catch (error) {
       console.error("Error joining game:", error);
       res.status(500).json({ message: error instanceof Error ? error.message : "Failed to join game" });
@@ -169,24 +174,22 @@ export function registerBaseRoutes(app: Express | Router) {
       const platformFee = totalStake * 0.05;
       const winnerPrize = totalStake - platformFee;
 
-      const completedGame = await storage.completeGame(gameId, validated.winnerId);
+      const result = await db.transaction(async (tx) => {
+        const completedGame = await storage.completeGame(gameId, validated.winnerId);
 
-      const winnerWallet = await storage.getOrCreateWallet(validated.winnerId);
-      await storage.updateWalletBalance(validated.winnerId, winnerPrize.toFixed(2), 'add');
+        const winnerWallet = await tokensStorage.getOrCreateWallet(validated.winnerId, tx);
+        await tokensStorage.addTokens(
+          winnerWallet.id,
+          winnerPrize,
+          'game_win',
+          `${game.gameType.replace('_', ' ')} game winnings`,
+          tx
+        );
 
-      await storage.createTransaction({
-        walletId: winnerWallet.id,
-        type: 'escrow_release',
-        amount: winnerPrize.toFixed(2),
-        description: `${game.gameType.replace('_', ' ')} game winnings`,
-        status: 'completed',
+        return { game: completedGame, winnings: winnerPrize, platformFee };
       });
 
-      res.json({
-        game: completedGame,
-        winnings: winnerPrize,
-        platformFee,
-      });
+      res.json(result);
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid input", errors: error.errors });
@@ -218,23 +221,111 @@ export function registerBaseRoutes(app: Express | Router) {
         return res.status(400).json({ message: "Cannot cancel a game that has already started" });
       }
 
-      const wallet = await storage.getOrCreateWallet(userId);
-      await storage.updateWalletBalance(userId, game.stakeAmount, 'add');
+      const result = await db.transaction(async (tx) => {
+        const tokenWallet = await tokensStorage.getOrCreateWallet(userId, tx);
+        await tokensStorage.addTokens(
+          tokenWallet.id,
+          parseFloat(game.stakeAmount),
+          'game_refund',
+          `Refund for cancelled ${game.gameType.replace('_', ' ')} game`,
+          tx
+        );
 
-      await storage.createTransaction({
-        walletId: wallet.id,
-        type: 'refund',
-        amount: game.stakeAmount,
-        description: `Refund for cancelled ${game.gameType.replace('_', ' ')} game`,
-        status: 'completed',
+        const cancelledGame = await storage.cancelGame(gameId);
+        return cancelledGame;
       });
 
-      const cancelledGame = await storage.cancelGame(gameId);
-
-      res.json(cancelledGame);
+      res.json(result);
     } catch (error) {
       console.error("Error cancelling game:", error);
       res.status(500).json({ message: "Failed to cancel game" });
+    }
+  });
+
+  app.post("/games/single-player/start", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { gameType, stakeAmount, isPractice } = req.body;
+      const stake = parseFloat(stakeAmount || "0");
+
+      if (!isPractice && stake > 0) {
+        const tokenWallet = await tokensStorage.getOrCreateWallet(userId);
+        if (tokenWallet.balance < stake) {
+          return res.status(400).json({ 
+            message: `Insufficient tokens. You need ${stake} but have ${tokenWallet.balance} tokens` 
+          });
+        }
+
+        await db.transaction(async (tx) => {
+          await tokensStorage.deductTokens(
+            tokenWallet.id,
+            stake,
+            'game_stake',
+            `Single-player ${gameType.replace('_', ' ')} stake`,
+            tx
+          );
+        });
+      }
+
+      res.json({ 
+        success: true, 
+        gameType, 
+        stakeAmount: stake, 
+        isPractice 
+      });
+    } catch (error) {
+      console.error("Error starting single player game:", error);
+      res.status(500).json({ message: "Failed to start game" });
+    }
+  });
+
+  app.post("/games/single-player/complete", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { gameType, stakeAmount, won, isPractice, score } = req.body;
+      const stake = parseFloat(stakeAmount || "0");
+
+      if (!isPractice && stake > 0 && won) {
+        const platformFee = stake * 0.05;
+        const winnings = (stake * 2) - platformFee;
+
+        await db.transaction(async (tx) => {
+          const tokenWallet = await tokensStorage.getOrCreateWallet(userId, tx);
+          await tokensStorage.addTokens(
+            tokenWallet.id,
+            winnings,
+            'game_win',
+            `Single-player ${gameType.replace('_', ' ')} winnings`,
+            tx
+          );
+        });
+
+        res.json({ 
+          success: true, 
+          won: true, 
+          winnings, 
+          platformFee,
+          score 
+        });
+      } else {
+        res.json({ 
+          success: true, 
+          won, 
+          winnings: 0, 
+          score 
+        });
+      }
+    } catch (error) {
+      console.error("Error completing single player game:", error);
+      res.status(500).json({ message: "Failed to complete game" });
     }
   });
 }

@@ -565,7 +565,7 @@ export default function SpeedTypingGame({ stake, onGameEnd, isPractice }: SpeedT
               {!isPractice && (
                 <div className="flex items-center justify-between gap-4 p-3 bg-primary/10 rounded-md">
                   <span className="text-sm font-medium">Stake Amount</span>
-                  <Badge variant="secondary">{stake.toLocaleString()} NGN</Badge>
+                  <Badge variant="secondary">{stake.toLocaleString()} tokens</Badge>
                 </div>
               )}
             </div>
@@ -614,7 +614,7 @@ export default function SpeedTypingGame({ stake, onGameEnd, isPractice }: SpeedT
                   <p className="text-muted-foreground">
                     {isPractice 
                       ? "Great typing skills! You beat the AI."
-                      : `You earned ${Math.round(stake * 1.9).toLocaleString()} NGN!`
+                      : `You earned ${Math.round(stake * 1.9).toLocaleString()} tokens!`
                     }
                   </p>
                 </div>
@@ -625,7 +625,7 @@ export default function SpeedTypingGame({ stake, onGameEnd, isPractice }: SpeedT
                   <p className="text-muted-foreground">
                     {isPractice 
                       ? "Keep practicing! The AI was faster this time."
-                      : `You lost ${stake.toLocaleString()} NGN. Better luck next time!`
+                      : `You lost ${stake.toLocaleString()} tokens. Better luck next time!`
                     }
                   </p>
                 </div>
@@ -739,7 +739,7 @@ export default function SpeedTypingGame({ stake, onGameEnd, isPractice }: SpeedT
                 <Badge variant="outline" className="text-xs">Practice</Badge>
               ) : (
                 <Badge variant="secondary" className="text-xs">
-                  Stake: {stake.toLocaleString()} NGN
+                  Stake: {stake.toLocaleString()} tokens
                 </Badge>
               )}
             </CardTitle>

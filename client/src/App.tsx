@@ -60,6 +60,7 @@ const HostelsPage = lazy(() => import("@/pages/hostels"));
 const VerifyEmailPage = lazy(() => import("@/pages/verify-email/index"));
 const ExplorePage = lazy(() => import("@/pages/explore/index"));
 const StorePage = lazy(() => import("@/pages/store"));
+const TokensPage = lazy(() => import("@/pages/tokens"));
 
 function PageLoadingSpinner() {
   return (
@@ -231,6 +232,11 @@ function Router() {
             <Route path="/wallet" component={() => (
               <ErrorBoundary>
                 <WalletPage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/tokens" component={() => (
+              <ErrorBoundary>
+                <TokensPage />
               </ErrorBoundary>
             )} />
             <Route path="/referrals" component={() => (

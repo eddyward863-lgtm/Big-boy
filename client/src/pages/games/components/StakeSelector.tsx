@@ -80,7 +80,7 @@ export function SelectedGameCard({
         <span className="text-sm text-muted-foreground">
           {gameMode === "single_player" && singlePlayerMode === "practice" 
             ? "Free to play - no stakes" 
-            : `Stakes: ${gameInfo.stakeAmounts.slice(0, 5).map(s => `${parseInt(s).toLocaleString()}`).join(', ')}${gameInfo.stakeAmounts.length > 5 ? '...' : ''} NGN`
+            : `Stakes: ${gameInfo.stakeAmounts.slice(0, 5).map(s => `${parseInt(s).toLocaleString()}`).join(', ')}${gameInfo.stakeAmounts.length > 5 ? '...' : ''} tokens`
           }
         </span>
       </CardContent>
@@ -189,7 +189,7 @@ export function ChallengeDialog({
               <SelectContent>
                 {gameInfo.stakeAmounts.map((amount) => (
                   <SelectItem key={amount} value={amount}>
-                    {parseInt(amount).toLocaleString()} NGN
+                    {parseInt(amount).toLocaleString()} tokens
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -198,7 +198,7 @@ export function ChallengeDialog({
           <div className="flex justify-between gap-4 text-sm">
             <span className="text-muted-foreground">Potential Win:</span>
             <span className="font-bold text-green-600">
-              {(parseFloat(selectedStake) * 2 * winMultiplier).toLocaleString()} NGN
+              {Math.round(parseFloat(selectedStake) * 2 * winMultiplier).toLocaleString()} tokens
             </span>
           </div>
           <div className="flex justify-between gap-4 text-sm">
@@ -209,7 +209,7 @@ export function ChallengeDialog({
         <DialogFooter>
           <Button onClick={onStartChallenge} className="w-full gap-2" data-testid="button-confirm-challenge">
             <Coins className="h-4 w-4" />
-            Stake {parseInt(selectedStake).toLocaleString()} NGN
+            Stake {parseInt(selectedStake).toLocaleString()} tokens
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -262,7 +262,7 @@ export function CreateLobbyDialog({
               <SelectContent>
                 {gameInfo.stakeAmounts.map((amount) => (
                   <SelectItem key={amount} value={amount}>
-                    {parseInt(amount).toLocaleString()} NGN
+                    {parseInt(amount).toLocaleString()} tokens
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -271,7 +271,7 @@ export function CreateLobbyDialog({
           <div className="flex justify-between gap-4 text-sm">
             <span className="text-muted-foreground">Potential Win:</span>
             <span className="font-bold text-green-600">
-              {(parseFloat(selectedStake) * 2 * winMultiplier).toLocaleString()} NGN
+              {Math.round(parseFloat(selectedStake) * 2 * winMultiplier).toLocaleString()} tokens
             </span>
           </div>
           <div className="flex justify-between gap-4 text-sm">
@@ -290,7 +290,7 @@ export function CreateLobbyDialog({
             ) : (
               <Coins className="h-4 w-4 mr-2" />
             )}
-            Stake {parseInt(selectedStake).toLocaleString()} NGN
+            Stake {parseInt(selectedStake).toLocaleString()} tokens
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -529,7 +529,7 @@ export default function ChessBlitzGame({ stake, onGameEnd, isPractice }: ChessBl
           </div>
           {!isPractice && (
             <div className="p-3 bg-amber-500/10 rounded-lg text-center">
-              <p className="text-sm"><span className="font-semibold">Stake:</span> {stake.toLocaleString()} NGN</p>
+              <p className="text-sm"><span className="font-semibold">Stake:</span> {stake.toLocaleString()} tokens</p>
             </div>
           )}
           <Button onClick={startGame} className="w-full" size="lg" data-testid="button-start-chess">
@@ -546,7 +546,7 @@ export default function ChessBlitzGame({ stake, onGameEnd, isPractice }: ChessBl
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <CardTitle className="text-lg flex items-center gap-2"><Crown className="h-5 w-5" />Chess Blitz</CardTitle>
-            {!isPractice && <Badge variant="secondary">{stake.toLocaleString()} NGN</Badge>}
+            {!isPractice && <Badge variant="secondary">{stake.toLocaleString()} tokens</Badge>}
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -588,7 +588,7 @@ export default function ChessBlitzGame({ stake, onGameEnd, isPractice }: ChessBl
                 </p>
                 {!isPractice && (
                   <p className={`font-semibold ${winner === "white" ? "text-green-600" : winner === "draw" ? "text-yellow-600" : "text-red-600"}`}>
-                    {winner === "white" ? `+${(stake * 0.95 * 2).toLocaleString()} NGN` : winner === "draw" ? "Stake returned" : `-${stake.toLocaleString()} NGN`}
+                    {winner === "white" ? `+${Math.round(stake * 0.95 * 2).toLocaleString()} tokens` : winner === "draw" ? "Stake returned" : `-${stake.toLocaleString()} tokens`}
                   </p>
                 )}
                 <div className="flex gap-2 justify-center flex-wrap">

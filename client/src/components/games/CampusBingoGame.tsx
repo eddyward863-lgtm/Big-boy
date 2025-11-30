@@ -483,7 +483,7 @@ export default function CampusBingoGame({ stake, onGameEnd, isPractice }: Campus
                     <span className="font-semibold text-sm">{pattern.name}</span>
                   </div>
                   <div className="text-lg font-bold">
-                    {isPractice ? `${points} pts` : `${points.toLocaleString()} NGN`}
+                    {isPractice ? `${points} pts` : `${points.toLocaleString()} tokens`}
                   </div>
                   <div className="text-xs text-muted-foreground">{Math.round(pattern.multiplier * 100)}% of stake</div>
                 </div>
@@ -496,7 +496,7 @@ export default function CampusBingoGame({ stake, onGameEnd, isPractice }: Campus
               <div className="text-center p-3 rounded-lg bg-amber-500/10">
                 <div className="text-sm text-muted-foreground">Stake Amount</div>
                 <div className="text-xl font-bold text-amber-600 dark:text-amber-400">
-                  {stake.toLocaleString()} NGN
+                  {stake.toLocaleString()} tokens
                 </div>
               </div>
             )}
@@ -699,7 +699,7 @@ export default function CampusBingoGame({ stake, onGameEnd, isPractice }: Campus
                   <Trophy className="h-16 w-16 mx-auto text-yellow-500" />
                   <h3 className="text-2xl font-bold" data-testid="result-title">BINGO! You Won!</h3>
                   <p className="text-muted-foreground" data-testid="result-pattern">
-                    {playerWinPattern && `${PATTERNS[playerWinPattern].name} - ${isPractice ? `${playerScore} points` : `${playerScore.toLocaleString()} NGN`}!`}
+                    {playerWinPattern && `${PATTERNS[playerWinPattern].name} - ${isPractice ? `${playerScore} points` : `${playerScore.toLocaleString()} tokens`}!`}
                   </p>
                 </>
               ) : (
@@ -716,14 +716,14 @@ export default function CampusBingoGame({ stake, onGameEnd, isPractice }: Campus
                 <div className="text-center p-3 rounded-lg bg-blue-500/10">
                   <User className="h-5 w-5 mx-auto text-blue-500 mb-1" />
                   <div className="text-lg font-bold" data-testid="final-player-score">
-                    {isPractice ? `${playerScore} pts` : `${playerScore.toLocaleString()} NGN`}
+                    {isPractice ? `${playerScore} pts` : `${playerScore.toLocaleString()} tokens`}
                   </div>
                   <div className="text-xs text-muted-foreground">Your Winnings</div>
                 </div>
                 <div className="text-center p-3 rounded-lg bg-red-500/10">
                   <Bot className="h-5 w-5 mx-auto text-red-500 mb-1" />
                   <div className="text-lg font-bold" data-testid="final-ai-score">
-                    {isPractice ? `${aiScore} pts` : `${aiScore.toLocaleString()} NGN`}
+                    {isPractice ? `${aiScore} pts` : `${aiScore.toLocaleString()} tokens`}
                   </div>
                   <div className="text-xs text-muted-foreground">AI Winnings</div>
                 </div>

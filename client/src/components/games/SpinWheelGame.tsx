@@ -378,7 +378,7 @@ export default function SpinWheelGame({ stake, onGameEnd, isPractice }: SpinWhee
                 <div className="flex items-center justify-between gap-4 p-3 bg-primary/10 rounded-md">
                   <span className="text-sm font-medium">Stake Amount</span>
                   <Badge variant="secondary" data-testid="badge-stake">
-                    {stake.toLocaleString()} NGN
+                    {stake.toLocaleString()} tokens
                   </Badge>
                 </div>
               )}
@@ -438,7 +438,7 @@ export default function SpinWheelGame({ stake, onGameEnd, isPractice }: SpinWhee
               <div className="flex items-center justify-between gap-4 p-3 bg-primary/10 rounded-md">
                 <span className="text-sm font-medium">Stake Amount</span>
                 <Badge variant="secondary" data-testid="badge-stake-spinning">
-                  {stake.toLocaleString()} NGN
+                  {stake.toLocaleString()} tokens
                 </Badge>
               </div>
             )}
@@ -525,7 +525,7 @@ export default function SpinWheelGame({ stake, onGameEnd, isPractice }: SpinWhee
                 <p className="text-xl font-bold text-foreground">
                   {isPractice 
                     ? "You hit the jackpot!"
-                    : `You won ${currentWinnings.toLocaleString()} NGN!`
+                    : `You won ${currentWinnings.toLocaleString()} tokens!`
                   }
                 </p>
               </div>
@@ -543,7 +543,7 @@ export default function SpinWheelGame({ stake, onGameEnd, isPractice }: SpinWhee
                 <p className="text-muted-foreground">
                   {isPractice 
                     ? `Amazing! You landed on ${winningSegment?.label}!`
-                    : `You won ${currentWinnings.toLocaleString()} NGN!`
+                    : `You won ${currentWinnings.toLocaleString()} tokens!`
                   }
                 </p>
               </div>
@@ -561,7 +561,7 @@ export default function SpinWheelGame({ stake, onGameEnd, isPractice }: SpinWhee
                 <p className="text-muted-foreground">
                   {isPractice 
                     ? `Nice! You landed on ${winningSegment?.label}!`
-                    : `You won ${currentWinnings.toLocaleString()} NGN!`
+                    : `You won ${currentWinnings.toLocaleString()} tokens!`
                   }
                 </p>
               </div>
@@ -576,7 +576,7 @@ export default function SpinWheelGame({ stake, onGameEnd, isPractice }: SpinWhee
                 <p className="text-muted-foreground">
                   {isPractice 
                     ? "You landed on 1x. Your stake is returned!"
-                    : `You get back ${stake.toLocaleString()} NGN`
+                    : `You get back ${stake.toLocaleString()} tokens`
                   }
                 </p>
               </div>
@@ -593,7 +593,7 @@ export default function SpinWheelGame({ stake, onGameEnd, isPractice }: SpinWhee
                 <span className="text-muted-foreground mx-2">|</span>
                 <span className="text-sm font-medium">Winnings:</span>
                 <Badge variant="secondary" data-testid="badge-winnings">
-                  {currentWinnings.toLocaleString()} NGN
+                  {currentWinnings.toLocaleString()} tokens
                 </Badge>
               </>
             )}

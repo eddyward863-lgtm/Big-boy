@@ -705,7 +705,7 @@ export default function WhotGame({ stake, onGameEnd, isPractice }: WhotGameProps
           {!isPractice && stake > 0 && (
             <div className="text-center p-3 rounded-lg bg-green-500/10">
               <p className="text-sm text-muted-foreground">Stake</p>
-              <p className="text-lg font-bold text-green-600">{stake.toLocaleString()} NGN</p>
+              <p className="text-lg font-bold text-green-600">{stake.toLocaleString()} tokens</p>
             </div>
           )}
 
@@ -764,7 +764,7 @@ export default function WhotGame({ stake, onGameEnd, isPractice }: WhotGameProps
                   {winner === "player" ? "You won" : "You lost"}
                 </p>
                 <p className={`text-xl font-bold ${winner === "player" ? "text-green-600" : "text-red-600"}`}>
-                  {winner === "player" ? "+" : "-"}{stake.toLocaleString()} NGN
+                  {winner === "player" ? "+" : "-"}{stake.toLocaleString()} tokens
                 </p>
               </div>
             )}

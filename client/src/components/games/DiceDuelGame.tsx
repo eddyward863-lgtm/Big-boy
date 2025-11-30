@@ -497,7 +497,7 @@ export default function DiceDuelGame({ stake, onGameEnd, isPractice }: DiceDuelG
                 <div className="flex items-center justify-between gap-4 p-3 bg-primary/10 rounded-md">
                   <span className="text-sm font-medium">Stake Amount</span>
                   <Badge variant="secondary" data-testid="badge-stake">
-                    {stake.toLocaleString()} NGN
+                    {stake.toLocaleString()} tokens
                   </Badge>
                 </div>
               )}

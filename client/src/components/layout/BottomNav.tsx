@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, Zap, MessageSquare, User, MoreHorizontal, BookOpen, Building2, Smartphone, Gamepad2, Compass, MessageCircle } from "lucide-react";
+import { Home, Zap, MessageSquare, User, MoreHorizontal, BookOpen, Building2, Smartphone, Gamepad2, Compass, MessageCircle, Coins } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -67,10 +67,11 @@ export function BottomNav() {
   };
 
   const moreMenuItems = [
+    { icon: <Coins className="h-5 w-5" />, label: "Campus Tokens", href: "/tokens", testId: "button-nav-tokens" },
+    { icon: <Gamepad2 className="h-5 w-5" />, label: "Games", href: "/games", testId: "button-nav-games" },
     { icon: <Building2 className="h-5 w-5" />, label: "Hostel Finder", href: "/hostels", testId: "button-nav-hostels" },
     { icon: <BookOpen className="h-5 w-5" />, label: "Study Materials", href: "/study-materials", testId: "button-nav-study" },
     { icon: <Smartphone className="h-5 w-5" />, label: "VTU Data", href: "/vtu", testId: "button-nav-vtu" },
-    { icon: <Gamepad2 className="h-5 w-5" />, label: "Games", href: "/games", testId: "button-nav-games" },
     { icon: <MessageCircle className="h-5 w-5" />, label: "Secret Messages", href: "/secret-messages", testId: "button-nav-secret" },
     { icon: <Compass className="h-5 w-5" />, label: "Explore All", href: "/explore", testId: "button-nav-explore" },
   ];

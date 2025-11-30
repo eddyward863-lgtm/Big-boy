@@ -1,11 +1,11 @@
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Coins, User, Bot } from "lucide-react";
+import { Coins, User, Bot, Zap } from "lucide-react";
+import { Link } from "wouter";
 import type { GameMode, SinglePlayerMode } from "../types";
 
 interface GameHeaderProps {
-  walletBalance: string | null | undefined;
+  walletBalance: number | null | undefined;
   walletLoading: boolean;
   gameMode: GameMode;
   singlePlayerMode: SinglePlayerMode;
@@ -26,21 +26,23 @@ export function GameHeader({
       <div>
         <h1 className="text-2xl font-bold" data-testid="text-games-title">Play Zone</h1>
         <p className="text-muted-foreground" data-testid="text-games-description">
-          Compete, have fun & win real rewards
+          Compete, have fun & win tokens
         </p>
       </div>
       <div className="flex flex-col gap-2 items-start sm:items-end">
-        <div className="flex items-center gap-2 text-sm" data-testid="text-wallet-balance">
-          <Coins className="h-4 w-4 text-yellow-500" />
-          <span className="font-medium">Balance:</span>
-          {walletLoading ? (
-            <Skeleton className="h-4 w-16" />
-          ) : (
-            <span className="font-bold">
-              {parseFloat(walletBalance || "0").toLocaleString()} NGN
-            </span>
-          )}
-        </div>
+        <Link href="/tokens">
+          <div className="flex items-center gap-2 text-sm bg-amber-500/10 px-3 py-1.5 rounded-full hover-elevate cursor-pointer" data-testid="link-token-balance">
+            <Zap className="h-4 w-4 text-amber-500" />
+            <span className="font-medium">Tokens:</span>
+            {walletLoading ? (
+              <Skeleton className="h-4 w-16" />
+            ) : (
+              <span className="font-bold text-amber-500">
+                {(walletBalance || 0).toLocaleString()}
+              </span>
+            )}
+          </div>
+        </Link>
         <Tabs 
           value={gameMode} 
           onValueChange={(v) => onModeChange(v as GameMode)}
