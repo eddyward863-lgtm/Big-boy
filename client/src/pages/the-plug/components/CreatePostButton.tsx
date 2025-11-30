@@ -30,7 +30,7 @@ import { formatDistanceToNow } from "date-fns";
 import type { User } from "@shared/schema";
 import type { Draft, MediaPreview, PostWithAuthor } from "../types";
 import { MAX_CHAR_COUNT } from "../constants";
-import { getInitials } from "../hooks/usePlugFeed";
+import { getInitials } from "../hooks/utils";
 
 interface CreatePostButtonProps {
   user: User | null | undefined;
