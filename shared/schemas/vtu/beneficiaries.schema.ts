@@ -35,7 +35,7 @@ export const addBeneficiarySchema = z.object({
 export const createBeneficiarySchema = z.object({
   name: z.string().min(1, "Name is required").max(100),
   phoneNumber: z.string().min(10, "Valid phone number is required").max(15),
-  network: z.enum(["mtn_sme", "glo_cg", "airtel_cg", "9mobile"]),
+  network: z.enum(["mtn", "airtel", "glo", "9mobile", "spectranet", "smile"]),
 });
 
 export type VtuBeneficiary = typeof vtuBeneficiaries.$inferSelect;

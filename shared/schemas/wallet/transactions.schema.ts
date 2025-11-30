@@ -28,12 +28,14 @@ export const transactions = pgTable("transactions", {
   description: text("description"),
   referenceId: varchar("reference_id"),
   externalReference: varchar("external_reference"),
+  relatedUserId: varchar("related_user_id").references(() => users.id, { onDelete: "set null" }),
   status: varchar("status", { length: 20 }).default("completed"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_transactions_wallet").on(table.walletId),
   index("idx_transactions_type").on(table.type),
   index("idx_transactions_created_at").on(table.createdAt),
+  index("idx_transactions_related_user").on(table.relatedUserId),
 ]);
 
 export const insertTransactionSchema = createInsertSchema(transactions).omit({
