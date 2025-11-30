@@ -49,13 +49,14 @@ export function useCart() {
     },
   });
 
-  const cartItems = cartQuery.data || [];
-  const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const cartItems = (cartQuery.data || []).filter(item => item.product != null);
+  const itemCount = cartItems.reduce((sum, item) => sum + (item.quantity ?? 0), 0);
   const subtotal = cartItems.reduce((sum, item) => {
+    if (!item.product) return sum;
     const price = typeof item.product.price === 'number' 
       ? item.product.price 
       : parseFloat(item.product.price as string) || 0;
-    return sum + price * item.quantity;
+    return sum + price * (item.quantity ?? 0);
   }, 0);
 
   return {

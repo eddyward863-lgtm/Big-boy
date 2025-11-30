@@ -26,8 +26,13 @@ interface CartItemRowProps {
 }
 
 function CartItemRow({ item, onUpdateQuantity, onRemove, isUpdating }: CartItemRowProps) {
-  const [localQuantity, setLocalQuantity] = useState(item.quantity);
+  const initialQuantity = item.quantity ?? 1;
+  const [localQuantity, setLocalQuantity] = useState(initialQuantity);
   const [isRemoving, setIsRemoving] = useState(false);
+
+  if (!item.product) {
+    return null;
+  }
 
   const images = item.product.images || [];
   const imageUrl = images[0] || "/placeholder-product.png";
