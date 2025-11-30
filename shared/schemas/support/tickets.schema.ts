@@ -78,6 +78,12 @@ export const createSupportTicketSchema = insertSupportTicketSchema.extend({
   message: z.string().min(20, "Please provide more details (minimum 20 characters)"),
 });
 
+export const insertTicketReplySchema = createInsertSchema(ticketReplies).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type SupportTicket = typeof supportTickets.$inferSelect;
 export type InsertSupportTicket = z.infer<typeof insertSupportTicketSchema>;
 export type TicketReply = typeof ticketReplies.$inferSelect;
+export type InsertTicketReply = z.infer<typeof insertTicketReplySchema>;

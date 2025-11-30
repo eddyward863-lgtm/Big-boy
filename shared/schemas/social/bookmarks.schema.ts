@@ -5,6 +5,8 @@ import {
   timestamp,
   varchar,
 } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
 import { users } from '../auth/users.schema';
 import { socialPosts } from './posts.schema';
 
@@ -18,4 +20,10 @@ export const postBookmarks = pgTable("post_bookmarks", {
   index("post_bookmarks_user_idx").on(table.userId),
 ]);
 
+export const insertPostBookmarkSchema = createInsertSchema(postBookmarks).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type PostBookmark = typeof postBookmarks.$inferSelect;
+export type InsertPostBookmark = z.infer<typeof insertPostBookmarkSchema>;
