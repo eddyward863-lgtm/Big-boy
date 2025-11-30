@@ -219,7 +219,7 @@ export default function VtuPage() {
           ) : resellerSite ? (
             <ResellerDashboard site={resellerSite} />
           ) : (
-            <TierSelectionView />
+            <TierSelectionView wallet={wallet} />
           )}
         </TabsContent>
 

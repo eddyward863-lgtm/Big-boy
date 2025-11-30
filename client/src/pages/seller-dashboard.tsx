@@ -168,7 +168,7 @@ export default function SellerDashboard() {
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <img
-                            src={product.images[0] || "/placeholder-product.png"}
+                            src={product.images?.[0] || "/placeholder-product.png"}
                             alt={product.title}
                             className="h-12 w-12 rounded object-cover"
                             loading="lazy"

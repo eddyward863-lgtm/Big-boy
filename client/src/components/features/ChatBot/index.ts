@@ -1,4 +1,4 @@
-export { default as ChatBot } from "./index.tsx";
+export { default } from "./index.tsx";
 export { ChatWindow } from "./ChatWindow";
 export { ChatInput } from "./ChatInput";
 export { ChatMessage } from "./ChatMessage";
