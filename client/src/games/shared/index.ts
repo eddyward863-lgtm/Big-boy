@@ -6,4 +6,5 @@ export type { HapticPattern } from './haptics/HapticsManager';
 export { AIScheduler } from './ai/AIScheduler';
 export { useGameSettings } from './settings/useGameSettings';
 export { useGameTimer } from './timer/useGameTimer';
+export { useSessionKeepAlive } from './hooks/useSessionKeepAlive';
 export * from './utils/secureRandom';
