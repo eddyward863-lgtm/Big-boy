@@ -1,0 +1,1 @@
+export { useStudyMaterials } from "./useStudyMaterials";

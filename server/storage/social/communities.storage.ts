@@ -16,15 +16,14 @@ import {
 import { eq, and, desc, sql } from "drizzle-orm";
 
 export class CommunitiesStorage {
-  async createCommunity(data: { name: string; slug: string; description?: string; iconUrl?: string; coverUrl?: string; type?: "public" | "private" | "invite_only"; category?: string; rules?: string[]; ownerId: string }): Promise<Community> {
+  async createCommunity(data: { name: string; slug: string; description?: string; iconUrl?: string; bannerUrl?: string; visibility?: "public" | "private" | "hidden"; rules?: string[]; ownerId: string }): Promise<Community> {
     const [community] = await db.insert(communities).values({
       name: data.name,
       slug: data.slug.toLowerCase(),
       description: data.description || null,
       iconUrl: data.iconUrl || null,
-      coverUrl: data.coverUrl || null,
-      type: data.type || "public",
-      category: data.category || null,
+      bannerUrl: data.bannerUrl || null,
+      visibility: data.visibility || "public",
       rules: data.rules || [],
       ownerId: data.ownerId,
       membersCount: 1,
@@ -66,10 +65,7 @@ export class CommunitiesStorage {
       .select()
       .from(communities)
       .innerJoin(users, eq(communities.ownerId, users.id))
-      .where(and(
-        eq(communities.isActive, true),
-        eq(communities.type, "public")
-      ))
+      .where(eq(communities.visibility, "public"))
       .orderBy(desc(communities.membersCount));
 
     return result.map(row => ({ ...row.communities, owner: row.users }));
@@ -83,7 +79,7 @@ export class CommunitiesStorage {
       .innerJoin(communityMembers, eq(communities.id, communityMembers.communityId))
       .where(and(
         eq(communityMembers.userId, userId),
-        eq(communityMembers.isBanned, false)
+        eq(communityMembers.status, "active")
       ))
       .orderBy(desc(communityMembers.joinedAt));
 
@@ -169,7 +165,7 @@ export class CommunitiesStorage {
   async banMember(communityId: string, userId: string, reason: string, until?: Date): Promise<CommunityMember> {
     const [member] = await db
       .update(communityMembers)
-      .set({ isBanned: true, banReason: reason, bannedUntil: until || null })
+      .set({ status: "banned", banReason: reason, bannedUntil: until || null })
       .where(and(
         eq(communityMembers.communityId, communityId),
         eq(communityMembers.userId, userId)
@@ -246,10 +242,10 @@ export class CommunitiesStorage {
     return post;
   }
 
-  async lockPost(id: string, isLocked: boolean): Promise<CommunityPost> {
+  async lockPost(id: string, isApproved: boolean): Promise<CommunityPost> {
     const [post] = await db
       .update(communityPosts)
-      .set({ isLocked })
+      .set({ isApproved })
       .where(eq(communityPosts.id, id))
       .returning();
     return post;

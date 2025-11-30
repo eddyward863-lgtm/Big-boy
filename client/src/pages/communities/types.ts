@@ -54,6 +54,10 @@ export const ROLE_BADGES: Record<string, { color: string; icon: typeof Crown }> 
 };
 
 export type CommunityWithOwner = Community & {
+  type?: string | null;
+  coverUrl?: string | null;
+  category?: string | null;
+  isActive?: boolean | null;
   owner?: { id: string; firstName: string | null; lastName: string | null; profileImageUrl: string | null } | null;
   membership?: CommunityMember | null;
 };

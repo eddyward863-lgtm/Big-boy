@@ -1,4 +1,5 @@
 export { StatCard } from './StatCard';
+export { DashboardStats } from './DashboardStats';
 export { UserTable } from './UserTable';
 export { ProductTable } from './ProductTable';
 export { AnnouncementForm } from './AnnouncementForm';
