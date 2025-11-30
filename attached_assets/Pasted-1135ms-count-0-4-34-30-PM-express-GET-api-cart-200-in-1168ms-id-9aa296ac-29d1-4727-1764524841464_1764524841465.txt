@@ -1,0 +1,127 @@
+1135ms :: {"count":0}
+4:34:30 PM [express] GET /api/cart 200 in 1168ms :: [{"id":"9aa296ac-29d1-4727-be9e-94e793b8fe7d","u…
+4:34:30 PM [express] GET /api/auth/ws-token 200 in 1124ms :: {"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6I…
+Error fetching notifications: error: column "data" does not exist
+    at file:///opt/render/project/src/node_modules/@neondatabase/serverless/index.mjs:1345:74
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async NeonPreparedQuery.execute (file:///opt/render/project/src/node_modules/drizzle-orm/neon-serverless/session.js:76:20)
+    at async file:///opt/render/project/src/dist/index.js:20853:30 {
+  length: 104,
+  severity: 'ERROR',
+  code: '42703',
+  detail: undefined,
+  hint: undefined,
+  position: '53',
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'parse_relation.c',
+  line: '3722',
+  routine: 'errorMissingColumn'
+}
+4:34:30 PM [express] GET /api/notifications 500 in 1119ms :: {"message":"Failed to fetch notificatio…
+Frontend Error Report: {
+  message: "undefined is not an object (evaluating 'c.product.price')",
+  stack: '@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:421:51558\n' +
+    'reduce@[native code]\n' +
+    'xO@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:421:51525\n' +
+    'VO@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:425:5598\n' +
+    'Sh@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:39:16999\n' +
+    'jd@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:3141\n' +
+    'uw@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:39729\n' +
+    'xk@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:39657\n' +
+    'Rl@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:39510\n' +
+    'Bd@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:35877\n' +
+    'Ng@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:36680\n' +
+    'Pr@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:39:3275\n' +
+    '@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:34209',
+  componentStack: '\n' +
+    'VO@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:425:5414\n' +
+    'div\n' +
+    'div\n' +
+    'div\n' +
+    'header\n' +
+    'HO@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:427:2730\n' +
+    'v5@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:435:11974\n' +
+    'TooltipProviderProvider@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:49:45698\n' +
+    'TooltipProvider@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:379:50985\n' +
+    '$M@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:379:59342\n' +
+    'N2@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:49:40238\n' +
+    'G@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:379:61784\n' +
+    'y5@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:435:16120',
+  url: 'https://eksu-digital-marketplace.onrender.com/',
+  userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Mobile/15E148 Safari/604.1',
+  timestamp: '2025-11-30T16:34:30.208Z'
+}
+[Email] Sending error report to admin: Frontend Error Report
+4:34:31 PM [express] POST /api/errors/report 200 in 437ms :: {"success":true,"message":"Error report…
+[Email] sendEmail: Email sent successfully to eksucampusmarketplace@gmail.com
+4:34:34 PM [express] GET /api/auth/user 304 in 573ms :: {"id":"e461e9f4-6a83-413f-a2e9-ab346d268f44"…
+Error fetching notifications: error: column "data" does not exist
+    at file:///opt/render/project/src/node_modules/@neondatabase/serverless/index.mjs:1345:74
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async NeonPreparedQuery.execute (file:///opt/render/project/src/node_modules/drizzle-orm/neon-serverless/session.js:76:20)
+    at async file:///opt/render/project/src/dist/index.js:20853:30 {
+  length: 104,
+  severity: 'ERROR',
+  code: '42703',
+  detail: undefined,
+  hint: undefined,
+  position: '53',
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'parse_relation.c',
+  line: '3722',
+  routine: 'errorMissingColumn'
+}
+4:34:35 PM [express] GET /api/messages/unread-count 304 in 585ms :: {"count":0}
+4:34:35 PM [express] GET /api/auth/ws-token 200 in 701ms :: {"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6Ik…
+4:34:35 PM [express] GET /api/notifications 500 in 716ms :: {"message":"Failed to fetch notification…
+4:34:35 PM [express] GET /api/cart 304 in 714ms :: [{"id":"9aa296ac-29d1-4727-be9e-94e793b8fe7d","us…
+Frontend Error Report: {
+  message: "undefined is not an object (evaluating 'c.product.price')",
+  stack: '@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:421:51558\n' +
+    'reduce@[native code]\n' +
+    'xO@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:421:51525\n' +
+    'VO@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:425:5598\n' +
+    'Sh@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:39:16999\n' +
+    'jd@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:3141\n' +
+    'uw@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:39729\n' +
+    'xk@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:39657\n' +
+    'Rl@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:39510\n' +
+    'Bd@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:35877\n' +
+    'Ng@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:36680\n' +
+    'Pr@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:39:3275\n' +
+    '@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:41:34209',
+  componentStack: '\n' +
+    'VO@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:425:5414\n' +
+[Email] Sending error report to admin: Frontend Error Report
+    'div\n' +
+    'div\n' +
+    'div\n' +
+    'header\n' +
+    'HO@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:427:2730\n' +
+    'v5@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:435:11974\n' +
+    'TooltipProviderProvider@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:49:45698\n' +
+    'TooltipProvider@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:379:50985\n' +
+    '$M@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:379:59342\n' +
+    'N2@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:49:40238\n' +
+    'G@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:379:61784\n' +
+    'y5@https://eksu-digital-marketplace.onrender.com/assets/index-CsL12aUy.js:435:16120',
+  url: 'https://eksu-digital-marketplace.onrender.com/',
+  userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Mobile/15E148 Safari/604.1',
+  timestamp: '2025-11-30T16:34:35.371Z'
+}
+4:34:36 PM [express] POST /api/errors/report 200 in 433ms :: {"success":true,"message":"Error report…
+[Email] sendEmail: Email sent successfully to eksucampusmarketplace@gmail.com
