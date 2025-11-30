@@ -18,7 +18,8 @@ import {
   VolumeX,
   TrendingUp,
   Award,
-  Flame
+  Flame,
+  LogOut
 } from "lucide-react";
 import { hapticFeedback, hapticSuccess, hapticError } from "@/lib/haptics";
 
@@ -26,6 +27,8 @@ interface SpinWheelGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 type GamePhase = "ready" | "countdown" | "spinning" | "slowdown" | "result";
@@ -803,7 +806,7 @@ const StatsPanel = ({ stats }: { stats: GameStats }) => (
   </div>
 );
 
-export default function SpinWheelGame({ stake, onGameEnd, isPractice }: SpinWheelGameProps) {
+export default function SpinWheelGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: SpinWheelGameProps) {
   const [gamePhase, setGamePhase] = useState<GamePhase>("ready");
   const [rotation, setRotation] = useState(0);
   const [winningSegmentIndex, setWinningSegmentIndex] = useState<number | null>(null);
@@ -1479,24 +1482,34 @@ export default function SpinWheelGame({ stake, onGameEnd, isPractice }: SpinWhee
             </div>
           )}
 
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            <Button 
-              onClick={resetGame} 
-              className="w-full" 
-              size="lg"
-              data-testid="button-spin-again"
-              style={{
-                background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary)/0.8) 100%)',
-                boxShadow: '0 0 15px hsl(var(--primary)/0.3)'
-              }}
+          <div className="flex items-center justify-center gap-3">
+            <motion.div
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
             >
-              <RotateCcw className="h-5 w-5 mr-2" />
-              <span className="font-bold">Spin Again</span>
-            </Button>
-          </motion.div>
+              <Button 
+                onClick={() => {
+                  resetGame();
+                  if (onPlayAgain) onPlayAgain();
+                }} 
+                size="lg"
+                data-testid="button-spin-again"
+                style={{
+                  background: 'linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary)/0.8) 100%)',
+                  boxShadow: '0 0 15px hsl(var(--primary)/0.3)'
+                }}
+              >
+                <RotateCcw className="h-5 w-5 mr-2" />
+                <span className="font-bold">Spin Again</span>
+              </Button>
+            </motion.div>
+            {onExit && (
+              <Button onClick={onExit} variant="outline" size="lg" data-testid="button-exit-game">
+                <LogOut className="h-5 w-5 mr-2" />
+                Exit
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
     </div>

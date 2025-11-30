@@ -10,13 +10,16 @@ import {
   User, 
   Play,
   Clock,
-  Crown
+  Crown,
+  LogOut
 } from "lucide-react";
 
 interface ChessBlitzGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 type Player = "white" | "black";
@@ -325,7 +328,7 @@ const minimax = (state: GameState, depth: number, alpha: number, beta: number, i
 
 const getAIMove = (state: GameState): Move | null => minimax(state, 3, -Infinity, Infinity, true).move;
 
-export default function ChessBlitzGame({ stake, onGameEnd, isPractice }: ChessBlitzGameProps) {
+export default function ChessBlitzGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: ChessBlitzGameProps) {
   const [gamePhase, setGamePhase] = useState<GamePhase>("ready");
   const [gameState, setGameState] = useState<GameState>({ board: createInitialBoard(), enPassantTarget: null });
   const [currentPlayer, setCurrentPlayer] = useState<Player>("white");
@@ -591,9 +594,23 @@ export default function ChessBlitzGame({ stake, onGameEnd, isPractice }: ChessBl
                     {winner === "white" ? `+${Math.round(stake * 0.95 * 2).toLocaleString()} tokens` : winner === "draw" ? "Stake returned" : `-${stake.toLocaleString()} tokens`}
                   </p>
                 )}
-                <div className="flex gap-2 justify-center flex-wrap">
-                  <Button onClick={startGame} variant="outline"><RotateCcw className="h-4 w-4 mr-2" />Play Again</Button>
-                  <Button onClick={handleGameEnd} data-testid="button-finish-chess">Finish</Button>
+                <div className="flex items-center justify-center gap-3">
+                  <Button 
+                    onClick={() => {
+                      startGame();
+                      if (onPlayAgain) onPlayAgain();
+                    }} 
+                    data-testid="button-play-again"
+                  >
+                    <RotateCcw className="h-4 w-4 mr-2" />
+                    Play Again
+                  </Button>
+                  {onExit && (
+                    <Button onClick={onExit} variant="outline" data-testid="button-exit-game">
+                      <LogOut className="h-4 w-4 mr-2" />
+                      Exit
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>

@@ -17,7 +17,7 @@ import ChessBlitzGame from "@/components/games/ChessBlitzGame";
 
 import { useGames } from "./hooks";
 import { GAME_INFO } from "./constants";
-import type { ActiveGame } from "./types";
+import type { ActiveGame, GameResult } from "./types";
 import {
   GameHeader,
   SinglePlayerModeTabs,
@@ -35,15 +35,20 @@ import {
   ActiveGameBackButton,
 } from "./components";
 
-function renderActiveGame(
-  activeGame: ActiveGame,
-  handleGameEnd: (won: boolean, score?: number) => void,
-  setActiveGame: (game: ActiveGame | null) => void
-) {
+interface GameRenderProps {
+  activeGame: ActiveGame;
+  handleGameEnd: (won: boolean, score?: number, stats?: Partial<GameResult>) => void;
+  onPlayAgain: () => void;
+  onExit: () => void;
+}
+
+function renderActiveGame({ activeGame, handleGameEnd, onPlayAgain, onExit }: GameRenderProps) {
   const commonProps = {
     stake: activeGame.stake,
     onGameEnd: handleGameEnd,
     isPractice: activeGame.isPractice,
+    onPlayAgain,
+    onExit,
   };
   
   switch (activeGame.type) {
@@ -103,7 +108,6 @@ export default function GamesPage() {
     singlePlayerGameInProgress,
     setSinglePlayerGameInProgress,
     activeGame,
-    setActiveGame,
     wallet,
     walletLoading,
     gamesLoading,
@@ -125,18 +129,25 @@ export default function GamesPage() {
     userWaitingGames,
     otherGames,
     winMultiplier,
+    playAgain,
+    exitGame,
   } = useGames();
 
   if (activeGame) {
     return (
       <div className="container max-w-4xl mx-auto p-4 pb-20">
         <ActiveGameBackButton
-          onBack={() => setActiveGame(null)}
+          onBack={exitGame}
           gameInfo={GAME_INFO[activeGame.type]}
           isPractice={activeGame.isPractice}
           stake={activeGame.stake}
         />
-        {renderActiveGame(activeGame, handleGameEnd, setActiveGame)}
+        {renderActiveGame({ 
+          activeGame, 
+          handleGameEnd, 
+          onPlayAgain: playAgain,
+          onExit: exitGame 
+        })}
       </div>
     );
   }

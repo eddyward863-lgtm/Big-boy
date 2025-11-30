@@ -22,13 +22,16 @@ import {
   Megaphone,
   GraduationCap,
   Zap,
-  CornerDownRight
+  CornerDownRight,
+  LogOut
 } from "lucide-react";
 
 interface CampusBingoGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 type GamePhase = "ready" | "playing" | "claiming" | "finished";
@@ -216,7 +219,7 @@ const getPatternColor = (pattern: WinPattern): string => {
   }
 };
 
-export default function CampusBingoGame({ stake, onGameEnd, isPractice }: CampusBingoGameProps) {
+export default function CampusBingoGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: CampusBingoGameProps) {
   const [gamePhase, setGamePhase] = useState<GamePhase>("ready");
   const [playerCard, setPlayerCard] = useState<BingoCard>([]);
   const [aiCard, setAiCard] = useState<BingoCard>([]);
@@ -729,14 +732,24 @@ export default function CampusBingoGame({ stake, onGameEnd, isPractice }: Campus
                 </div>
               </div>
               
-              <Button 
-                onClick={resetGame}
-                className="w-full"
-                data-testid="button-play-again"
-              >
-                <RotateCcw className="h-4 w-4 mr-2" />
-                Play Again
-              </Button>
+              <div className="flex items-center justify-center gap-3">
+                <Button 
+                  onClick={() => {
+                    resetGame();
+                    if (onPlayAgain) onPlayAgain();
+                  }} 
+                  data-testid="button-play-again"
+                >
+                  <RotateCcw className="h-4 w-4 mr-2" />
+                  Play Again
+                </Button>
+                {onExit && (
+                  <Button onClick={onExit} variant="outline" data-testid="button-exit-game">
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Exit
+                  </Button>
+                )}
+              </div>
             </motion.div>
           </CardContent>
         </Card>

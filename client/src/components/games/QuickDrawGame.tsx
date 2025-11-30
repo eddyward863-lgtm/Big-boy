@@ -18,13 +18,16 @@ import {
   Clock,
   Flame,
   Hand,
-  Skull
+  Skull,
+  LogOut
 } from "lucide-react";
 
 interface QuickDrawGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 type GamePhase = "ready" | "waiting" | "draw" | "finished";
@@ -66,7 +69,7 @@ const calculateScore = (reactionTime: number, won: boolean): number => {
   return Math.round(Math.max(10, baseScore - timePenalty));
 };
 
-export default function QuickDrawGame({ stake, onGameEnd, isPractice }: QuickDrawGameProps) {
+export default function QuickDrawGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: QuickDrawGameProps) {
   const [gamePhase, setGamePhase] = useState<GamePhase>("ready");
   const [gameResult, setGameResult] = useState<GameResult>(null);
   const [playerReactionTime, setPlayerReactionTime] = useState<number | null>(null);
@@ -619,16 +622,23 @@ export default function QuickDrawGame({ stake, onGameEnd, isPractice }: QuickDra
             </div>
           )}
 
-          <div className="flex gap-3">
+          <div className="flex items-center justify-center gap-3">
             <Button 
-              onClick={resetGame} 
-              variant="outline" 
-              className="flex-1"
+              onClick={() => {
+                resetGame();
+                if (onPlayAgain) onPlayAgain();
+              }} 
               data-testid="button-play-again"
             >
               <RotateCcw className="h-4 w-4 mr-2" />
               Play Again
             </Button>
+            {onExit && (
+              <Button onClick={onExit} variant="outline" data-testid="button-exit-game">
+                <LogOut className="h-4 w-4 mr-2" />
+                Exit
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>

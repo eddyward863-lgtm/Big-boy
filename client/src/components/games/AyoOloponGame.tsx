@@ -20,7 +20,8 @@ import {
   Brain,
   ChevronDown,
   History,
-  Settings2
+  Settings2,
+  LogOut
 } from "lucide-react";
 import { hapticFeedback, hapticSuccess, hapticError, hapticNotification } from "@/lib/haptics";
 
@@ -28,6 +29,8 @@ interface AyoOloponGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 type Player = "player" | "ai";
@@ -1114,7 +1117,7 @@ const getThinkingTime = (difficulty: AIDifficulty): number => {
   return min + Math.random() * (max - min);
 };
 
-export default function AyoOloponGame({ stake, onGameEnd, isPractice }: AyoOloponGameProps) {
+export default function AyoOloponGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: AyoOloponGameProps) {
   const [gamePhase, setGamePhase] = useState<GamePhase>("settings");
   const [gameState, setGameState] = useState<GameState>(createInitialState());
   const [currentPlayer, setCurrentPlayer] = useState<Player>("player");
@@ -1761,16 +1764,23 @@ export default function AyoOloponGame({ stake, onGameEnd, isPractice }: AyoOlopo
             Game played with {moveHistory.length} moves
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex items-center justify-center gap-3">
             <Button 
-              onClick={resetGame} 
-              variant="outline" 
-              className="flex-1"
+              onClick={() => {
+                resetGame();
+                if (onPlayAgain) onPlayAgain();
+              }} 
               data-testid="button-play-again"
             >
               <RotateCcw className="h-4 w-4 mr-2" />
               Play Again
             </Button>
+            {onExit && (
+              <Button onClick={onExit} variant="outline" data-testid="button-exit-game">
+                <LogOut className="h-4 w-4 mr-2" />
+                Exit
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>

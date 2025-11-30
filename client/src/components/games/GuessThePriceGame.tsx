@@ -27,13 +27,16 @@ import {
   Book,
   UtensilsCrossed,
   Home,
-  Package
+  Package,
+  LogOut
 } from "lucide-react";
 
 interface GuessThePriceGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 type GamePhase = "ready" | "playing" | "result" | "finished";
@@ -365,7 +368,7 @@ const formatPrice = (price: number): string => {
   return new Intl.NumberFormat('en-NG').format(price);
 };
 
-export default function GuessThePriceGame({ stake, onGameEnd, isPractice }: GuessThePriceGameProps) {
+export default function GuessThePriceGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: GuessThePriceGameProps) {
   const [gamePhase, setGamePhase] = useState<GamePhase>("ready");
   const [currentRound, setCurrentRound] = useState(1);
   const [totalScore, setTotalScore] = useState(0);
@@ -675,16 +678,23 @@ export default function GuessThePriceGame({ stake, onGameEnd, isPractice }: Gues
             </div>
           )}
 
-          <div className="flex gap-3">
+          <div className="flex items-center justify-center gap-3">
             <Button 
-              onClick={resetGame} 
-              variant="outline" 
-              className="flex-1"
+              onClick={() => {
+                resetGame();
+                if (onPlayAgain) onPlayAgain();
+              }} 
               data-testid="button-play-again"
             >
               <RotateCcw className="h-4 w-4 mr-2" />
               Play Again
             </Button>
+            {onExit && (
+              <Button onClick={onExit} variant="outline" data-testid="button-exit-game">
+                <LogOut className="h-4 w-4 mr-2" />
+                Exit
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>

@@ -8,3 +8,5 @@ export { useGameSettings } from './settings/useGameSettings';
 export { useGameTimer } from './timer/useGameTimer';
 export { useSessionKeepAlive } from './hooks/useSessionKeepAlive';
 export * from './utils/secureRandom';
+export { GameResultPanel } from './components/GameResultPanel';
+export type { GameResultPanelProps, GameStats } from './components/GameResultPanel';

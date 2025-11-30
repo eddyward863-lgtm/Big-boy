@@ -19,13 +19,16 @@ import {
   Play,
   ChevronRight,
   Award,
-  Timer
+  Timer,
+  LogOut
 } from "lucide-react";
 
 interface SpeedTypingGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 interface Passage {
@@ -289,7 +292,7 @@ const calculateScore = (wpm: number, accuracy: number): number => {
   return Math.round((wpm * (accuracy / 100)) * 2);
 };
 
-export default function SpeedTypingGame({ stake, onGameEnd, isPractice }: SpeedTypingGameProps) {
+export default function SpeedTypingGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: SpeedTypingGameProps) {
   const [passage, setPassage] = useState<Passage | null>(null);
   const [typedText, setTypedText] = useState("");
   const [timeLeft, setTimeLeft] = useState(60);
@@ -714,14 +717,24 @@ export default function SpeedTypingGame({ stake, onGameEnd, isPractice }: SpeedT
               </div>
             </div>
 
-            <Button 
-              onClick={resetGame} 
-              className="w-full"
-              data-testid="button-play-again"
-            >
-              <RotateCcw className="h-4 w-4 mr-2" />
-              Play Again
-            </Button>
+            <div className="flex items-center justify-center gap-3">
+              <Button 
+                onClick={() => {
+                  resetGame();
+                  if (onPlayAgain) onPlayAgain();
+                }} 
+                data-testid="button-play-again"
+              >
+                <RotateCcw className="h-4 w-4 mr-2" />
+                Play Again
+              </Button>
+              {onExit && (
+                <Button onClick={onExit} variant="outline" data-testid="button-exit-game">
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Exit
+                </Button>
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>

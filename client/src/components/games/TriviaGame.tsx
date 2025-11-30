@@ -34,7 +34,8 @@ import {
   Star,
   Crown,
   Flame,
-  Target
+  Target,
+  LogOut
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -42,6 +43,8 @@ interface TriviaGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 interface Question {
@@ -451,7 +454,7 @@ const generateAIAnswers = (gameQuestions: Question[]): number[] => {
   });
 };
 
-export default function TriviaGame({ stake, onGameEnd, isPractice }: TriviaGameProps) {
+export default function TriviaGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: TriviaGameProps) {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [playerScore, setPlayerScore] = useState(0);
@@ -1139,11 +1142,25 @@ export default function TriviaGame({ stake, onGameEnd, isPractice }: TriviaGameP
                 initial={{ y: 10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: 0.5 }}
+                className="flex items-center justify-center gap-3"
               >
-                <Button onClick={resetGame} variant="outline" className="gap-2" data-testid="button-play-again">
+                <Button 
+                  onClick={() => {
+                    resetGame();
+                    if (onPlayAgain) onPlayAgain();
+                  }} 
+                  className="gap-2" 
+                  data-testid="button-play-again"
+                >
                   <RotateCcw className="h-4 w-4" />
                   Play Again
                 </Button>
+                {onExit && (
+                  <Button onClick={onExit} variant="outline" className="gap-2" data-testid="button-exit-game">
+                    <LogOut className="h-4 w-4" />
+                    Exit
+                  </Button>
+                )}
               </motion.div>
             </motion.div>
           )}

@@ -170,7 +170,16 @@ export default function LudoGame(props: LudoGameProps) {
               winner={winner}
               isPractice={isPractice}
               stake={stake}
-              onPlayAgain={resetGame}
+              onPlayAgain={() => {
+                resetGame();
+                if (props.onPlayAgain) {
+                  props.onPlayAgain();
+                }
+              }}
+              onExit={props.onExit}
+              playerScore={playerFinished}
+              aiScore={aiFinished}
+              captures={moveHistory.filter(m => m.wasCapture).length}
             />
           )}
         </CardContent>

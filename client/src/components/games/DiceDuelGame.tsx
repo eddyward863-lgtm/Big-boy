@@ -18,13 +18,16 @@ import {
   Crown,
   Sparkles,
   Zap,
-  Target
+  Target,
+  LogOut
 } from "lucide-react";
 
 interface DiceDuelGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 type GamePhase = "ready" | "rolling" | "result";
@@ -289,7 +292,7 @@ const DiceDisplay = ({
   );
 };
 
-export default function DiceDuelGame({ stake, onGameEnd, isPractice }: DiceDuelGameProps) {
+export default function DiceDuelGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: DiceDuelGameProps) {
   const [gamePhase, setGamePhase] = useState<GamePhase>("ready");
   const [playerDice, setPlayerDice] = useState<number[]>([1, 2, 3, 4, 5]);
   const [aiDice, setAiDice] = useState<number[]>([1, 2, 3, 4, 5]);
@@ -719,15 +722,24 @@ export default function DiceDuelGame({ stake, onGameEnd, isPractice }: DiceDuelG
           )}
 
           {!isTie && (
-            <Button 
-              onClick={resetGame} 
-              variant="outline" 
-              className="w-full"
-              data-testid="button-play-again"
-            >
-              <RotateCcw className="h-4 w-4 mr-2" />
-              Play Again
-            </Button>
+            <div className="flex items-center justify-center gap-3">
+              <Button 
+                onClick={() => {
+                  resetGame();
+                  if (onPlayAgain) onPlayAgain();
+                }} 
+                data-testid="button-play-again"
+              >
+                <RotateCcw className="h-4 w-4 mr-2" />
+                Play Again
+              </Button>
+              {onExit && (
+                <Button onClick={onExit} variant="outline" data-testid="button-exit-game">
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Exit
+                </Button>
+              )}
+            </div>
           )}
         </CardContent>
       </Card>

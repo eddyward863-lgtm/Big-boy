@@ -23,13 +23,16 @@ import {
   Star,
   Crown,
   ThumbsUp,
-  AlertTriangle
+  AlertTriangle,
+  LogOut
 } from "lucide-react";
 
 interface TruthOrDareGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 type Difficulty = "easy" | "medium" | "spicy";
@@ -174,7 +177,7 @@ const getAIPoints = (completed: boolean, difficulty: Difficulty): number => {
   }
 };
 
-export default function TruthOrDareGame({ stake, onGameEnd, isPractice }: TruthOrDareGameProps) {
+export default function TruthOrDareGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: TruthOrDareGameProps) {
   const [gamePhase, setGamePhase] = useState<GamePhase>("ready");
   const [currentRound, setCurrentRound] = useState(1);
   const [playerScore, setPlayerScore] = useState(0);
@@ -449,14 +452,23 @@ export default function TruthOrDareGame({ stake, onGameEnd, isPractice }: TruthO
             </motion.div>
           )}
           
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={resetGame} className="flex-1" data-testid="button-play-again">
+          <div className="flex items-center justify-center gap-3">
+            <Button 
+              onClick={() => {
+                resetGame();
+                if (onPlayAgain) onPlayAgain();
+              }} 
+              data-testid="button-play-again"
+            >
               <RotateCcw className="h-4 w-4 mr-2" />
               Play Again
             </Button>
-            <Button onClick={() => onGameEnd(won, playerScore)} className="flex-1" data-testid="button-exit-game">
-              Exit Game
-            </Button>
+            {onExit && (
+              <Button onClick={onExit} variant="outline" data-testid="button-exit-game">
+                <LogOut className="h-4 w-4 mr-2" />
+                Exit
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>

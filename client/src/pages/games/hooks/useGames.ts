@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Game, User as UserType } from "@shared/schema";
-import type { GameType, GameMode, SinglePlayerMode, GameWithPlayer, ActiveGame } from "../types";
+import type { GameType, GameMode, SinglePlayerMode, GameWithPlayer, ActiveGame, GameResult, SessionPhase } from "../types";
 import { GAME_INFO, ALL_GAME_TYPES } from "../constants";
 
 interface TokenWallet {
@@ -30,6 +30,42 @@ export function useGames() {
   const [gameInProgress, setGameInProgress] = useState(false);
   const [singlePlayerGameInProgress, setSinglePlayerGameInProgress] = useState(false);
   const [activeGame, setActiveGame] = useState<ActiveGame | null>(null);
+
+  const startGameSession = useCallback((gameType: GameType, stake: number, isPractice: boolean) => {
+    setActiveGame({
+      type: gameType,
+      stake,
+      isPractice,
+      phase: "playing",
+      result: null,
+    });
+  }, []);
+
+  const transitionToResults = useCallback((result: GameResult) => {
+    setActiveGame(prev => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        phase: "results",
+        result,
+      };
+    });
+  }, []);
+
+  const playAgain = useCallback(() => {
+    setActiveGame(prev => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        phase: "playing",
+        result: null,
+      };
+    });
+  }, []);
+
+  const exitGame = useCallback(() => {
+    setActiveGame(null);
+  }, []);
 
   const { data: wallet, isLoading: walletLoading } = useQuery<TokenWallet>({
     queryKey: ["/api/tokens/wallet"],
@@ -191,11 +227,7 @@ export function useGames() {
 
   const handleStartPractice = () => {
     setPracticeDialogOpen(false);
-    setActiveGame({
-      type: selectedGameType,
-      stake: 0,
-      isPractice: true,
-    });
+    startGameSession(selectedGameType, 0, true);
   };
 
   const handleStartChallenge = () => {
@@ -212,22 +244,24 @@ export function useGames() {
     }
 
     setChallengeDialogOpen(false);
-    setActiveGame({
-      type: selectedGameType,
-      stake: stakeNum,
-      isPractice: false,
-    });
+    startGameSession(selectedGameType, stakeNum, false);
   };
 
-  const handleGameEnd = (won: boolean, score?: number) => {
-    const stakeNum = activeGame?.stake || 0;
-    const isPractice = activeGame?.isPractice || true;
-    const gameInfo = activeGame ? GAME_INFO[activeGame.type] : currentGameInfo;
+  const handleGameEnd = (won: boolean, score?: number, additionalStats?: Partial<GameResult>) => {
+    if (!activeGame) return;
+    
+    const gameInfo = GAME_INFO[activeGame.type];
     const winMultiplier = (100 - gameInfo.platformFee) / 100;
     
-    setActiveGame(null);
+    const result: GameResult = {
+      won,
+      score,
+      ...additionalStats,
+    };
     
-    if (isPractice) {
+    transitionToResults(result);
+    
+    if (activeGame.isPractice) {
       toast({
         title: won ? "Practice Complete - You Won!" : "Practice Complete",
         description: won 
@@ -236,7 +270,7 @@ export function useGames() {
       });
     } else {
       if (won) {
-        const winnings = stakeNum * 2 * winMultiplier;
+        const winnings = activeGame.stake * 2 * winMultiplier;
         toast({
           title: "Challenge Won!",
           description: `You beat the AI and earned ${Math.round(winnings).toLocaleString()} tokens!`,
@@ -244,7 +278,7 @@ export function useGames() {
       } else {
         toast({
           title: "Challenge Lost",
-          description: `The AI won this round. You lost ${stakeNum.toLocaleString()} tokens.`,
+          description: `The AI won this round. You lost ${activeGame.stake.toLocaleString()} tokens.`,
           variant: "destructive",
         });
       }
@@ -281,6 +315,9 @@ export function useGames() {
   const otherGames = filteredGames.filter(g => g.player1Id !== user?.id);
 
   const winMultiplier = (100 - currentGameInfo.platformFee) / 100;
+
+  const isShowingResults = activeGame?.phase === "results";
+  const isPlaying = activeGame?.phase === "playing";
 
   return {
     gameMode,
@@ -329,5 +366,10 @@ export function useGames() {
     userWaitingGames,
     otherGames,
     winMultiplier,
+    playAgain,
+    exitGame,
+    isShowingResults,
+    isPlaying,
+    startGameSession,
   };
 }

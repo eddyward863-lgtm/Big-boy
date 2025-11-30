@@ -6,13 +6,15 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Clock, Trophy, Bot, User, Check, X, Send, RotateCcw, Sparkles, Loader2, Lightbulb, Zap } from "lucide-react";
+import { Clock, Trophy, Bot, User, Check, X, Send, RotateCcw, Sparkles, Loader2, Lightbulb, Zap, LogOut } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
 interface WordBattleGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 interface WordValidationResult {
@@ -129,7 +131,7 @@ const findAIWords = (letters: string[], maxWords: number = 5): string[] => {
   return foundWords.sort((a, b) => b.length - a.length);
 };
 
-export default function WordBattleGame({ stake, onGameEnd, isPractice }: WordBattleGameProps) {
+export default function WordBattleGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: WordBattleGameProps) {
   const [letters, setLetters] = useState<string[]>([]);
   const [playerWords, setPlayerWords] = useState<string[]>([]);
   const [aiWords, setAIWords] = useState<string[]>([]);
@@ -639,10 +641,24 @@ export default function WordBattleGame({ stake, onGameEnd, isPractice }: WordBat
                     : `You lost ${stake} tokens.`}
                 </p>
               )}
-              <Button onClick={resetGame} variant="outline" data-testid="button-play-again">
-                <RotateCcw className="h-4 w-4 mr-2" />
-                Play Again
-              </Button>
+              <div className="flex items-center justify-center gap-3">
+                <Button 
+                  onClick={() => {
+                    resetGame();
+                    if (onPlayAgain) onPlayAgain();
+                  }} 
+                  data-testid="button-play-again"
+                >
+                  <RotateCcw className="h-4 w-4 mr-2" />
+                  Play Again
+                </Button>
+                {onExit && (
+                  <Button onClick={onExit} variant="outline" data-testid="button-exit-game">
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Exit
+                  </Button>
+                )}
+              </div>
             </motion.div>
           )}
         </CardContent>

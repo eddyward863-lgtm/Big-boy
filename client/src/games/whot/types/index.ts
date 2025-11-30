@@ -35,6 +35,8 @@ export interface WhotGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 export interface SpecialCardInfo {

@@ -24,6 +24,8 @@ export type GameMode = "single_player" | "multiplayer";
 
 export type SinglePlayerMode = "practice" | "challenge";
 
+export type SessionPhase = "playing" | "results" | "idle";
+
 export interface GameInfoType {
   name: string;
   description: string;
@@ -44,8 +46,21 @@ export interface LeaderboardEntry {
   winRate: number;
 }
 
+export interface GameResult {
+  won: boolean;
+  score?: number;
+  playerScore?: number;
+  aiScore?: number;
+  turns?: number;
+  captures?: number;
+  timeElapsed?: number;
+  stats?: Record<string, number | string>;
+}
+
 export interface ActiveGame {
   type: GameType;
   stake: number;
   isPractice: boolean;
+  phase?: SessionPhase;
+  result?: GameResult | null;
 }

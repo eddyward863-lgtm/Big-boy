@@ -16,13 +16,16 @@ import {
   Palette,
   Hash,
   Check,
-  Loader2
+  Loader2,
+  LogOut
 } from "lucide-react";
 
 interface ColourColourGameProps {
   stake: number;
   onGameEnd: (won: boolean, score?: number) => void;
   isPractice: boolean;
+  onPlayAgain?: () => void;
+  onExit?: () => void;
 }
 
 type GamePhase = "betting" | "spinning" | "result";
@@ -372,7 +375,7 @@ const BettingOptions = ({
   );
 };
 
-export default function ColourColourGame({ stake, onGameEnd, isPractice }: ColourColourGameProps) {
+export default function ColourColourGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: ColourColourGameProps) {
   const [gamePhase, setGamePhase] = useState<GamePhase>("betting");
   const [selectedColorBets, setSelectedColorBets] = useState<Set<WheelColor>>(new Set());
   const [selectedNumberBets, setSelectedNumberBets] = useState<Set<number>>(new Set());
@@ -791,16 +794,24 @@ export default function ColourColourGame({ stake, onGameEnd, isPractice }: Colou
             </div>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex items-center justify-center gap-3">
             <Button 
-              onClick={resetGame} 
-              className="flex-1" 
+              onClick={() => {
+                resetGame();
+                if (onPlayAgain) onPlayAgain();
+              }} 
               size="lg"
               data-testid="button-play-again"
             >
               <RotateCcw className="h-5 w-5 mr-2" />
               Play Again
             </Button>
+            {onExit && (
+              <Button onClick={onExit} variant="outline" size="lg" data-testid="button-exit-game">
+                <LogOut className="h-5 w-5 mr-2" />
+                Exit
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>
