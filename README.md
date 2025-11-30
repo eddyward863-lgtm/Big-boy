@@ -2,16 +2,15 @@
 
 A comprehensive peer-to-peer marketplace built specifically for EKSU students to buy and sell items, find hostels, connect with services, and more.
 <!-- Lines of Code Stats -->
-[![Lines of Code](https://tokei.rs/b1/github/OptionsTradingUni/Eksu-digital-marketplace?branch=walker&category=code)](https://github.com/OptionsTradingUni/Eksu-digital-marketplace/tree/walker)
-[![Total Lines](https://tokei.rs/b1/github/OptionsTradingUni/Eksu-digital-marketplace?branch=walker&category=lines)](https://github.com/OptionsTradingUni/Eksu-digital-marketplace/tree/walker)
-[![Files](https://tokei.rs/b1/github/OptionsTradingUni/Eksu-digital-marketplace?branch=walker&category=files)](https://github.com/OptionsTradingUni/Eksu-digital-marketplace/tree/walker)
+[![Lines of Code](https://tokei.rs/b1/github/OptionsTradingUni/Eksu-digital-marketplace?branch=Walker&category=code)](https://github.com/OptionsTradingUni/Eksu-digital-marketplace/tree/Walker)
+[![Total Lines](https://tokei.rs/b1/github/OptionsTradingUni/Eksu-digital-marketplace?branch=Walker&category=lines)](https://github.com/OptionsTradingUni/Eksu-digital-marketplace/tree/Walker)
+[![Files](https://tokei.rs/b1/github/OptionsTradingUni/Eksu-digital-marketplace?branch=Walker&category=files)](https://github.com/OptionsTradingUni/Eksu-digital-marketplace/tree/Walker)
 
-<!-- More badges -->
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
-![Node.js](https://img.shields.io/badge/Node.js-43853D?style=flat&logo=node.js&logoColor=white)
-
-> For detailed file structure, see [STRUCTURE.md](./STRUCTURE.md)
+<!-- Tech Stack -->
+![TypeScript](https://img.shields.io/badge/TypeScript-98.7%25-3178C6?style=flat&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-61DAFB?style=flat&logo=react&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)
+![Deployments](https://img.shields.io/badge/Deployments-22-success?style=flat)
 
 ## Features
 
