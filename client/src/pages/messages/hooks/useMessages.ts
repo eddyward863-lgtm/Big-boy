@@ -211,8 +211,10 @@ export function useMessages({
         senderId: currentUser?.id || "",
         receiverId: selectedUser || "",
         content: file ? (content || "[Image]") : content,
-        imageUrl: file ? filePreview : null,
+        images: file && filePreview ? [filePreview] : null,
+        voiceNote: null,
         isRead: false,
+        isDeleted: false,
         createdAt: new Date(),
         productId: null,
       };

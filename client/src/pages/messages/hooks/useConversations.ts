@@ -87,7 +87,7 @@ export function useConversations() {
           description: "Chat will appear at the top of your list.",
         });
       }
-      localStorage.setItem('pinnedChats', JSON.stringify([...newPinned]));
+      localStorage.setItem('pinnedChats', JSON.stringify(Array.from(newPinned)));
       return newPinned;
     });
   }, [toast]);
