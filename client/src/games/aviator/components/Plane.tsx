@@ -1,4 +1,5 @@
-import { motion, useMemo } from 'framer-motion';
+import { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { Plane as PlaneIcon } from 'lucide-react';
 import type { FlightPathPoint, ExhaustParticle } from '../types';
 

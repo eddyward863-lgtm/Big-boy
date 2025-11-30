@@ -1,4 +1,5 @@
-import { motion, useMemo } from 'framer-motion';
+import { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import type { FlightPathPoint } from '../types';
 
 interface FlightPathProps {
