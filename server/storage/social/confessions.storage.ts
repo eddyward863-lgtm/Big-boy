@@ -1,0 +1,339 @@
+import { db } from "../../db";
+import {
+  confessions,
+  confessionVotes,
+  confessionComments,
+  confessionViews,
+  confessionReports,
+  users,
+  type Confession,
+  type ConfessionVote,
+  type ConfessionComment,
+  type User,
+} from "../../../shared/schema";
+import { eq, and, desc, gt, sql } from "drizzle-orm";
+
+export class ConfessionsStorage {
+  async createConfession(data: { authorId?: string; content: string; category?: string; isAnonymous?: boolean }): Promise<Confession> {
+    const [confession] = await db.insert(confessions).values({
+      authorId: data.authorId || null,
+      content: data.content,
+      category: data.category || "general",
+      isAnonymous: data.isAnonymous ?? true,
+      status: "approved",
+    }).returning();
+    return confession;
+  }
+
+  async getConfession(id: string): Promise<(Confession & { author?: { id: string; firstName: string | null; lastName: string | null; profileImageUrl: string | null } | null }) | undefined> {
+    const result = await db
+      .select()
+      .from(confessions)
+      .leftJoin(users, eq(confessions.authorId, users.id))
+      .where(eq(confessions.id, id));
+    
+    if (result.length === 0) return undefined;
+    
+    const confession = result[0].confessions;
+    const author = result[0].users;
+    
+    if (confession.isAnonymous || !author) {
+      return { ...confession, author: null };
+    }
+    
+    return {
+      ...confession,
+      author: {
+        id: author.id,
+        firstName: author.firstName,
+        lastName: author.lastName,
+        profileImageUrl: author.profileImageUrl,
+      },
+    };
+  }
+
+  async getConfessions(options?: { category?: string; status?: string; page?: number; limit?: number }): Promise<{ confessions: Confession[]; total: number }> {
+    const page = options?.page || 1;
+    const limit = options?.limit || 20;
+    const offset = (page - 1) * limit;
+    
+    let conditions = [];
+    
+    if (options?.category && options.category !== 'all') {
+      conditions.push(eq(confessions.category, options.category));
+    }
+    
+    if (options?.status) {
+      conditions.push(sql`${confessions.status} = ${options.status}`);
+    } else {
+      conditions.push(sql`${confessions.status} = 'approved'`);
+    }
+    
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    
+    const [countResult] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(confessions)
+      .where(whereClause);
+    
+    const confessionList = await db
+      .select()
+      .from(confessions)
+      .where(whereClause)
+      .orderBy(desc(confessions.createdAt))
+      .limit(limit)
+      .offset(offset);
+    
+    return {
+      confessions: confessionList,
+      total: countResult?.count || 0,
+    };
+  }
+
+  async getTrendingConfessions(limit: number = 10): Promise<Confession[]> {
+    return await db
+      .select()
+      .from(confessions)
+      .where(and(
+        sql`${confessions.status} = 'approved'`,
+        eq(confessions.isTrending, true)
+      ))
+      .orderBy(desc(sql`${confessions.likesCount} + ${confessions.commentsCount}`))
+      .limit(limit);
+  }
+
+  async deleteConfession(id: string): Promise<void> {
+    await db.delete(confessions).where(eq(confessions.id, id));
+  }
+
+  async approveConfession(id: string, moderatedBy: string): Promise<Confession> {
+    const [updated] = await db
+      .update(confessions)
+      .set({ 
+        status: "approved",
+        moderatedBy,
+        moderatedAt: new Date(),
+      })
+      .where(eq(confessions.id, id))
+      .returning();
+    return updated;
+  }
+
+  async rejectConfession(id: string, moderatedBy: string): Promise<Confession> {
+    const [updated] = await db
+      .update(confessions)
+      .set({ 
+        status: "rejected",
+        moderatedBy,
+        moderatedAt: new Date(),
+      })
+      .where(eq(confessions.id, id))
+      .returning();
+    return updated;
+  }
+
+  async flagConfession(id: string): Promise<Confession> {
+    const [updated] = await db
+      .update(confessions)
+      .set({ status: "flagged" })
+      .where(eq(confessions.id, id))
+      .returning();
+    return updated;
+  }
+
+  async hasViewedConfession(confessionId: string, viewerId: string): Promise<boolean> {
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const existing = await db
+      .select()
+      .from(confessionViews)
+      .where(
+        and(
+          eq(confessionViews.confessionId, confessionId),
+          eq(confessionViews.viewerId, viewerId),
+          gt(confessionViews.createdAt, twentyFourHoursAgo)
+        )
+      )
+      .limit(1);
+    return existing.length > 0;
+  }
+
+  async incrementConfessionViews(confessionId: string): Promise<void> {
+    await db
+      .update(confessions)
+      .set({ viewsCount: sql`COALESCE(${confessions.viewsCount}, 0) + 1` })
+      .where(eq(confessions.id, confessionId));
+  }
+
+  async recordUniqueConfessionView(confessionId: string, viewerId: string): Promise<boolean> {
+    const hasViewed = await this.hasViewedConfession(confessionId, viewerId);
+    
+    if (!hasViewed) {
+      await db.insert(confessionViews).values({
+        confessionId,
+        viewerId,
+      });
+      await this.incrementConfessionViews(confessionId);
+      return true;
+    }
+    
+    return false;
+  }
+
+  async voteConfession(confessionId: string, voterId: string, voteType: 'like' | 'dislike'): Promise<ConfessionVote> {
+    const existing = await this.getUserVote(confessionId, voterId);
+    
+    if (existing) {
+      if (existing.voteType === voteType) {
+        throw new Error("Already voted with this type");
+      }
+      
+      await db.delete(confessionVotes).where(eq(confessionVotes.id, existing.id));
+      
+      if (existing.voteType === 'like') {
+        await db.update(confessions).set({ 
+          likesCount: sql`GREATEST(${confessions.likesCount} - 1, 0)` 
+        }).where(eq(confessions.id, confessionId));
+      } else {
+        await db.update(confessions).set({ 
+          dislikesCount: sql`GREATEST(${confessions.dislikesCount} - 1, 0)` 
+        }).where(eq(confessions.id, confessionId));
+      }
+    }
+    
+    const [vote] = await db.insert(confessionVotes).values({
+      confessionId,
+      voterId,
+      voteType,
+    }).returning();
+    
+    if (voteType === 'like') {
+      await db.update(confessions).set({ 
+        likesCount: sql`${confessions.likesCount} + 1` 
+      }).where(eq(confessions.id, confessionId));
+      
+      const [confession] = await db.select().from(confessions).where(eq(confessions.id, confessionId));
+      if (confession && (confession.likesCount || 0) >= 5) {
+        await db.update(confessions).set({ isTrending: true }).where(eq(confessions.id, confessionId));
+      }
+    } else {
+      await db.update(confessions).set({ 
+        dislikesCount: sql`${confessions.dislikesCount} + 1` 
+      }).where(eq(confessions.id, confessionId));
+    }
+    
+    return vote;
+  }
+
+  async removeVote(confessionId: string, voterId: string): Promise<void> {
+    const existing = await this.getUserVote(confessionId, voterId);
+    
+    if (existing) {
+      await db.delete(confessionVotes).where(eq(confessionVotes.id, existing.id));
+      
+      if (existing.voteType === 'like') {
+        await db.update(confessions).set({ 
+          likesCount: sql`GREATEST(${confessions.likesCount} - 1, 0)` 
+        }).where(eq(confessions.id, confessionId));
+      } else {
+        await db.update(confessions).set({ 
+          dislikesCount: sql`GREATEST(${confessions.dislikesCount} - 1, 0)` 
+        }).where(eq(confessions.id, confessionId));
+      }
+    }
+  }
+
+  async getUserVote(confessionId: string, voterId: string): Promise<ConfessionVote | undefined> {
+    const [vote] = await db
+      .select()
+      .from(confessionVotes)
+      .where(and(
+        eq(confessionVotes.confessionId, confessionId),
+        eq(confessionVotes.voterId, voterId)
+      ));
+    return vote;
+  }
+
+  async getConfessionComments(confessionId: string): Promise<(ConfessionComment & { author?: { id: string; firstName: string | null; lastName: string | null; profileImageUrl: string | null } | null })[]> {
+    const result = await db
+      .select()
+      .from(confessionComments)
+      .leftJoin(users, eq(confessionComments.authorId, users.id))
+      .where(eq(confessionComments.confessionId, confessionId))
+      .orderBy(desc(confessionComments.createdAt));
+    
+    return result.map(row => {
+      const comment = row.confession_comments;
+      const author = row.users;
+      
+      if (comment.isAnonymous || !author) {
+        return { ...comment, author: null };
+      }
+      
+      return {
+        ...comment,
+        author: {
+          id: author.id,
+          firstName: author.firstName,
+          lastName: author.lastName,
+          profileImageUrl: author.profileImageUrl,
+        },
+      };
+    });
+  }
+
+  async createConfessionComment(data: { confessionId: string; authorId?: string; content: string; isAnonymous?: boolean; parentId?: string }): Promise<ConfessionComment> {
+    const [comment] = await db.insert(confessionComments).values({
+      confessionId: data.confessionId,
+      authorId: data.authorId || null,
+      content: data.content,
+      isAnonymous: data.isAnonymous ?? false,
+      parentId: data.parentId || null,
+    }).returning();
+    
+    await db.update(confessions).set({
+      commentsCount: sql`${confessions.commentsCount} + 1`
+    }).where(eq(confessions.id, data.confessionId));
+    
+    return comment;
+  }
+
+  async deleteConfessionComment(id: string): Promise<void> {
+    const [comment] = await db.select().from(confessionComments).where(eq(confessionComments.id, id));
+    
+    if (comment) {
+      await db.delete(confessionComments).where(eq(confessionComments.id, id));
+      
+      await db.update(confessions).set({
+        commentsCount: sql`GREATEST(${confessions.commentsCount} - 1, 0)`
+      }).where(eq(confessions.id, comment.confessionId));
+    }
+  }
+
+  async createConfessionReport(data: { confessionId: string; reporterId: string; reason: string; description?: string }): Promise<any> {
+    const [report] = await db.insert(confessionReports).values({
+      confessionId: data.confessionId,
+      reporterId: data.reporterId,
+      reason: data.reason,
+      description: data.description || null,
+    }).returning();
+    
+    const [reportsCount] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(confessionReports)
+      .where(eq(confessionReports.confessionId, data.confessionId));
+    
+    if ((reportsCount?.count || 0) >= 3) {
+      await this.flagConfession(data.confessionId);
+    }
+    
+    return report;
+  }
+
+  async getConfessionReports(confessionId: string): Promise<any[]> {
+    return await db
+      .select()
+      .from(confessionReports)
+      .where(eq(confessionReports.confessionId, confessionId))
+      .orderBy(desc(confessionReports.createdAt));
+  }
+}
