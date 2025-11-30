@@ -1,0 +1,1438 @@
+Build a professional-grade Nigerian gaming platform with 9 fully-featured games. This must look and feel like a ₦500 million native mobile app, not a cheap web game.
+
+=== CRITICAL GLOBAL REQUIREMENTS ===
+
+1. FULLSCREEN MOBILE-FIRST EXPERIENCE:
+   - 100vh/100vw container with safe area padding
+   - Touch targets minimum 48x48px (Google standards)
+   - Disable pinch zoom in game area
+   - Lock orientation per game (landscape for board games)
+   - Support for PWA installation
+   - Works offline with "Play AI" mode
+
+2. SOUND & HAPTIC FEEDBACK:
+   - Sound library with mute toggle
+   - Haptic vibration on: dice rolls, captures, wins, button presses
+   - Sounds: move, capture, win fanfare, lose, error, timer tick, turn change
+   - Background music loop (calm for lobby, intense for games)
+
+3. AI BEHAVIOR (CRITICAL - NO INSTANT MOVES):
+   - Show "AI Thinking..." with animated spinner for 1.5-2.5 seconds
+   - NEVER let AI play multiple moves instantly
+   - Animate every AI move so player sees what happened
+   - Difficulty levels: Easy (random), Medium (strategy), Hard (minimax algorithm)
+
+4. ANIMATIONS (300-500ms transitions):
+   - Piece movement: smooth easing curves
+   - Captures: fade + particle explosion
+   - Wins: confetti + screen shake + spotlight
+   - Dice: 3D physics-based rolling
+   - Cards: realistic 3D flip
+
+5. STATE MANAGEMENT:
+   - State machine: 'lobby' → 'waiting' → 'player_turn' → 'ai_turn' → 'game_over'
+   - Pause/resume support
+   - Game history with replay option
+   - Undo button for single-player
+
+=== GAME 1: LUDO (Priority - Build First) ===
+
+COMPLETE RULES:
+- 2-4 players (human + AI)
+- 4 tokens per player (red, green, yellow, blue quadrants)
+- Roll 6 to leave base
+- Roll 6 = bonus turn (max 3 consecutive, then forfeit turn)
+- Landing on opponent sends them home + bonus turn
+- Safe squares: star positions + colored start squares
+- Blocking: 2+ same-color tokens = unpassable block
+- Exact roll needed to enter home triangle
+- First to get all 4 tokens home wins
+
+ADVANCED FEATURES:
+- 15x15 board with wood grain texture + gold borders
+- 3D animated dice with physics (actual rotation, not sprite)
+- Token selection glow when multiple can move
+- Path preview: show where token will land
+- Capture animation: opponent token flies back to base
+- Turn timer: 30 seconds with warning beep at 10s
+- Quick match (auto-pair same bet) + Private room (6-digit code)
+- Spectator mode with live chat
+
+AI STRATEGY (Hard mode):
+- Priority: capture opponent near their home > leave base > advance closest to home > block opponent path
+- Evaluate all 4 tokens, pick optimal move
+- 2 second delay with thinking animation
+
+STATE FLOW:
+waiting_for_roll → dice_rolling (1.5s animation) → dice_result → 
+token_selection (if multiple valid) → token_moving (500ms) → 
+capture_check → bonus_roll_check → win_check → turn_switch
+
+=== GAME 2: WHOT (Nigerian Card Game) ===
+
+COMPLETE RULES:
+- 54-card deck: Circle (12 cards), Triangle (12), Cross (9), Square (11), Star (8), Whot (5 wild)
+- Deal 6 cards each, flip one to start pile
+- Match by shape OR number
+- Special cards:
+  * 1 (Hold On): Play again, all others skip
+  * 2 (Pick Two): Next draws 2, skips turn (can defend with another 2, stacking)
+  * 5 (Pick Three): Next draws 3, skips turn (can defend with 5)
+  * 8 (Suspension): Skip next player
+  * 14 (General Market): ALL others draw 1 card
+  * 20 (Whot): Wild - caller chooses next shape
+- MUST announce "Last Card!" at 1 card (penalty: draw 2)
+- MUST announce "Check Up!" when playing final card
+- Defense stacking: Multiple 2s or 5s accumulate penalty
+
+FEATURES:
+- Beautiful fan-style card hand at bottom
+- 3D card flip animation when playing
+- Shape selector wheel when playing Whot
+- AI shows card backs with count
+- Auto "Last Card!" announcement with sound
+- Scoring: face value (Star = double, Whot = 20 points)
+- Multiple rounds with running total
+
+AI STRATEGY:
+- Save Whot for emergency
+- Play high-value early
+- Use Pick Two/Three when opponent has few cards
+- Block opponent's likely shapes
+- 1.5 second delay
+
+=== GAME 3: AYO OLOPON (Mancala) ===
+
+COMPLETE RULES:
+- 2 rows × 6 pits = 12 pits (plus 2 score stores)
+- 48 seeds, 4 per pit at start
+- Sow counter-clockwise, one seed per pit
+- Skip starting pit when sowing
+- Capture: last seed lands on opponent's pit making 2 or 3 seeds total
+- Chain capture backwards if adjacent pits also have 2-3
+- ONLY capture from opponent's side
+- Feeding rule: MUST give opponent seeds if they're empty
+- Win: Capture 25+ seeds (majority)
+
+FEATURES:
+- Carved wooden board texture with oval pits
+- Realistic seed/stone graphics (not circles)
+- Animated sowing: 100ms per seed drop
+- Captured seeds fly to player's store
+- Pit highlight on hover showing landing position
+- Seed count overlay on each pit
+- Move preview: show capture outcome
+- Traditional Nigerian board styling
+
+AI STRATEGY (Minimax + Alpha-Beta):
+- Evaluate: seed difference + capture opportunities + feeding avoidance
+- Depth 5 (medium), Depth 7 (hard)
+- 1 second thinking delay
+
+=== GAME 4: DRAUGHTS (Checkers) ===
+
+COMPLETE RULES:
+- 8×8 board, dark squares only (32 playable)
+- 12 pieces per player
+- Men move diagonally forward only
+- Kings (crowned at back row) move forward AND backward
+- Capturing is MANDATORY (must take if possible)
+- Multiple jumps allowed in single turn
+- Win: capture all pieces OR block all opponent moves
+
+FEATURES:
+- Classic wooden board with alternating squares
+- 3D piece design with gradient/reflection
+- Gold crown symbol on kings
+- Valid move indicators (green dots)
+- Mandatory jump highlighting (red pulsing glow)
+- Smooth piece sliding animation (400ms)
+- Capture animation: piece pops + fades
+- Kinging animation: crown descends + fanfare
+- Move notation display
+
+AI EVALUATION (Minimax depth 6):
+- Piece count (King = 1.5× value)
+- Center control bonus
+- Back row defense bonus
+- Advancement bonus for men
+- Mobility score (available moves)
+- Trade-down advantage when winning
+
+=== GAME 5: AVIATOR (Crash Game) ===
+
+MECHANICS:
+- Multiplier starts at 1.00×, increases exponentially
+- Formula: multiplier = e^(0.05 × elapsedSeconds)
+- Random crash point (provably fair SHA256)
+- Cash out before crash = win (bet × multiplier)
+- Crash = lose entire bet
+
+FEATURES:
+- Large animated multiplier (grows with value, changes color)
+- 3D airplane/rocket flying upward with smoke trail
+- Dynamic sky: day → sunset → night based on multiplier
+- Crash explosion with screen shake + red flash
+- Betting panel: quick amounts (₦100, ₦500, ₦1000, custom)
+- Auto Cash Out setting (set target multiplier)
+- Cash Out button pulses urgently at high multipliers
+- History: last 20 crashes (red <2×, yellow 2-10×, green >10×)
+- Simulated live bets from "other players"
+- Provably fair verification: show hash + seed
+
+GAME LOOP:
+betting_phase (10s countdown) → takeoff (multiplier rising, 50ms updates) → 
+crash (explosion) → results (3s) → repeat
+
+=== GAME 6: SPIN WHEEL ===
+
+FEATURES:
+- 12-segment colorful wheel with 3D depth
+- Segments: 1×, 1.5×, 2×, 3×, 5×, 10×, 20×, JACKPOT
+- Realistic physics: fast start, gradual friction slowdown
+- Near-miss suspense: extra slowdown near big prizes
+- Flashing LED lights around wheel
+- Pointer/arrow at top with bounce
+- Tick-tick sound as wheel passes segments
+- Win celebration: segment lights up + multiplier display
+- Minimum 3 full rotations before stopping
+- Spin cooldown: 3 seconds between spins
+
+=== GAME 7: TRIVIA ===
+
+FEATURES:
+- Categories: Nigerian History, Music, Movies, Sports, Science, Geography, Campus Life
+- AI-generated questions (never repeat in same session)
+- 15-second timer per question with tick-tock sound
+- 4 answer options (A, B, C, D)
+- Lifelines: 50/50 (remove 2 wrong), Skip, Extra Time (+10s)
+- Speed bonus: faster answer = higher score multiplier
+- Streak bonus: consecutive correct answers
+- Answer reveal: correct = green glow, wrong = red shake
+- Progress bar (1/10 questions)
+- Difficulty scaling: easy → medium → hard
+- Leaderboard integration
+
+=== GAME 8: TRUTH OR DARE ===
+
+FEATURES:
+- Spinning bottle animation to select player
+- 3D card flip reveal for truth/dare
+- Categories: Mild, Spicy, Extreme (age-gated)
+- 200+ truths + 200+ dares per category
+- Campus-themed content (EKSU specific)
+- Skip with penalty option (-50 points)
+- 60-second timer for dares
+- Vote system: "Did they complete it?" (Yes/No)
+- Points tracking per player
+- Custom truth/dare submission
+
+=== GAME 9: WORD BATTLE ===
+
+MODES:
+1. Anagram: Rearrange letters to form word
+2. Word Chain: Each word starts with last letter of previous
+3. Hangman: Classic guess-the-word
+4. Word Search: Find hidden words in grid
+
+FEATURES:
+- Virtual keyboard with tap feedback
+- 30-second timer per round
+- Hint system: reveal letter (-10 points)
+- Difficulty: 4-letter (easy), 6-letter (medium), 8+ (hard)
+- Score: speed bonus + word length bonus
+- Daily challenges with special rewards
+- Animations: letters fly into place, hangman builds
+- 10,000+ word dictionary + AI for unique words
+
+=== BETTING & WALLET INTEGRATION ===
+
+BET MATCHING:
+- Quick Play: Auto-match same bet amount (±10% tolerance)
+- Create Room: Fixed amounts (₦50, ₦100, ₦200, ₦500, ₦1000, ₦2000, ₦5000)
+- Join Room: See available rooms with bet + player name
+- Friend Challenge: Share 6-digit code via WhatsApp
+
+PAYOUT RULES:
+- Winner: 90% of total pot
+- Platform: 10% house cut
+- Example: ₦100 vs ₦100 = ₦200 pot → winner gets ₦180
+
+DISCONNECT RULES:
+- Disconnect/quit = instant loss
+- Winner gets full 90% payout
+- Quitter gets 5-minute ban
+- Warning modal: "Quit and lose your ₦500?"
+
+WALLET:
+- Real-time balance in header
+- Instant deduction at game start
+- Winnings credited <2 seconds after win
+- Low balance warning at ₦200
+- In-game deposit button
+
+=== MULTIPLAYER (REALTIME) ===
+
+- Supabase/WebSocket for live moves
+- Max players: Ludo (4), Whot (4), Others (2)
+- Room expires after 10 mins if not full
+- Spectator mode with live chat
+- WhatsApp share with room code + bet
+
+=== VISUAL UPGRADES ===
+
+- Glassmorphism + gradients + soft shadows
+- Parallax backgrounds (subtle clouds/stars)
+- 3D perspective on boards
+- Particle systems: confetti, sparkles, fire
+- Micro-animations on hover (scale 1.02 + glow)
+- Custom loading screens with game-specific animations
+- Smooth page transitions (fade + slide)
+- Themes: Lagos Night, Dubai Gold, Neon, Classic Wood
+
+=== GAMIFICATION & RETENTION ===
+
+- Daily login streak: free ₦100 bet credit at day 7
+- Achievements: "Ludo King" (100 wins), "Whot Master" (50 perfect games)
+- Campus leaderboards (wins, total wagered, streak)
+- Referral: invite friend = both get ₦500 free bet
+- Seasonal tournaments with ₦100k+ prize pools
+- "Hot Streak" fire animation when winning 3+ in a row
+- Live feed: "Omo just won ₦87,000 on Aviator @ 42×"
+
+=== TECH REQUIREMENTS ===
+
+- React + TypeScript + Tailwind CSS
+- Framer Motion for animations
+- Howler.js or use-sound for audio
+- Canvas for particle effects
+- WebSocket/Supabase for realtime
+- PWA with offline support
+- 60 FPS on low-end Android phones
+- Dark mode with auto-switch at night
+
+=== BUILD ORDER (Priority) ===
+1. LUDO (most popular, build first with ALL features)
+2. WHOT (Nigerian favorite)
+3. AVIATOR (money-maker)
+4. DRAUGHTS
+5. AYO OLOPON
+6. SPIN WHEEL
+7. TRIVIA
+8. WORD BATTLE
+9. TRUTH OR DARE
+
+Each game should be 2000-3000 lines with proper file structure, separated components, custom hooks, and comprehensive tests.
+
+
+
+
+=== LUDO ADVANCED DICE MECHANICS ===
+
+DICE MODE OPTIONS (Player selects before game):
+1. Single Die Mode (Classic)
+2. Two Dice Mode (Fast-paced)
+3. Three Dice Mode (Tournament)
+
+--- SINGLE DIE MODE (1 Die) ---
+- Roll once per turn
+- Need 6 to leave base
+- Roll 6 = bonus roll (max 3 consecutive 6s, then forfeit)
+- Simple token selection when multiple can move
+
+--- TWO DICE MODE (2 Dice) ---
+ROLLING RULES:
+- Roll both dice together
+- Can move ONE token the sum, OR two different tokens separately
+- Example: Roll 4 and 5 → move one token 9 spaces, OR move token A 4 spaces and token B 5 spaces
+
+LEAVING BASE:
+- Need at least ONE 6 to leave base
+- If you roll 6+3: Can bring out token AND move another token 3, OR bring out and move same token 3
+
+DOUBLE COMBINATIONS:
+- Double 6 (6+6): Bring out TWO tokens, OR move one token 12, OR bring out one + move 6
+- Double 5 (5+5): Move one token 10, OR two tokens 5 each
+- Double 4 (4+4): Move one token 8, OR two tokens 4 each
+- Double 3 (3+3): Move one token 6, OR two tokens 3 each
+- Double 2 (2+2): Move one token 4, OR two tokens 2 each
+- Double 1 (1+1): Move one token 2, OR two tokens 1 each
+- ANY DOUBLE: Get bonus roll!
+
+MIXED COMBINATIONS:
+- 6+5 (11): Bring out token + move 5, OR move one token 11
+- 6+4 (10): Bring out token + move 4, OR move one token 10
+- 6+3 (9): Bring out token + move 3, OR move one token 9
+- 6+2 (8): Bring out token + move 2, OR move one token 8
+- 6+1 (7): Bring out token + move 1, OR move one token 7
+- 5+4 (9): Move one token 9, OR two tokens 5 and 4
+- 5+3 (8): Move one token 8, OR two tokens 5 and 3
+- 5+2 (7): Move one token 7, OR two tokens 5 and 2
+- 5+1 (6): Move one token 6, OR two tokens 5 and 1
+- 4+3 (7): Move one token 7, OR two tokens 4 and 3
+- 4+2 (6): Move one token 6, OR two tokens 4 and 2
+- 4+1 (5): Move one token 5, OR two tokens 4 and 1
+- 3+2 (5): Move one token 5, OR two tokens 3 and 2
+- 3+1 (4): Move one token 4, OR two tokens 3 and 1
+- 2+1 (3): Move one token 3, OR two tokens 2 and 1
+
+--- THREE DICE MODE (3 Dice) ---
+ROLLING RULES:
+- Roll all three dice
+- Can combine ANY way: one token with sum, or 2 tokens, or 3 tokens separately
+
+TRIPLE 6 (6+6+6):
+- SUPER MOVE: Bring out ALL tokens from base instantly
+- OR move one token 18 spaces
+- OR any combination
+- Get bonus roll!
+
+DOUBLE 6 + X (6+6+3, 6+6+5, etc.):
+- 6+6+5: Bring out 2 tokens + move 5, OR bring out 1 + move 11, OR move one 17
+- 6+6+4: Bring out 2 tokens + move 4, OR bring out 1 + move 10
+- 6+6+3: Bring out 2 tokens + move 3, OR bring out 1 + move 9
+- 6+6+2: Bring out 2 tokens + move 2
+- 6+6+1: Bring out 2 tokens + move 1
+
+SINGLE 6 + X + Y:
+- 6+5+3: Bring out 1 + move two tokens (5 and 3), OR bring out + move one 8
+- 6+4+2: Bring out 1 + move 4 + move 2, OR bring out + move one 6
+- Can split across 1, 2, or 3 tokens
+
+TRIPLE SAME (not 6):
+- 5+5+5 (15): Move one token 15, OR split any way + bonus roll
+- 4+4+4 (12): Move one token 12 + bonus roll
+- 3+3+3 (9): Move one token 9 + bonus roll
+- 2+2+2 (6): Can leave base! + bonus roll
+- 1+1+1 (3): Move 3 + bonus roll
+
+=== TOKEN SELECTION UI ===
+
+STEP-BY-STEP PROCESS:
+1. Player rolls dice → dice animate and land
+2. System calculates ALL valid moves for ALL tokens
+3. If only ONE valid option → auto-execute (with animation)
+4. If MULTIPLE options → show token selection UI:
+
+TOKEN SELECTION INTERFACE:
+- Highlight ALL movable tokens with glowing border
+- Show move preview: dotted path line to destination
+- Display dice value badge next to each movable token
+- For split moves: show "Use 4" and "Use 5" badges on different tokens
+
+SPLIT MOVE SELECTION (2 or 3 dice):
+- After rolling: Show dice values as clickable chips (e.g., [4] [5])
+- Player taps token → assign a dice value to it
+- Assigned dice fades, token shows path preview
+- Player taps next token → assign remaining dice
+- Confirm button appears when all dice assigned
+- "Reset" button to re-choose
+
+EXAMPLE UI FLOW (Roll: 6+4):
+1. Dice show [6] [4]
+2. Options appear:
+   - "Move one token 10 spaces" (sum option)
+   - "Use separately" (split option)
+3. If split selected:
+   - Tokens in base glow (6 needed)
+   - Tokens on board glow (can use 4 or 6)
+   - Player taps base token → assigns [6], token animates out
+   - Player taps board token → assigns [4], token moves 4
+   - OR player taps same token twice → first 6, then 4
+
+INVALID MOVE FEEDBACK:
+- If token can't move that value: shake animation + error sound
+- Gray out tokens that can't use remaining dice
+- Show why move is blocked (e.g., "Blocked by opponent")
+
+BONUS ROLL INDICATOR:
+- After double/triple: "BONUS ROLL!" banner + dice glow
+- Sound effect: celebratory chime
+- Auto-enable roll button
+
+=== HOME STRETCH RULES ===
+
+EXACT ROLL REQUIRED:
+- Must roll exact number to enter home triangle
+- If roll is higher than needed: can't use that die for this token
+- Example: Token needs 3 to enter home, rolled 5 → can't use, must pick other token
+
+SPLIT DICE FOR HOME:
+- If rolled 6+3 and token needs exactly 3 for home:
+  - Can use 3 for that token (enters home)
+  - Use 6 for another token
+- Smart suggestion: highlight best option
+
+WINNING:
+- First to get ALL 4 tokens to home wins
+- Celebration: confetti + spotlight + winner announcement
+- In betting mode: payout calculated immediately
+
+=== GAME 2: WHOT - COMPLETE ENHANCED RULES ===
+
+--- CARD DECK COMPOSITION (54 cards) ---
+CIRCLE (12 cards): 1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 14
+TRIANGLE (12 cards): 1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 14
+CROSS (9 cards): 1, 2, 3, 5, 7, 10, 11, 13, 14
+SQUARE (11 cards): 1, 2, 3, 5, 7, 10, 11, 12, 13, 14
+STAR (8 cards): 1, 2, 3, 4, 5, 7, 8
+WHOT (5 cards): All numbered 20 (wild cards)
+
+--- SPECIAL CARD EFFECTS ---
+
+CARD 1 - "HOLD ON":
+- Effect: Play again immediately, all others skip
+- Can stack: Play multiple 1s = play that many extra turns
+- Example: Play Circle 1, then Triangle 1 = 2 extra turns
+- Sound: "Hold on!" voice clip
+
+CARD 2 - "PICK TWO":
+- Effect: Next player draws 2 cards AND loses turn
+- DEFENSE: Next player can play their own 2 to deflect
+- STACKING: Penalties accumulate
+  - Player A plays 2 → Player B plays 2 → Player C must pick 4
+  - Player A plays 2 → B plays 2 → C plays 2 → D picks 6
+- Cross-suit defense allowed (Circle 2 blocks Triangle 2)
+- If can't defend: draw ALL accumulated cards + skip turn
+- Animation: Cards fly from deck to victim's hand
+
+CARD 5 - "PICK THREE":
+- Effect: Next player draws 3 cards AND loses turn
+- DEFENSE: Play another 5 to deflect
+- STACKING: Same as Pick Two but +3 each
+  - A plays 5 → B plays 5 → C picks 6 cards
+- Can stack with 2s? NO - must match card type
+- Animation: Three cards fly dramatically
+
+CARD 8 - "SUSPENSION":
+- Effect: Skip next player's turn completely
+- NO DEFENSE: Cannot be blocked
+- Multiple 8s: Each 8 skips one player
+  - In 4-player game: Play 3 consecutive 8s = back to you
+- Suspended player: grayed out avatar + "Suspended!" text
+
+CARD 14 - "GENERAL MARKET":
+- Effect: ALL other players draw 1 card each
+- NO DEFENSE: Cannot be blocked
+- Affects everyone except the player who played it
+- In 4-player game: 3 opponents each draw 1 = 3 cards distributed
+- Animation: Cards rain down on all opponents simultaneously
+- Sound: Market bell/announcement
+
+CARD 20 - "WHOT" (Wild):
+- Effect: Can be played on ANY card, caller chooses next shape
+- UI: Shape selector wheel appears (Circle, Triangle, Cross, Square, Star)
+- Announcement: "I need [Shape]!" displayed on screen
+- DEFENSE: Another Whot can be played to change the shape again
+- Strategy: Save for emergencies when you can't match
+- Can be played as opening card (dealer calls shape)
+
+--- ADVANCED PLAY RULES ---
+
+MATCHING RULES:
+- Match by SHAPE: Same suit, any number
+- Match by NUMBER: Same number, any shape
+- Whot: Matches everything, you call next shape
+
+STARTING THE GAME:
+- Deal 6 cards to each player (can adjust: 4-10 cards)
+- Flip one card to start pile
+- If Whot is flipped: Dealer calls the starting shape
+- If Special card flipped: Effect does NOT activate
+
+"LAST CARD" ANNOUNCEMENT:
+- MUST say "Last Card!" when you have 1 card remaining
+- Timing: Before your turn ends, after playing second-to-last
+- Penalty for forgetting: Draw 2 cards from market
+- UI: Auto-prompt "Announce Last Card?" button
+- Sound: Distinctive warning tone
+
+"CHECK UP" ANNOUNCEMENT:
+- MUST say "Check Up!" when playing your FINAL card
+- This signals game end attempt
+- Penalty for forgetting: Draw 2 cards, game continues
+- If final card is special: Effect still applies before win
+
+GOING TO MARKET:
+- If you can't play: Draw 1 card from market
+- If drawn card is playable: You MAY play it immediately
+- If market is empty: Shuffle discard pile (except top card)
+
+--- SCORING SYSTEM ---
+
+CARD POINT VALUES:
+- Number cards (1-14): Face value
+- STAR cards: DOUBLE face value (Star 7 = 14 points)
+- WHOT (20): 20 points
+
+ROUND SCORING:
+- Winner: 0 points (they emptied their hand)
+- Losers: Sum of remaining cards in hand
+- Running total across rounds
+- Elimination at 100+ points (optional rule)
+
+MATCH SCORING:
+- First to win 3 rounds wins match
+- OR play to target score (e.g., first to reach 100 loses)
+
+--- WHOT MULTIPLAYER SPECIFICS ---
+
+TURN ORDER:
+- Clockwise by default
+- Direction can reverse (house rule with special cards)
+
+PLAYER COUNT:
+- 2-6 players supported
+- 2 players: More strategic, special cards more impactful
+- 4+ players: General Market very powerful
+
+TEAM MODE (2v2):
+- Partners sit across from each other
+- Can see partner's card count
+- Win when BOTH partners empty hands
+- Strategy: Feed partner good cards
+
+--- WHOT CARD SELECTION UI ---
+
+HAND DISPLAY:
+- Fan layout at bottom of screen
+- Swipe left/right to browse cards
+- Playable cards: Raised + glowing border
+- Unplayable cards: Dimmed, tap shows "Can't play this"
+
+PLAYING A CARD:
+- Tap to select (card raises higher)
+- Tap again to confirm OR drag to discard pile
+- If special card: Effect animation plays
+- If Whot: Shape selector appears
+
+PICKING UP CARDS:
+- Market deck pulses when it's your only option
+- Tap market = draw card with flip animation
+- If drawn card playable: "Play Now?" prompt
+
+DEFENDING:
+- When Pick Two/Three/Five hits you:
+- Defense cards in hand GLOW RED
+- Countdown timer (5 seconds to defend)
+- Tap defense card to deflect OR tap "Pick Up" to accept
+
+=== GAME 3: AYO OLOPON (MANCALA) - COMPLETE ENHANCED RULES ===
+
+--- BOARD LAYOUT ---
+STRUCTURE:
+- 2 rows × 6 pits = 12 playing pits
+- 2 scoring stores (one per player, at ends)
+- YOUR row: Bottom 6 pits (pits 1-6 from your left)
+- OPPONENT's row: Top 6 pits
+- YOUR store: Right side
+- OPPONENT's store: Left side
+
+STARTING POSITION:
+- 4 seeds in each of the 12 pits
+- Total: 48 seeds
+- Stores start empty
+
+--- MOVEMENT RULES ---
+
+BASIC SOWING:
+1. Pick up ALL seeds from one pit on YOUR side
+2. Drop one seed in each pit, moving COUNTER-CLOCKWISE
+3. Include your own store when passing
+4. SKIP opponent's store (never drop seeds there)
+5. SKIP the starting pit if you come back around
+
+DIRECTION:
+- Counter-clockwise (right to left on your side, left to right on opponent's side)
+- Your store is between your rightmost pit and opponent's leftmost pit
+
+LANDING SCENARIOS:
+
+LAND IN YOUR STORE:
+- Bonus turn! Go again immediately
+- Strategy: Count ahead to land exactly in store
+
+LAND ON EMPTY PIT (YOUR SIDE):
+- If opposite pit has seeds: CAPTURE all opposite seeds + your landing seed
+- If opposite pit is empty: No capture, turn ends
+- Captured seeds go to your store
+
+LAND ON EMPTY PIT (OPPONENT'S SIDE):
+- Turn ends, no capture
+- Seed stays in that pit
+
+LAND ON PIT WITH SEEDS (EITHER SIDE):
+- Turn ends (standard rules)
+- OR "Relay Sowing" variant: Pick up and continue sowing
+
+--- CAPTURE RULES (Nigerian Ayo Style) ---
+
+PRIMARY CAPTURE:
+- Last seed lands on OPPONENT'S side
+- That pit now has EXACTLY 2 or 3 seeds
+- Capture ALL seeds from that pit
+
+CHAIN CAPTURE (Walking Backwards):
+- After primary capture, check PREVIOUS pit (towards your right)
+- If it's on opponent's side AND has 2 or 3 seeds: Capture those too
+- Continue backwards until you hit a pit without 2-3 seeds
+- Example: Land on pit with 2, previous pit has 3, one before has 2 = capture all
+
+CAPTURE RESTRICTIONS:
+- Can ONLY capture from opponent's side
+- Cannot capture from your own side
+- Cannot leave opponent with zero seeds (Feeding Rule)
+
+--- FEEDING RULE (Critical!) ---
+
+MANDATORY FEEDING:
+- If opponent has ZERO seeds on their side: You MUST give them seeds
+- Choose a move that drops at least 1 seed on opponent's side
+- If NO such move exists: Game ends, you capture all remaining seeds
+
+FEEDING STRATEGY:
+- Sometimes sacrifice captures to keep game going
+- Starving opponent = risky, might backfire
+
+--- GAME END CONDITIONS ---
+
+GAME ENDS WHEN:
+1. One player cannot move (no seeds on their side)
+2. Endless loop detected (same position 3 times)
+3. One player reaches 25+ seeds (majority)
+
+FINAL SCORING:
+- Count seeds in each player's store
+- Winner: Player with more seeds
+- Draw: Exactly 24-24 (rare)
+
+MATCH PLAY:
+- Best of 3 or 5 rounds
+- Cumulative seed count across rounds
+
+--- AYO AI DIFFICULTY ---
+
+EASY:
+- Random valid move
+- No capture calculation
+- 0.5 second delay
+
+MEDIUM:
+- Prioritize: Captures > Bonus turns > Most seeds moved
+- Look 1 move ahead
+- 1 second delay with thinking animation
+
+HARD (Minimax):
+- Alpha-beta pruning, depth 6-8
+- Evaluation function:
+  - Seed difference (your store - opponent store)
+  - Capture potential
+  - Bonus turn opportunities
+  - Opponent starvation risk
+- 1.5 second delay with "Calculating..." text
+
+--- AYO UI/UX ---
+
+PIT INTERACTION:
+- Hover/touch pit: Highlight + show seed count
+- Valid pits: Green glow
+- Invalid (empty or opponent's): Dimmed
+- Tap pit: Seeds animate sowing one-by-one (100ms each)
+
+MOVE PREVIEW:
+- Hold pit for 0.5s: Show dotted path where seeds will land
+- Highlight capture opportunities
+- Show if move results in bonus turn
+
+SEED ANIMATION:
+- Seeds drop one-by-one with plop sound
+- Captured seeds fly to store with whoosh sound
+- Bonus turn: Flash "GO AGAIN!" text
+
+=== GAME 4: DRAUGHTS (CHECKERS) - COMPLETE ENHANCED RULES ===
+
+--- BOARD SETUP ---
+LAYOUT:
+- 8×8 board with alternating colors
+- Only DARK squares are used (32 playable squares)
+- 12 pieces per player
+- Pieces start on first 3 rows of each side (dark squares only)
+
+PIECE TYPES:
+- MAN: Regular piece, moves forward diagonally
+- KING: Promoted piece, moves forward AND backward diagonally
+
+--- MOVEMENT RULES ---
+
+MAN MOVEMENT:
+- Move diagonally forward only (toward opponent)
+- One square per move (non-capturing)
+- Cannot move backward
+
+KING MOVEMENT:
+- Move diagonally in ANY direction
+- One square per move (standard rules)
+- OR "Flying Kings" variant: Move any number of squares diagonally
+
+PROMOTION TO KING:
+- Man reaches opponent's back row (farthest row)
+- Immediately becomes King
+- Animation: Crown descends onto piece
+- Turn ends after promotion (can't continue jumping)
+
+--- CAPTURING RULES (Critical!) ---
+
+BASIC CAPTURE:
+- Jump over adjacent opponent piece diagonally
+- Land on empty square immediately beyond
+- Captured piece is removed from board
+- Can capture forward OR backward (even with Man)
+
+MANDATORY CAPTURE:
+- If you CAN capture, you MUST capture
+- No choice to make a non-capturing move
+- UI: Only valid captures are highlighted
+- Sound: Warning if player tries non-capture move
+
+MULTIPLE CAPTURES (Chain Jumps):
+- If after capturing you can capture again: You MUST continue
+- Same piece makes all jumps in one turn
+- Can change direction during chain
+- Example: Jump right, then jump left, then jump right again
+
+MAXIMUM CAPTURE RULE (Tournament):
+- If multiple capture paths exist: Must take path with MOST captures
+- Example: Path A captures 2, Path B captures 3 → Must take Path B
+- UI: Highlight optimal path
+
+--- SPECIAL SCENARIOS ---
+
+HUFFING (Old Rule - Optional):
+- If player fails to capture when they could: Opponent can "huff" (remove) that piece
+- Modern rules: Illegal move, must redo
+
+FLYING KINGS (International Draughts):
+- Kings can move ANY distance diagonally
+- Can land anywhere along empty diagonal after capture
+- More complex, enable as game option
+
+BLOCKED PIECES:
+- If all your pieces are blocked (can't move): You lose
+- Even if you have pieces remaining
+
+--- WINNING CONDITIONS ---
+
+YOU WIN IF:
+1. Capture ALL opponent's pieces
+2. Block all opponent's pieces (they can't move)
+3. Opponent resigns
+
+DRAW CONDITIONS:
+- 40 moves without capture or promotion
+- Same position repeated 3 times
+- Both players agree to draw
+- Only Kings remain and no progress possible
+
+--- DRAUGHTS AI ---
+
+EVALUATION FUNCTION:
+- Piece count: Each Man = 1, Each King = 1.5-2.0
+- Position value:
+  - Center squares: +0.1 (better control)
+  - Edge squares: +0.05 (can't be captured from one side)
+  - Back row protection: +0.2 (prevents King)
+- Mobility: Number of available moves
+- Capture potential: Upcoming capture opportunities
+- King proximity: How close Men are to promotion
+
+DIFFICULTY LEVELS:
+- EASY: Random valid move, 0.5s delay
+- MEDIUM: Minimax depth 4, basic evaluation, 1s delay
+- HARD: Minimax depth 6-8, full evaluation + alpha-beta, 2s delay
+
+--- DRAUGHTS UI ---
+
+PIECE SELECTION:
+- Tap piece: Highlight + show valid moves as green dots
+- If captures available: ONLY capture moves shown
+- Tap destination: Piece slides smoothly (400ms)
+
+CAPTURE ANIMATION:
+- Jumped piece: Pops + fades (300ms)
+- Capturing piece: Slides through jump path
+- Chain jumps: Brief pause between each capture
+
+PROMOTION:
+- Piece reaches back row: Pause + fanfare sound
+- Crown icon descends onto piece
+- Piece glows gold briefly
+
+MOVE NOTATION:
+- Show algebraic notation: a1-b2, c3xd4 (capture)
+- Move history panel on side
+- Tap move to see board at that point
+
+=== GAME 5: AVIATOR - COMPLETE ENHANCED RULES ===
+
+--- GAME MECHANICS ---
+
+MULTIPLIER FORMULA:
+multiplier = e^(0.06 × elapsedSeconds)
+- Starts at 1.00×
+- At 1 second: ~1.06×
+- At 5 seconds: ~1.35×
+- At 10 seconds: ~1.82×
+- At 20 seconds: ~3.32×
+- At 30 seconds: ~6.05×
+- At 60 seconds: ~36.60×
+
+CRASH POINT GENERATION (Provably Fair):
+1. Server generates random seed before round
+2. Hash seed with SHA256
+3. Convert hash to crash multiplier
+4. House edge: 3-5% (adjustable)
+5. Show hash BEFORE round, reveal seed AFTER
+
+CRASH DISTRIBUTION:
+- 50% of rounds crash below 2×
+- 33% crash between 2× and 5×
+- 15% crash between 5× and 20×
+- 2% crash above 20×
+- 0.1% reach 100×+ (rare jackpot moments)
+
+--- BETTING SYSTEM ---
+
+BET PLACEMENT:
+- Betting phase: 10-15 seconds countdown
+- Minimum bet: ₦50
+- Maximum bet: ₦50,000
+- Quick bet buttons: ₦100, ₦500, ₦1000, ₦5000, Custom
+
+DUAL BETTING:
+- Place TWO separate bets in same round
+- Different cash-out strategies for each
+- Example: Bet 1 = ₦500 (cash out at 1.5×), Bet 2 = ₦200 (ride to 5×)
+
+AUTO CASH-OUT:
+- Set target multiplier before round
+- Automatically cashes out when target reached
+- If crash before target: Lose bet
+- Set per-bet (different targets for dual bets)
+
+--- GAME PHASES ---
+
+BETTING PHASE (10-15 seconds):
+- Countdown timer prominent
+- Players place bets
+- "Waiting for takeoff..." text
+- Show other players' bets in real-time
+
+TAKEOFF PHASE (Variable - until crash):
+- Multiplier starts rising
+- Plane/rocket animates flying up
+- Cash Out button active and pulsing
+- Multiplier grows larger as value increases
+- Sound: Engine rumble, intensity increases
+
+CRASH PHASE (Instant):
+- Explosion animation
+- Screen shake + red flash
+- "CRASHED AT X.XX×" text
+- Sound: Explosion + "Flew away!" voice
+
+RESULT PHASE (3-5 seconds):
+- Show win/loss for each player
+- Winners: Green highlight + cash-out amount
+- Losers: Red highlight + crossed bet
+- Update wallet balance
+- "Next round in 5..." countdown
+
+--- PLAYER ACTIONS ---
+
+PLACE BET:
+- Enter amount or tap quick button
+- Bet deducted from wallet immediately
+- Can cancel during betting phase only
+
+CASH OUT:
+- Tap button anytime during flight
+- Winnings = Bet × Current Multiplier
+- Button shows potential win: "Cash Out ₦1,350"
+- Green flash confirms cash-out
+- Sound: Cash register ching
+
+WAIT (Risky):
+- Don't tap cash out
+- Multiplier keeps rising
+- If crash: Lose entire bet
+- If survive: Higher potential return
+
+--- AVIATOR UI ---
+
+MULTIPLIER DISPLAY:
+- Large, center screen
+- Changes color: White (1-2×) → Yellow (2-5×) → Orange (5-10×) → Red (10×+)
+- Pulses faster as multiplier increases
+- Size grows with value
+
+PLANE ANIMATION:
+- Starts at bottom of curved graph
+- Flies along exponential curve upward
+- Trail effect behind plane
+- Smoke/fire effects at high multipliers
+
+CRASH HISTORY:
+- Horizontal scrolling bar at top
+- Last 20 crash points
+- Color coded: Red (<2×), Yellow (2-10×), Green (>10×)
+- Tap to see round details
+
+LIVE BETS PANEL:
+- Show other players (simulated or real)
+- Username, bet amount, status
+- Green checkmark when they cash out
+- Red X when they crash
+- Creates social pressure/FOMO
+
+--- PROVABLY FAIR VERIFICATION ---
+
+BEFORE ROUND:
+- Display: "Round Hash: a7f3b2c8d1e4..."
+- Hash is commitment to crash point
+
+AFTER ROUND:
+- Display: "Server Seed: xyz123..." 
+- Display: "Crash Point: 2.47×"
+- "Verify" button opens calculator
+- Users can hash seed to confirm crash point
+
+=== GAME 6: SPIN WHEEL - COMPLETE ENHANCED RULES ===
+
+--- WHEEL CONFIGURATION ---
+
+SEGMENTS (12 total):
+1. ×1.0 (Gray) - 3 segments (25% chance)
+2. ×1.5 (Light Blue) - 3 segments (25% chance)
+3. ×2.0 (Green) - 2 segments (16.7% chance)
+4. ×3.0 (Yellow) - 2 segments (16.7% chance)
+5. ×5.0 (Orange) - 1 segment (8.3% chance)
+6. ×10.0 (Red) - 0.5 segment (4.2% chance)
+7. ×50.0 (Purple) - 0.4 segment (3.3% chance)
+8. JACKPOT (Gold) - 0.1 segment (0.8% chance)
+
+JACKPOT VALUE:
+- Cumulative pot (0.5% of all bets go to jackpot)
+- Minimum: ₦50,000
+- Resets after win
+- Display jackpot amount prominently
+
+--- SPIN PHYSICS ---
+
+SPIN MECHANICS:
+initialVelocity = random(15, 25) // rotations per second
+friction = 0.985 // deceleration per frame
+minRotations = 3 // wheel must spin at least 3 full times
+
+SUSPENSE MECHANICS:
+- When velocity drops below 0.5: Enter "suspense mode"
+- Slow down even more near high-value segments
+- Tick-tick sound as pointer passes each segment
+- Pointer bounces slightly on segment borders
+
+FINAL POSITION:
+- Pre-determined by server (provably fair)
+- Physics simulate natural landing
+- Near-miss moments increase excitement
+
+--- BETTING & PAYOUT ---
+
+BET PLACEMENT:
+- Single bet amount before spin
+- Winnings = Bet × Landing Segment Multiplier
+- Example: ₦1,000 bet lands on ×5.0 = ₦5,000 return
+
+SPIN COOLDOWN:
+- 3 seconds between spins
+- Prevents rapid-fire spins
+- "Spin Again" button grayed during cooldown
+
+AUTO-SPIN:
+- Set number of spins (5, 10, 20, 50)
+- Set stop conditions:
+  - Stop if balance drops below X
+  - Stop if single win exceeds X
+  - Stop after jackpot
+
+--- SPIN WHEEL UI ---
+
+WHEEL DESIGN:
+- 3D perspective (slight tilt)
+- LED lights around border (animate while spinning)
+- Segment colors distinct and vibrant
+- Gold border, premium feel
+
+POINTER:
+- Top-center position
+- Bounces with spring effect on segment borders
+- Glows when landing on winner
+
+SPIN BUTTON:
+- Large, center-bottom
+- Pulses when ready
+- Grayed + countdown when cooling down
+- Haptic feedback on tap
+
+WIN DISPLAY:
+- Winning segment zooms slightly
+- Multiplier flies to center with ₦ amount
+- Celebration particles for ×5+
+- Jackpot: Full screen gold celebration
+
+=== GAME 7: TRIVIA - COMPLETE ENHANCED RULES ===
+
+--- GAME FORMAT ---
+
+ROUND STRUCTURE:
+- 10 questions per game
+- Progressive difficulty: Easy (1-3) → Medium (4-7) → Hard (8-10)
+- Timer per question: 15 seconds (Easy), 12 seconds (Medium), 10 seconds (Hard)
+
+CATEGORIES:
+1. Nigerian History & Culture
+2. Music (Afrobeats, World)
+3. Movies & TV (Nollywood, Hollywood)
+4. Sports (Football, Olympics)
+5. Science & Technology
+6. Geography (Nigeria, Africa, World)
+7. Campus Life (EKSU specific)
+8. General Knowledge
+
+CATEGORY SELECTION:
+- Random mix (default)
+- Player chooses 1-3 categories
+- "Spin the Category" random selector
+
+--- QUESTION TYPES ---
+
+MULTIPLE CHOICE (4 options):
+- Standard format
+- Options labeled A, B, C, D
+- Tap to select, tap again to confirm
+
+TRUE/FALSE:
+- Simpler format
+- Large buttons for TRUE / FALSE
+- Often mixed into regular gameplay
+
+IMAGE-BASED:
+- "Identify this [person/place/thing]"
+- Image displayed prominently
+- 4 text answer options
+
+AUDIO-BASED (Music category):
+- Play 5-10 second clip
+- "Name this song" or "Name this artist"
+- 4 text options
+
+--- SCORING SYSTEM ---
+
+BASE POINTS:
+- Easy question: 100 points
+- Medium question: 200 points
+- Hard question: 300 points
+
+SPEED BONUS:
+- Answer in first 25% of time: +50% bonus
+- Answer in first 50% of time: +25% bonus
+- Answer in last 25%: No bonus, base points only
+
+STREAK BONUS:
+- 3 correct in a row: ×1.5 multiplier
+- 5 correct in a row: ×2.0 multiplier
+- 7+ correct in a row: ×2.5 multiplier
+- One wrong answer resets streak
+
+FINAL SCORE:
+Sum of (Base Points × Speed Multiplier × Streak Multiplier)
+
+--- LIFELINES ---
+
+50/50:
+- Remove 2 wrong answers
+- 1 use per game
+- Can't use on True/False
+
+SKIP:
+- Skip current question, no penalty
+- 2 uses per game
+- Question not replaced (9 questions if used once)
+
+EXTRA TIME:
+- Add 10 seconds to current question
+- 1 use per game
+- Timer pauses while deciding
+
+ASK AI (Premium):
+- AI suggests most likely answer
+- 80% accuracy (not guaranteed)
+- Costs ₦50 or 1 lifeline token
+
+--- TRIVIA UI ---
+
+QUESTION DISPLAY:
+- Large, readable font
+- Question number indicator (4/10)
+- Category label
+- Timer circle (shrinks as time runs out)
+
+ANSWER OPTIONS:
+- 4 large tap targets
+- Color coded: A (Blue), B (Green), C (Orange), D (Purple)
+- Selection: Option highlights, button says "Lock In"
+- After answer: Correct = Green glow, Wrong = Red shake
+
+TIMER:
+- Circular countdown around question
+- Color changes: Green → Yellow → Red
+- Tick-tock sound in last 5 seconds
+- Screen flashes when time expires
+
+RESULTS:
+- Correct: Confetti + point animation
+- Wrong: Show correct answer highlighted
+- Streak: Fire animation around score
+
+=== GAME 8: TRUTH OR DARE - COMPLETE ENHANCED RULES ===
+
+--- GAME SETUP ---
+
+PLAYERS:
+- 2-8 players
+- Enter names/nicknames
+- Optional: Take selfie for avatar
+- Sitting arrangement (virtual circle)
+
+CATEGORIES:
+1. MILD - Safe for all, light fun
+2. SPICY - More personal, slightly edgy
+3. EXTREME - Adults only, intense challenges
+   - Age verification required
+   - Warning before enabling
+
+CUSTOM CONTENT:
+- Add custom truths/dares before game
+- Community submitted (moderated)
+- Campus-specific (EKSU themed)
+
+--- GAMEPLAY FLOW ---
+
+PLAYER SELECTION:
+Option 1: Spin the Bottle
+- 3D animated bottle spins
+- Lands pointing at next player
+- Suspenseful slowdown
+
+Option 2: Random Selection
+- Names spin slot-machine style
+- Random player highlighted
+
+Option 3: Round Robin
+- Turn passes clockwise
+- Fair, everyone gets equal turns
+
+TRUTH OR DARE CHOICE:
+- Selected player chooses T or D
+- Large buttons with animations
+- 5 second timer to choose (default: random)
+
+REVEAL:
+- Card flip animation
+- Truth/Dare text appears
+- Read aloud option (text-to-speech)
+- 60 second timer starts (for dares)
+
+COMPLETION:
+- After reading/doing: "Did they complete it?"
+- Other players vote: YES / NO (optional)
+- Skip with penalty: -50 points
+
+--- TRUTH/DARE EXAMPLES ---
+
+MILD TRUTHS (200+):
+- "What's your most embarrassing moment on campus?"
+- "Who in this room would you trust with a secret?"
+- "What's the last lie you told?"
+- "What's your hidden talent?"
+
+MILD DARES (200+):
+- "Do your best impression of [random player]"
+- "Post a funny status (can delete after game)"
+- "Let someone send a text from your phone"
+- "Speak in an accent for the next 2 rounds"
+
+SPICY TRUTHS:
+- "Who's your secret crush on campus?"
+- "What's something you've never told anyone here?"
+- "Read your last 3 text messages aloud"
+
+SPICY DARES:
+- "Call your crush and say 'I've been thinking about you'"
+- "Let the group post a story on your social media"
+- "Exchange a clothing item with someone for 3 rounds"
+
+EXTREME (18+):
+- Age-gated content
+- Stored separately
+- User opt-in required
+
+--- SCORING ---
+
+POINT SYSTEM:
+- Complete Truth: +100 points
+- Complete Dare: +150 points
+- Skip Truth: -50 points
+- Skip Dare: -75 points
+- Voted "Not Completed": -25 points
+
+BONUS POINTS:
+- Extreme category: ×2 points
+- Voted "Best Performance": +50 points
+- Complete 5 in a row: +100 bonus
+
+WINNER:
+- Most points after all players have equal turns
+- Or first to reach target (e.g., 500 points)
+
+--- TRUTH OR DARE UI ---
+
+BOTTLE SPIN:
+- 3D bottle on table surface
+- Touch to spin with swipe gesture
+- Physics-based rotation
+- Points at player when stopped
+
+CARD REVEAL:
+- Card slides up from bottom
+- Flips to reveal content
+- Large readable text
+- "Read Aloud" speaker icon
+
+VOTING:
+- Thumbs up / Thumbs down buttons
+- Real-time vote count
+- Majority decides
+
+TIMER:
+- 60 second countdown for dares
+- Pause button (for complex dares)
+- Sound warning at 10 seconds
+
+=== GAME 9: WORD BATTLE - COMPLETE ENHANCED RULES ===
+
+--- GAME MODES ---
+
+MODE 1: ANAGRAM
+- Given jumbled letters: "PLEPA"
+- Form valid word: "APPLE"
+- Timer: 30 seconds
+- Hint: Reveal one letter position (-20 points)
+- Difficulty: 4-letter (Easy), 6-letter (Medium), 8-letter (Hard)
+
+MODE 2: WORD CHAIN
+- Given starting word: "CAT"
+- Next word starts with 'T': "TREE"
+- Next word starts with 'E': "ELEPHANT"
+- Timer: 10 seconds per word
+- Chain breaks if: Invalid word, time expires, or repeat word
+- Score: Points per word (longer = more points)
+
+MODE 3: HANGMAN
+- Hidden word: _ _ _ _ _ (5 letters)
+- Guess letters one at a time
+- Wrong guess: Add body part (6 mistakes = lose)
+- Categories: Animals, Countries, Food, Names
+- Hint: Reveal random letter (-1 life)
+
+MODE 4: WORD SEARCH
+- 10×10 grid of letters
+- Find hidden words (8-12 words)
+- Words can be: Horizontal, Vertical, Diagonal
+- Timer: 3 minutes
+- Score: More words found = higher score
+
+--- VERSUS MODE ---
+
+1v1 BATTLE:
+- Same puzzle given to both players
+- Race to solve first
+- Winner: Faster solver
+- Tie-breaker: Next puzzle
+
+TOURNAMENT:
+- 8 player bracket
+- Best of 3 per match
+- Elimination rounds
+- Prize for winner
+
+--- DICTIONARY & VALIDATION ---
+
+WORD DATABASE:
+- 50,000+ English words
+- Nigerian Pidgin words (optional)
+- No proper nouns (unless category)
+- Profanity filter
+
+VALIDATION:
+- Real-time check as you type
+- Valid word: Green checkmark
+- Invalid: Red X, shake animation
+- API backup for disputed words
+
+--- SCORING ---
+
+ANAGRAM:
+- Base: 100 points
+- Speed bonus: Up to +50 points
+- Hint used: -20 points each
+
+WORD CHAIN:
+- Per word: 10 × word length
+- "CAT" = 30 points
+- "ELEPHANT" = 80 points
+- Chain bonus: +10 per consecutive word
+
+HANGMAN:
+- Win with 6 lives: 200 points
+- Win with 3-5 lives: 150 points
+- Win with 1-2 lives: 100 points
+- Lose: 0 points
+
+WORD SEARCH:
+- Per word found: 50 points
+- All words found: +200 bonus
+- Time bonus: Faster = more points
+
+--- WORD BATTLE UI ---
+
+KEYBOARD:
+- On-screen QWERTY layout
+- Large keys (touch-friendly)
+- Key highlight on tap
+- Sound: Click per letter
+
+LETTER TILES:
+- Anagram: Draggable tiles
+- Rearrange by dragging
+- Tap to select, tap destination to swap
+
+WORD DISPLAY:
+- Large letter boxes
+- Typed letters appear with pop animation
+- Correct word: Green flash + confetti
+- Wrong: Red shake + buzz sound
+
+TIMER:
+- Prominent countdown
+- Color changes as time runs out
+- Tick sound in last 5 seconds
+- Screen flash when expired
