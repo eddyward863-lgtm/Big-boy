@@ -2,7 +2,7 @@ import { MapPin, Calendar, Mail, Phone, User } from "lucide-react";
 import { SiInstagram } from "react-icons/si";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Music } from "lucide-react";
-import { LocationBadge } from "@/components/LocationBadge";
+import { LocationBadge } from "@/components/features/LocationBadge";
 import { formatJoinDate } from "../utils";
 import type { ProfileUser } from "../types";
 

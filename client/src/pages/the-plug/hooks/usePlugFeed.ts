@@ -1,0 +1,198 @@
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation, useSearch } from "wouter";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
+import { MAX_CHAR_COUNT } from "../constants";
+import type { Draft, PostWithAuthor, Comment, MediaPreview, FeedTab, SponsoredAd } from "../types";
+import { getDrafts, saveDraftToStorage, deleteDraftFromStorage } from "./utils";
+
+export function usePlugFeed() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const searchString = useSearch();
+
+  const initialTab = useMemo(() => {
+    const params = new URLSearchParams(searchString);
+    const tab = params.get("tab");
+    if (tab === "bookmarks") return "bookmarks" as FeedTab;
+    if (tab === "following") return "following" as FeedTab;
+    return "for_you" as FeedTab;
+  }, [searchString]);
+
+  const [activeTab, setActiveTab] = useState<FeedTab>(initialTab);
+  const [newPostContent, setNewPostContent] = useState("");
+  const [selectedMedia, setSelectedMedia] = useState<File[]>([]);
+  const [mediaPreviews, setMediaPreviews] = useState<MediaPreview[]>([]);
+  const [commentText, setCommentText] = useState<Record<string, string>>({});
+  const [expandedComments, setExpandedComments] = useState<string | null>(null);
+  const [likedPosts, setLikedPosts] = useState<Set<string>>(new Set());
+  const [repostedPosts, setRepostedPosts] = useState<Set<string>>(new Set());
+  const [bookmarkedPosts, setBookmarkedPosts] = useState<Set<string>>(new Set());
+  const [optimisticFollows, setOptimisticFollows] = useState<Map<string, boolean>>(new Map());
+  const [showComposeModal, setShowComposeModal] = useState(false);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [sharePost, setSharePost] = useState<PostWithAuthor | null>(null);
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [showDrafts, setShowDrafts] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const viewedPostsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
+  useEffect(() => { setDrafts(getDrafts()); }, []);
+
+  useEffect(() => {
+    if (showComposeModal) {
+      document.body.style.overflow = 'hidden';
+      document.body.style.position = 'fixed';
+      document.body.style.width = '100%';
+      document.body.style.top = `-${window.scrollY}px`;
+    } else {
+      const scrollY = document.body.style.top;
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+      document.body.style.top = '';
+      if (scrollY) window.scrollTo(0, parseInt(scrollY || '0') * -1);
+    }
+    return () => {
+      document.body.style.overflow = '';
+      document.body.style.position = '';
+      document.body.style.width = '';
+      document.body.style.top = '';
+    };
+  }, [showComposeModal]);
+
+  const handleTabChange = useCallback((newTab: string) => {
+    setActiveTab(newTab as FeedTab);
+    setLocation(newTab === "for_you" ? "/the-plug" : `/the-plug?tab=${newTab}`);
+  }, [setLocation]);
+
+  const { data: posts, isLoading } = useQuery<PostWithAuthor[]>({
+    queryKey: ["/api/feed", { type: activeTab }],
+  });
+
+  const { data: sponsoredAds = [] } = useQuery<SponsoredAd[]>({
+    queryKey: ["/api/ads/active", { type: "plug" }],
+  });
+
+  const { data: comments } = useQuery<Comment[]>({
+    queryKey: ["/api/social-posts", expandedComments, "comments"],
+    enabled: !!expandedComments,
+  });
+
+  const createPostMutation = useMutation({
+    mutationFn: async (data: { content: string; media: File[] }) => {
+      const formData = new FormData();
+      formData.append("content", data.content);
+      data.media.forEach((file) => formData.append("media", file));
+      const response = await fetch("/api/social-posts", { method: "POST", body: formData, credentials: "include" });
+      if (!response.ok) throw new Error("Failed to create post");
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Post created!" });
+      setNewPostContent(""); setSelectedMedia([]); setMediaPreviews([]); setShowComposeModal(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/feed"] });
+    },
+    onError: () => { toast({ title: "Failed to create post", variant: "destructive" }); },
+  });
+
+  const likeMutation = useMutation({
+    mutationFn: async (postId: string) => (await apiRequest("POST", `/api/social-posts/${postId}/like`)).json(),
+    onMutate: (postId) => { setLikedPosts(prev => { const s = new Set(prev); s.has(postId) ? s.delete(postId) : s.add(postId); return s; }); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["/api/feed"] }); },
+  });
+
+  const repostMutation = useMutation({
+    mutationFn: async (postId: string) => (await apiRequest("POST", `/api/social-posts/${postId}/repost`)).json(),
+    onMutate: (postId) => { setRepostedPosts(prev => { const s = new Set(prev); s.has(postId) ? s.delete(postId) : s.add(postId); return s; }); },
+    onSuccess: (data) => { toast({ title: data.action === "reposted" ? "Reposted!" : "Removed repost" }); queryClient.invalidateQueries({ queryKey: ["/api/feed"] }); },
+  });
+
+  const commentMutation = useMutation({
+    mutationFn: async ({ postId, content }: { postId: string; content: string }) => (await apiRequest("POST", `/api/social-posts/${postId}/comments`, { content })).json(),
+    onSuccess: (_, { postId }) => { setCommentText(prev => ({ ...prev, [postId]: "" })); queryClient.invalidateQueries({ queryKey: ["/api/social-posts", postId, "comments"] }); queryClient.invalidateQueries({ queryKey: ["/api/feed"] }); },
+  });
+
+  const deletePostMutation = useMutation({
+    mutationFn: async (postId: string) => (await apiRequest("DELETE", `/api/social-posts/${postId}`)).json(),
+    onSuccess: () => { toast({ title: "Post deleted" }); queryClient.invalidateQueries({ queryKey: ["/api/feed"] }); },
+  });
+
+  const followMutation = useMutation({
+    mutationFn: async ({ userId, isCurrentlyFollowing }: { userId: string; isCurrentlyFollowing: boolean }) => {
+      isCurrentlyFollowing ? await apiRequest("DELETE", `/api/users/${userId}/follow`) : await apiRequest("POST", `/api/users/${userId}/follow`);
+      return { action: isCurrentlyFollowing ? "unfollowed" : "followed", userId };
+    },
+    onMutate: ({ userId, isCurrentlyFollowing }) => { setOptimisticFollows(prev => new Map(prev).set(userId, !isCurrentlyFollowing)); },
+    onSuccess: (data) => {
+      toast({ title: data.action === "followed" ? "Following!" : "Unfollowed" }); setOptimisticFollows(new Map());
+      queryClient.invalidateQueries({ queryKey: ["/api/feed"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", data.userId, "follow-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", data.userId, "followers"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", user?.id, "following"] });
+    },
+    onError: (error: any, { userId }) => { setOptimisticFollows(prev => { const m = new Map(prev); m.delete(userId); return m; }); toast({ title: error.message || "Failed to update follow status", variant: "destructive" }); },
+  });
+
+  const bookmarkMutation = useMutation({
+    mutationFn: async (postId: string) => (await apiRequest("POST", `/api/social-posts/${postId}/bookmark`)).json(),
+    onMutate: (postId) => { setBookmarkedPosts(prev => { const s = new Set(prev); s.has(postId) ? s.delete(postId) : s.add(postId); return s; }); },
+    onSuccess: (data) => { toast({ title: data.action === "bookmarked" ? "Added to bookmarks" : "Removed from bookmarks" }); queryClient.invalidateQueries({ queryKey: ["/api/feed"] }); },
+  });
+
+  const trackViewMutation = useMutation({ mutationFn: async (postId: string) => { await apiRequest("POST", `/api/social-posts/${postId}/view`); } });
+  const trackShareMutation = useMutation({ mutationFn: async (postId: string) => { await apiRequest("POST", `/api/social-posts/${postId}/share`); }, onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["/api/feed"] }); } });
+
+  const handleMediaUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length + selectedMedia.length > 10) { toast({ title: "Maximum 10 media files allowed", variant: "destructive" }); return; }
+    setSelectedMedia(prev => [...prev, ...files]);
+    files.forEach(file => {
+      const isVideo = file.type.startsWith('video/');
+      const reader = new FileReader();
+      reader.onloadend = () => { setMediaPreviews(prev => [...prev, { url: reader.result as string, type: isVideo ? 'video' : 'image' }]); };
+      reader.readAsDataURL(file);
+    });
+  }, [selectedMedia.length, toast]);
+
+  const removeMedia = useCallback((index: number) => { setSelectedMedia(prev => prev.filter((_, i) => i !== index)); setMediaPreviews(prev => prev.filter((_, i) => i !== index)); }, []);
+
+  const handleCreatePost = useCallback(() => {
+    if (!newPostContent.trim() && selectedMedia.length === 0) { toast({ title: "Please add some content", variant: "destructive" }); return; }
+    if (newPostContent.length > MAX_CHAR_COUNT) { toast({ title: `Post exceeds ${MAX_CHAR_COUNT} characters`, variant: "destructive" }); return; }
+    createPostMutation.mutate({ content: newPostContent, media: selectedMedia });
+  }, [newPostContent, selectedMedia, toast, createPostMutation]);
+
+  const handleSaveDraft = useCallback(() => {
+    if (newPostContent.trim()) { saveDraftToStorage(newPostContent); setDrafts(getDrafts()); toast({ title: "Draft saved" }); setNewPostContent(""); setSelectedMedia([]); setMediaPreviews([]); setShowComposeModal(false); }
+  }, [newPostContent, toast]);
+
+  const handleLoadDraft = useCallback((draft: Draft) => { setNewPostContent(draft.content); deleteDraftFromStorage(draft.id); setDrafts(getDrafts()); setShowDrafts(false); toast({ title: "Draft loaded" }); }, [toast]);
+  const handleDeleteDraft = useCallback((id: string) => { deleteDraftFromStorage(id); setDrafts(getDrafts()); toast({ title: "Draft deleted" }); }, [toast]);
+  const handleShare = useCallback((post: PostWithAuthor) => { trackShareMutation.mutate(post.id); setSharePost(post); setShareDialogOpen(true); }, [trackShareMutation]);
+  const copyPostLink = useCallback(() => { if (sharePost) { navigator.clipboard.writeText(`${window.location.origin}/the-plug?post=${sharePost.id}`); toast({ title: "Link copied to clipboard" }); setShareDialogOpen(false); } }, [sharePost, toast]);
+
+  const isPostLiked = useCallback((post: PostWithAuthor) => likedPosts.has(post.id) || post.isLiked, [likedPosts]);
+  const isPostReposted = useCallback((post: PostWithAuthor) => repostedPosts.has(post.id) || post.isReposted, [repostedPosts]);
+  const isPostBookmarked = useCallback((post: PostWithAuthor) => bookmarkedPosts.has(post.id) || post.isBookmarked, [bookmarkedPosts]);
+  const trackPostView = useCallback((postId: string) => { if (!viewedPostsRef.current.has(postId)) { viewedPostsRef.current.add(postId); trackViewMutation.mutate(postId); } }, [trackViewMutation]);
+  const isUserFollowed = useCallback((authorId: string, post: PostWithAuthor) => optimisticFollows.has(authorId) ? optimisticFollows.get(authorId) : post.isFollowingAuthor || false, [optimisticFollows]);
+
+  const charCount = newPostContent.length;
+  const isOverLimit = charCount > MAX_CHAR_COUNT;
+  const charCountColor = isOverLimit ? "text-destructive" : charCount > MAX_CHAR_COUNT - 20 ? "text-amber-500" : "text-muted-foreground";
+
+  return {
+    user, activeTab, handleTabChange, posts, isLoading, sponsoredAds, comments, expandedComments, setExpandedComments,
+    commentText, setCommentText, newPostContent, setNewPostContent, selectedMedia, mediaPreviews,
+    showComposeModal, setShowComposeModal, shareDialogOpen, setShareDialogOpen, sharePost, drafts, showDrafts, setShowDrafts,
+    fileInputRef, viewedPostsRef, createPostMutation, likeMutation, repostMutation, commentMutation, deletePostMutation,
+    followMutation, bookmarkMutation, handleMediaUpload, removeMedia, handleCreatePost, handleSaveDraft, handleLoadDraft,
+    handleDeleteDraft, handleShare, copyPostLink, isPostLiked, isPostReposted, isPostBookmarked, trackPostView, isUserFollowed,
+    charCount, isOverLimit, charCountColor,
+  };
+}

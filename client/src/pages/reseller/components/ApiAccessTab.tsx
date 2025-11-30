@@ -6,7 +6,7 @@ import {
   Key, CheckCircle, Copy, Eye, EyeOff, Terminal, 
   Shield, Code, Zap, RefreshCw, Loader2 
 } from "lucide-react";
-import { ApiTerminal } from "@/components/api-terminal";
+import { ApiTerminal } from "@/components/forms/ApiTerminal";
 import { useResellerApi } from "../hooks";
 import type { ResellerSite } from "../types";
 

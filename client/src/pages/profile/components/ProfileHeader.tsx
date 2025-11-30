@@ -6,7 +6,7 @@ import { SiInstagram } from "react-icons/si";
 import { Music } from "lucide-react";
 import { ProfileAvatar } from "./ProfileAvatar";
 import { ProfileStats } from "./ProfileStats";
-import { LocationBadge } from "@/components/LocationBadge";
+import { LocationBadge } from "@/components/features/LocationBadge";
 import type { ProfileUser, FollowStats, StoryWithAuthor } from "../types";
 import { formatJoinDate, isEKSUPlugAccount, getFullName, getUserInitials } from "../utils";
 

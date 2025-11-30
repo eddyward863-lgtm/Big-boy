@@ -11,7 +11,7 @@ import {
   Wallet, Signal, Phone, Receipt, Calendar, Gift, Users, 
   UserPlus, Store, Award, History, Star, Plus
 } from "lucide-react";
-import { RewardsCenter } from "@/components/RewardsCenter";
+import { RewardsCenter } from "@/components/features/RewardsCenter";
 import { TierSelectionView, ResellerDashboard } from "../reseller";
 import { 
   DataPurchaseSection,

@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ProductCard } from "@/components/ProductCard";
-import { SponsoredAdCard } from "@/components/SponsoredAdCard";
+import { ProductCard } from "@/components/features/ProductCard";
+import { SponsoredAdCard } from "@/components/features/SponsoredAdCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

@@ -12,7 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { MessageSquare, MapPin, Heart, Star, Shield, ChevronLeft, ChevronRight, UserPlus, UserCheck, CheckCircle, Clock, ShoppingBag, ShoppingCart, Calendar, CircleDot, Share2, Loader2, Check, ImageOff, Plus, Minus } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
-import { SafetyShieldModal, hasSafetyBeenAcknowledged } from "@/components/SafetyShieldModal";
+import { SafetyShieldModal, hasSafetyBeenAcknowledged } from "@/components/modals/SafetyShieldModal";
 import type { Product, User, Watchlist, UserSettings } from "@shared/schema";
 import { getDistanceDisplay } from "@/lib/distance";
 

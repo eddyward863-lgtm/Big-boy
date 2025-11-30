@@ -2,8 +2,8 @@ import { Link, useLocation } from "wouter";
 import { ShoppingBag, MessageSquare, User, Search, Wallet, Users, Megaphone, Settings, LogOut, Bell, Smartphone, HelpCircle, Shield, FileText, Heart, Bookmark, UsersRound, MessageCircle, Share2, Briefcase, UserCog, Home, BookOpen, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import NotificationBell from "@/components/NotificationBell";
-import { CartDrawer } from "@/components/CartDrawer";
+import NotificationBell from "@/components/features/NotificationBell";
+import { CartDrawer } from "@/components/features/CartDrawer";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -21,7 +21,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { queryClient } from "@/lib/queryClient";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useQuery } from "@tanstack/react-query";
 
 export function Header() {

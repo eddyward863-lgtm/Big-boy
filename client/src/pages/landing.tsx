@@ -17,10 +17,10 @@ import {
   Star,
   Store
 } from "lucide-react";
-import { AuthModal } from "@/components/AuthModal";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AuthModal } from "@/components/modals/Auth";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { WelcomeOnboarding } from "@/components/WelcomeOnboarding";
+import { WelcomeOnboarding } from "@/components/modals/WelcomeOnboarding";
 
 export default function Landing() {
   const [authModalOpen, setAuthModalOpen] = useState(false);

@@ -11,9 +11,9 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Product, Watchlist, UserSettings } from "@shared/schema";
 import { useState } from "react";
-import { SellerLocationBadge, DistanceBadge } from "@/components/LocationBadge";
+import { SellerLocationBadge, DistanceBadge } from "@/components/features/LocationBadge";
 import { getSellerLocationName } from "@/lib/geolocation";
-import { VerificationBadge, getUserBadgeType } from "@/components/VerificationBadge";
+import { VerificationBadge, getUserBadgeType } from "@/components/features/VerificationBadge";
 
 interface SellerSettings {
   latitude: string | null;

@@ -1,4 +1,4 @@
-import { RewardsCenter } from "@/components/RewardsCenter";
+import { RewardsCenter } from "@/components/features/RewardsCenter";
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";

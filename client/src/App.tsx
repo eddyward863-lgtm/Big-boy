@@ -4,17 +4,17 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/contexts/ThemeContext";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import { useAuth } from "@/hooks/useAuth";
-import { Header } from "@/components/Header";
-import { BottomNav } from "@/components/BottomNav";
-import ChatBot from "@/components/ChatBot";
+import { Header } from "@/components/layout/Header";
+import { BottomNav } from "@/components/layout/BottomNav";
+import ChatBot from "@/components/features/ChatBot";
 import { setupGlobalErrorHandler } from "@/lib/globalErrorHandler";
 import { lazy, Suspense, useEffect } from "react";
-import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
-import { OfflineIndicator } from "@/components/OfflineIndicator";
-import { BackToTop } from "@/components/BackToTop";
-import { EmailVerificationBanner } from "@/components/EmailVerificationBanner";
+import { PWAInstallPrompt } from "@/components/shared/PWAInstallPrompt";
+import { OfflineIndicator } from "@/components/layout/OfflineIndicator";
+import { BackToTop } from "@/components/layout/BackToTop";
+import { EmailVerificationBanner } from "@/components/shared/EmailVerificationBanner";
 
 // Redirect component for backwards compatibility
 function RedirectToVtuTab({ tab }: { tab: string }) {

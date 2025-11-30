@@ -11,7 +11,7 @@ import {
   WifiOff 
 } from "lucide-react";
 import { useLocation } from "wouter";
-import { UserActionsMenu } from "@/components/UserActionsMenu";
+import { UserActionsMenu } from "@/components/features/UserActionsMenu";
 import type { DisappearingMessageSetting } from "@shared/schema";
 import type { ChatThread, WebSocketStatus } from "../types";
 import { DISAPPEARING_DURATIONS } from "../types";

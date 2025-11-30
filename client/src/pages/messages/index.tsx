@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useSearch, useParams } from "wouter";
 import { Lightbox, useLightbox } from "@/components/ui/lightbox";
-import { SafetyShieldModal, hasSafetyBeenAcknowledged } from "@/components/SafetyShieldModal";
+import { SafetyShieldModal, hasSafetyBeenAcknowledged } from "@/components/modals/SafetyShieldModal";
 
 import { useConversations, useMessages, useWebSocket } from "./hooks";
 import { 
