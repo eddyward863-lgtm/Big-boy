@@ -1,26 +1,23 @@
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { 
-  MessageSquare, ShoppingBag, ShoppingCart, 
-  Loader2, Plus, Minus 
+  MessageSquare, Phone, AlertCircle, Edit
 } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
 import type { ProductActionsProps } from "../types";
 
 export function ProductActions({
   product,
   isOwner,
   isAuthenticated,
-  quantity,
-  isInCart,
-  cartItemQuantity,
-  isAddingToCart,
-  onIncrementQuantity,
-  onDecrementQuantity,
-  onAddToCart,
   onStartChat,
   onEditProduct,
-  onViewCart,
+  onCallSeller,
+  onWhatsAppSeller,
+  sellerPhone,
 }: ProductActionsProps) {
   const isAvailable = product.isAvailable && !product.isSold;
+  const hasPhone = Boolean(sellerPhone);
 
   if (isOwner) {
     return (
@@ -30,6 +27,7 @@ export function ProductActions({
           onClick={onEditProduct}
           data-testid="button-edit-product"
         >
+          <Edit className="mr-2 h-4 w-4" />
           Edit Listing
         </Button>
       </div>
@@ -38,74 +36,67 @@ export function ProductActions({
 
   return (
     <div className="sticky bottom-0 bg-background pt-4 border-t space-y-3">
-      {isAvailable && (
-        <div className="flex gap-2">
-          <div className="flex items-center border rounded-md">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onDecrementQuantity}
-              disabled={quantity <= 1}
-              data-testid="button-decrease-quantity"
-            >
-              <Minus className="h-4 w-4" />
-            </Button>
-            <span className="px-4 font-medium min-w-[40px] text-center" data-testid="text-quantity">
-              {quantity}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onIncrementQuantity}
-              disabled={quantity >= 10}
-              data-testid="button-increase-quantity"
-            >
-              <Plus className="h-4 w-4" />
-            </Button>
-          </div>
-          <Button
-            className="flex-1"
-            onClick={onAddToCart}
-            disabled={isAddingToCart}
-            data-testid="button-add-to-cart"
-          >
-            {isAddingToCart ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <ShoppingCart className="mr-2 h-4 w-4" />
-            )}
-            {isInCart ? "Add More" : "Add to Cart"}
-          </Button>
-        </div>
-      )}
-      
-      {isInCart && (
-        <Button
-          variant="outline"
-          className="w-full"
-          onClick={onViewCart}
-          data-testid="button-view-cart"
-        >
-          <ShoppingBag className="mr-2 h-4 w-4" />
-          View Cart ({cartItemQuantity} item{cartItemQuantity > 1 ? 's' : ''})
-        </Button>
-      )}
-      
-      <Button
-        variant={isAvailable ? "outline" : "default"}
-        className="w-full"
-        onClick={onStartChat}
-        data-testid="button-chat-seller"
-      >
-        <MessageSquare className="mr-2 h-4 w-4" />
-        Chat with Seller
-      </Button>
-      
       {!isAvailable && (
-        <p className="text-sm text-muted-foreground text-center">
-          This item is no longer available for purchase
-        </p>
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            This item is no longer available
+          </AlertDescription>
+        </Alert>
       )}
+
+      {isAvailable && (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            {hasPhone && (
+              <>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={onCallSeller}
+                  data-testid="button-call-seller"
+                >
+                  <Phone className="mr-2 h-4 w-4" />
+                  Call Seller
+                </Button>
+                <Button
+                  className="w-full bg-green-600 hover:bg-green-700 text-white"
+                  onClick={onWhatsAppSeller}
+                  data-testid="button-whatsapp-seller"
+                >
+                  <SiWhatsapp className="mr-2 h-4 w-4" />
+                  WhatsApp
+                </Button>
+              </>
+            )}
+          </div>
+          
+          <Button
+            variant={hasPhone ? "secondary" : "default"}
+            className="w-full"
+            onClick={onStartChat}
+            data-testid="button-chat-seller"
+          >
+            <MessageSquare className="mr-2 h-4 w-4" />
+            Chat with Seller
+          </Button>
+
+          {!hasPhone && (
+            <p className="text-sm text-muted-foreground text-center">
+              Seller has not shared their phone number. Use chat instead.
+            </p>
+          )}
+        </>
+      )}
+
+      <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground">
+        <p className="font-medium text-foreground mb-1">Safety Tips:</p>
+        <ul className="space-y-1">
+          <li>Meet in a safe, public location on campus</li>
+          <li>Inspect the item before paying</li>
+          <li>Never send money before seeing the item</li>
+        </ul>
+      </div>
     </div>
   );
 }

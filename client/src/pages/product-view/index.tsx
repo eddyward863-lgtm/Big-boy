@@ -11,12 +11,13 @@ import {
   ProductActions 
 } from "./components";
 import { parseProductPrice, calculateDiscount } from "./utils";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ProductView() {
   const { id } = useParams();
   const [, setLocation] = useLocation();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [quantity, setQuantity] = useState(1);
+  const { toast } = useToast();
 
   const productId = id || "";
 
@@ -27,16 +28,12 @@ export default function ProductView() {
     isOwner,
     distanceDisplay,
     isInWishlist,
-    isInCart,
-    cartItem,
     followStats,
     followMutation,
     unfollowMutation,
     addToWishlistMutation,
     removeFromWishlistMutation,
     handleWishlistToggle,
-    handleAddToCart,
-    isAddingToCart,
   } = useProductData(productId);
 
   const {
@@ -54,15 +51,39 @@ export default function ProductView() {
 
   useEffect(() => {
     setCurrentImageIndex(0);
-    setQuantity(1);
   }, [productId]);
 
-  const incrementQuantity = () => setQuantity(q => Math.min(q + 1, 10));
-  const decrementQuantity = () => setQuantity(q => Math.max(q - 1, 1));
+  const handleCallSeller = () => {
+    const phone = product?.seller?.phoneNumber;
+    if (phone) {
+      window.location.href = `tel:${phone}`;
+    } else {
+      toast({
+        variant: "destructive",
+        title: "No phone number",
+        description: "Seller hasn't shared their phone number",
+      });
+    }
+  };
 
-  const onAddToCart = async () => {
-    await handleAddToCart(quantity);
-    setQuantity(1);
+  const handleWhatsAppSeller = () => {
+    const phone = product?.seller?.phoneNumber;
+    if (phone) {
+      const cleanPhone = phone.replace(/\D/g, '');
+      const nigerinaPhone = cleanPhone.startsWith('0') 
+        ? '234' + cleanPhone.substring(1) 
+        : cleanPhone.startsWith('234') 
+          ? cleanPhone 
+          : '234' + cleanPhone;
+      const message = encodeURIComponent(`Hi, I'm interested in "${product?.title}" listed on Campus Marketplace.`);
+      window.open(`https://wa.me/${nigerinaPhone}?text=${message}`, '_blank');
+    } else {
+      toast({
+        variant: "destructive",
+        title: "No WhatsApp",
+        description: "Seller hasn't shared their phone number",
+      });
+    }
   };
 
   if (isLoading) {
@@ -125,16 +146,11 @@ export default function ProductView() {
               product={product}
               isOwner={isOwner}
               isAuthenticated={isAuthenticated}
-              quantity={quantity}
-              isInCart={isInCart}
-              cartItemQuantity={cartItem?.quantity || 0}
-              isAddingToCart={isAddingToCart}
-              onIncrementQuantity={incrementQuantity}
-              onDecrementQuantity={decrementQuantity}
-              onAddToCart={onAddToCart}
               onStartChat={startChat}
               onEditProduct={() => setLocation(`/products/${productId}/edit`)}
-              onViewCart={() => setLocation("/checkout")}
+              onCallSeller={handleCallSeller}
+              onWhatsAppSeller={handleWhatsAppSeller}
+              sellerPhone={product.seller?.phoneNumber || null}
             />
           </div>
         </div>

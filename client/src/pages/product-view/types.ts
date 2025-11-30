@@ -63,14 +63,9 @@ export interface ProductActionsProps {
   product: ProductWithSellerSettings;
   isOwner: boolean;
   isAuthenticated: boolean;
-  quantity: number;
-  isInCart: boolean;
-  cartItemQuantity: number;
-  isAddingToCart: boolean;
-  onIncrementQuantity: () => void;
-  onDecrementQuantity: () => void;
-  onAddToCart: () => void;
   onStartChat: () => void;
   onEditProduct: () => void;
-  onViewCart: () => void;
+  onCallSeller: () => void;
+  onWhatsAppSeller: () => void;
+  sellerPhone: string | null;
 }

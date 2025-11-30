@@ -21,6 +21,12 @@ interface SellerSettings {
   locationVisible: boolean | null;
 }
 
+interface UserSettingsWithLocation extends UserSettings {
+  locationVisible?: boolean | null;
+  latitude?: string | null;
+  longitude?: string | null;
+}
+
 interface Seller {
   firstName?: string;
   isVerified?: boolean;
@@ -51,7 +57,7 @@ export function ProductCard({ product }: ProductCardProps) {
     enabled: isAuthenticated,
   });
 
-  const { data: userSettings } = useQuery<UserSettings>({
+  const { data: userSettings } = useQuery<UserSettingsWithLocation>({
     queryKey: ["/api/settings"],
     enabled: isAuthenticated,
   });
