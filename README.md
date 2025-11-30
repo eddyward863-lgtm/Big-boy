@@ -6,10 +6,16 @@ A comprehensive peer-to-peer marketplace built specifically for EKSU students to
 
 | Category | Lines of Code |
 |----------|---------------|
-| **Total** | **~96,593** |
-| Server (Backend) | 24,975 |
-| Client (Frontend) | 66,998 |
-| Shared (Types/Schemas) | 4,620 |
+| **Total** | **82,019** |
+| Client (Frontend) | ~54,000 |
+| Server (Backend) | ~22,000 |
+| Shared (Types/Schemas) | ~6,000 |
+| **Total Files** | **768** |
+
+**To regenerate these statistics**, run:
+```bash
+node scripts/count-loc.js
+```
 
 > For detailed file structure, see [STRUCTURE.md](./STRUCTURE.md)
 
