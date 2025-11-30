@@ -26,7 +26,7 @@ function RedirectToVtuTab({ tab }: { tab: string }) {
 }
 
 const NotFound = lazy(() => import("@/pages/not-found"));
-const Landing = lazy(() => import("@/pages/landing"));
+const Landing = lazy(() => import("@/pages/landing/index"));
 const Home = lazy(() => import("@/pages/home"));
 const ProductView = lazy(() => import("@/pages/product-view"));
 const CreateProduct = lazy(() => import("@/pages/product-detail"));
@@ -36,29 +36,29 @@ const SellerDashboard = lazy(() => import("@/pages/seller-dashboard"));
 const AdminPanel = lazy(() => import("@/pages/admin"));
 const WalletPage = lazy(() => import("@/pages/wallet"));
 const ReferralsPage = lazy(() => import("@/pages/referrals"));
-const NotificationsPage = lazy(() => import("@/pages/notifications"));
+const NotificationsPage = lazy(() => import("@/pages/notifications/index"));
 const MyAdsPage = lazy(() => import("@/pages/my-ads"));
 const GamesPage = lazy(() => import("@/pages/games"));
 const SupportPage = lazy(() => import("@/pages/support"));
-const AnnouncementsPage = lazy(() => import("@/pages/announcements"));
+const AnnouncementsPage = lazy(() => import("@/pages/announcements/index"));
 const CheckoutPage = lazy(() => import("@/pages/checkout"));
 const ThePlugPage = lazy(() => import("@/pages/the-plug"));
-const PaymentCallbackPage = lazy(() => import("@/pages/payment-callback"));
-const WishlistPage = lazy(() => import("@/pages/wishlist"));
+const PaymentCallbackPage = lazy(() => import("@/pages/payment-callback/index"));
+const WishlistPage = lazy(() => import("@/pages/wishlist/index"));
 const VtuPage = lazy(() => import("@/pages/vtu"));
 const SettingsPage = lazy(() => import("@/pages/settings"));
-const LegalPage = lazy(() => import("@/pages/legal"));
+const LegalPage = lazy(() => import("@/pages/legal/index"));
 const KYCVerification = lazy(() => import("@/pages/kyc-verification"));
 const StoriesPage = lazy(() => import("@/pages/stories"));
 const ConfessionsPage = lazy(() => import("@/pages/confessions"));
 const CommunitiesPage = lazy(() => import("@/pages/communities"));
 const SecretMessagesPage = lazy(() => import("@/pages/secret-messages"));
-const SendSecretPage = lazy(() => import("@/pages/send-secret"));
-const SecretHubPage = lazy(() => import("@/pages/secret-hub"));
+const SendSecretPage = lazy(() => import("@/pages/secret-messages/SendSecretPage"));
+const SecretHubPage = lazy(() => import("@/pages/secret-messages/SecretHubPage"));
 const StudyMaterialsPage = lazy(() => import("@/pages/study-materials"));
 const HostelsPage = lazy(() => import("@/pages/hostels"));
-const VerifyEmailPage = lazy(() => import("@/pages/verify-email"));
-const ExplorePage = lazy(() => import("@/pages/explore"));
+const VerifyEmailPage = lazy(() => import("@/pages/verify-email/index"));
+const ExplorePage = lazy(() => import("@/pages/explore/index"));
 const StorePage = lazy(() => import("@/pages/store"));
 
 function PageLoadingSpinner() {
