@@ -1,0 +1,70 @@
+import { Building2, BookOpen, Smartphone, Gamepad2, MessageCircle, Compass } from "lucide-react";
+import type { LocationOption } from "./types";
+
+export const EKSU_LOCATIONS: LocationOption[] = [
+  { value: "all", label: "All Locations" },
+  { value: "school_gate", label: "School Gate" },
+  { value: "town", label: "Town" },
+  { value: "yemkem", label: "Yemkem" },
+  { value: "iworoko", label: "Iworoko" },
+  { value: "phase2", label: "Phase2" },
+  { value: "osekita", label: "Osekita" },
+];
+
+export const BROKE_STUDENT_MAX_PRICE = 10000;
+export const DEFAULT_MAX_PRICE = 100000;
+export const SEARCH_DEBOUNCE_MS = 300;
+export const MIN_SEARCH_CHARS = 2;
+
+export const QUICK_SERVICES = [
+  { 
+    icon: Building2, 
+    label: "Hostel Finder", 
+    href: "/hostels", 
+    color: "text-blue-500", 
+    bgColor: "bg-blue-500/10" 
+  },
+  { 
+    icon: BookOpen, 
+    label: "Study Materials", 
+    href: "/study-materials", 
+    color: "text-green-500", 
+    bgColor: "bg-green-500/10" 
+  },
+  { 
+    icon: Smartphone, 
+    label: "VTU Data", 
+    href: "/vtu", 
+    color: "text-purple-500", 
+    bgColor: "bg-purple-500/10" 
+  },
+  { 
+    icon: Gamepad2, 
+    label: "Games", 
+    href: "/games", 
+    color: "text-orange-500", 
+    bgColor: "bg-orange-500/10" 
+  },
+  { 
+    icon: MessageCircle, 
+    label: "Secret Messages", 
+    href: "/secret-messages", 
+    color: "text-pink-500", 
+    bgColor: "bg-pink-500/10" 
+  },
+  { 
+    icon: Compass, 
+    label: "Explore All", 
+    href: "/explore", 
+    color: "text-cyan-500", 
+    bgColor: "bg-cyan-500/10" 
+  },
+];
+
+export const CONDITIONS = [
+  { value: "all", label: "Any Condition" },
+  { value: "new", label: "New" },
+  { value: "like_new", label: "Like New" },
+  { value: "good", label: "Good" },
+  { value: "fair", label: "Fair" },
+];
