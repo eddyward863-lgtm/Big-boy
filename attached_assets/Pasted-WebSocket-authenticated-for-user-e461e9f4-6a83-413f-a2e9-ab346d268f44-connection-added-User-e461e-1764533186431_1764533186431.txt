@@ -1,0 +1,66 @@
+WebSocket authenticated for user: e461e9f4-6a83-413f-a2e9-ab346d268f44 (connection added)
+User e461e9f4-6a83-413f-a2e9-ab346d268f44 is now online - status broadcast sent
+Error fetching user settings: error: column "sms_notifications" does not exist
+    at file:///opt/render/project/src/node_modules/@neondatabase/serverless/index.mjs:1345:74
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async NeonPreparedQuery.execute (file:///opt/render/project/src/node_modules/drizzle-orm/neon-serverless/session.js:76:20)
+    at async AdminStorage.getOrCreateUserSettings (file:///opt/render/project/src/dist/index.js:7776:28)
+    at async file:///opt/render/project/src/dist/index.js:18913:24 {
+  length: 196,
+  severity: 'ERROR',
+  code: '42703',
+  detail: undefined,
+  hint: 'Perhaps you meant to reference the column "user_settings.push_notifications".',
+  position: '70',
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'parse_relation.c',
+  line: '3729',
+  routine: 'errorMissingColumn'
+}
+6:54:32 PM [express] GET /api/settings 500 in 583ms :: {"message":"Failed to fetch settings"}
+6:54:32 PM [express] GET /api/watchlist 304 in 585ms :: [{"id":"f941002c-5be8-4f95-8ead-88d3c49a98e8…
+6:54:32 PM [express] GET /api/categories 304 in 431ms
+6:54:32 PM [express] GET /api/ads/active 304 in 431ms
+Error fetching user settings: error: column "sms_notifications" does not exist
+    at file:///opt/render/project/src/node_modules/@neondatabase/serverless/index.mjs:1345:74
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async NeonPreparedQuery.execute (file:///opt/render/project/src/node_modules/drizzle-orm/neon-serverless/session.js:76:20)
+    at async AdminStorage.getOrCreateUserSettings (file:///opt/render/project/src/dist/index.js:7776:28)
+    at async file:///opt/render/project/src/dist/index.js:18913:24 {
+  length: 196,
+  severity: 'ERROR',
+  code: '42703',
+  detail: undefined,
+  hint: 'Perhaps you meant to reference the column "user_settings.push_notifications".',
+  position: '70',
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'parse_relation.c',
+  line: '3729',
+  routine: 'errorMissingColumn'
+}
+6:54:34 PM [express] GET /api/settings 500 in 576ms :: {"message":"Failed to fetch settings"}
+6:54:35 PM [express] GET /api/user 200 in 435ms
+6:54:35 PM [express] GET /api/games/history 304 in 574ms :: [{"id":"f5a4438a-a72f-4051-bd24-1d53e4db…
+6:54:35 PM [express] GET /api/tokens/wallet 304 in 574ms :: {"id":"9450194e-40ce-486a-b175-efb4e8c8a…
+6:54:35 PM [express] GET /api/games/ludo 404 in 579ms :: {"message":"Game not found"}
+6:54:37 PM [express] GET /api/user 304 in 436ms
+6:54:37 PM [express] GET /api/games/ludo 404 in 582ms :: {"message":"Game not found"}
+6:54:43 PM [express] GET /api/games/ludo 404 in 582ms :: {"message":"Game not found"}
+6:54:45 PM [express] GET /api/games/ludo 404 in 579ms :: {"message":"Game not found"}
+6:54:51 PM [express] GET /api/games/ludo 404 in 581ms :: {"message":"Game not found"}
+6:54:53 PM [express] GET /api/games/ludo 404 in 583ms :: {"message":"Game not found"}
+6:54:59 PM [express] GET /api/games/ludo 404 in 581ms :: {"message":"Game not found"}
