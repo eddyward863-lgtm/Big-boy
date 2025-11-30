@@ -163,8 +163,8 @@ export const useGameState = ({ isPractice, playSound, initAudio }: UseGameStateP
     hapticFeedback('light');
   }, [isPractice, moveHistory]);
 
-  const handleCellClick = useCallback((row: number, col: number, isAIThinking: boolean) => {
-    if (gamePhase !== 'playing' || currentPlayer !== 'player' || isAIThinking || animatingPiece) return;
+  const handleCellClick = useCallback((row: number, col: number, isAIThinking: boolean): 'selected' | 'moved' | 'captured' | null => {
+    if (gamePhase !== 'playing' || currentPlayer !== 'player' || isAIThinking || animatingPiece) return null;
     
     const piece = board[row][col];
     
@@ -174,7 +174,7 @@ export const useGameState = ({ isPractice, playSound, initAudio }: UseGameStateP
         executeMove(move, 'player', board);
         setSelectedPiece(null);
         setValidMoves([]);
-        return;
+        return move.captures.length > 0 ? 'captured' : 'moved';
       }
       
       if (piece && piece.owner === 'player') {
@@ -183,17 +183,18 @@ export const useGameState = ({ isPractice, playSound, initAudio }: UseGameStateP
         if (pieceMoves.length > 0) {
           setSelectedPiece({ row, col });
           setValidMoves(pieceMoves);
+          return 'selected';
         } else {
           setMessage(mustCapture ? 'You must capture with a highlighted piece!' : 'This piece has no valid moves');
           playSound('invalidMove');
           hapticError();
         }
-        return;
+        return null;
       }
       
       setSelectedPiece(null);
       setValidMoves([]);
-      return;
+      return null;
     }
     
     if (piece && piece.owner === 'player') {
@@ -203,6 +204,7 @@ export const useGameState = ({ isPractice, playSound, initAudio }: UseGameStateP
       if (pieceMoves.length > 0) {
         setSelectedPiece({ row, col });
         setValidMoves(pieceMoves);
+        return 'selected';
       } else {
         const hasAnyMoves = allMoves.length > 0;
         if (hasAnyMoves && mustCapture) {
@@ -218,6 +220,7 @@ export const useGameState = ({ isPractice, playSound, initAudio }: UseGameStateP
         }
       }
     }
+    return null;
   }, [gamePhase, currentPlayer, board, selectedPiece, validMoves, animatingPiece, mustCapture, executeMove, playSound]);
 
   const handleAIMove = useCallback((move: Move) => {

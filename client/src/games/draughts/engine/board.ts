@@ -4,7 +4,7 @@ import { BOARD_SIZE } from '../constants';
 export const createInitialBoard = (): Board => {
   const board: Board = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(null));
   
-  for (let row = 0; row < 4; row++) {
+  for (let row = 0; row < 3; row++) {
     for (let col = 0; col < BOARD_SIZE; col++) {
       if ((row + col) % 2 === 1) {
         board[row][col] = { owner: 'ai', type: 'normal' };
@@ -12,7 +12,7 @@ export const createInitialBoard = (): Board => {
     }
   }
   
-  for (let row = 6; row < BOARD_SIZE; row++) {
+  for (let row = 5; row < BOARD_SIZE; row++) {
     for (let col = 0; col < BOARD_SIZE; col++) {
       if ((row + col) % 2 === 1) {
         board[row][col] = { owner: 'player', type: 'normal' };

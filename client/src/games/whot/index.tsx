@@ -1,22 +1,27 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { hapticFeedback, hapticSuccess, hapticError, hapticNotification } from '@/lib/haptics';
-import type { WhotGameProps, WhotCard as WhotCardType, Shape, Player, WhotSoundType } from './types';
+import type { WhotGameProps, WhotCard as WhotCardType, Shape, Player, WhotSoundType, SpecialCardAnimation } from './types';
 import { SPECIAL_CARDS } from './constants';
 import { canPlayCard, canCounterPickUp, getSpecialCardEffect, isWhotCard } from './engine/rules';
 import { selectAIShape, getAIThinkingTime, determineComplexity, selectAICard, getAICounterCard } from './engine/ai';
 import { useWhotAudio } from './hooks/useWhotAudio';
 import { useGameState } from './hooks/useGameState';
+import { FullscreenShell } from '../shared/components/FullscreenShell';
+import { AIThinkingOverlay } from '../shared/components/AIThinkingOverlay';
+import { WhotTable } from './components/WhotTable';
+import { WhotHand } from './components/WhotHand';
+import { WhotShapeSelector } from './components/WhotShapeSelector';
 import {
   SettingsPanel,
   GameOver,
-  GameBoard,
-  PlayerHand,
-  GameStatus,
-  HistoryPanel,
-  ShapeSelector,
   LastCardAnnouncement,
   CheckUpAnnouncement,
+  HoldOnAnnouncement,
+  PickCardsAnnouncement,
+  SuspensionAnnouncement,
+  GeneralMarketAnnouncement,
+  PenaltyStackDisplay,
 } from './components';
 
 export function WhotGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: WhotGameProps) {
@@ -67,7 +72,8 @@ export function WhotGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: 
   const [showLastCardAnnouncement, setShowLastCardAnnouncement] = useState<Player | null>(null);
   const [showCheckUpAnnouncement, setShowCheckUpAnnouncement] = useState<Player | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  const [specialAnimation, setSpecialAnimation] = useState<SpecialCardAnimation | null>(null);
+  const [aiProgress, setAiProgress] = useState(0);
 
   const aiTurnRef = useRef(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -111,6 +117,35 @@ export function WhotGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: 
     return false;
   }, [playSound, onGameEnd, setWinner, setGamePhase]);
 
+  const showSpecialEffect = useCallback((cardNumber: number, player: Player) => {
+    switch (cardNumber) {
+      case 1:
+        setSpecialAnimation({ type: 'holdOn', player });
+        setTimeout(() => setSpecialAnimation(null), 1500);
+        break;
+      case 2:
+        setSpecialAnimation({ type: 'pickTwo', player, value: 2 });
+        setTimeout(() => setSpecialAnimation(null), 1200);
+        break;
+      case 5:
+        setSpecialAnimation({ type: 'pickThree', player, value: 3 });
+        setTimeout(() => setSpecialAnimation(null), 1200);
+        break;
+      case 8:
+        setSpecialAnimation({ type: 'suspension', player });
+        setTimeout(() => setSpecialAnimation(null), 1200);
+        break;
+      case 14:
+        setSpecialAnimation({ type: 'generalMarket', player });
+        setTimeout(() => setSpecialAnimation(null), 1500);
+        break;
+      case 20:
+        setSpecialAnimation({ type: 'whot', player });
+        setTimeout(() => setSpecialAnimation(null), 1000);
+        break;
+    }
+  }, []);
+
   const handlePlayCard = useCallback((card: WhotCardType, player: Player) => {
     if (player === 'player') {
       setPlayerHand(prev => prev.filter(c => c.id !== card.id));
@@ -122,6 +157,7 @@ export function WhotGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: 
 
     if (isWhotCard(card)) {
       playSound('whotCard');
+      showSpecialEffect(20, player);
       if (player === 'player') {
         setPendingWhotCard(card);
         setShowShapeSelector(true);
@@ -133,6 +169,7 @@ export function WhotGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: 
     } else if (SPECIAL_CARDS[card.number]) {
       playSound('specialCard');
       hapticNotification();
+      showSpecialEffect(card.number, player);
     } else {
       playSound('cardPlay');
       hapticFeedback('light');
@@ -162,7 +199,7 @@ export function WhotGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: 
     if (effect.skipsPlayer) {
       setIsBlocked(true);
     }
-  }, [playSound, drawCard, addToHistory, setPlayerHand, setAiHand, setCalledShape, setMessage, setIsBlocked, setPendingPickUp, aiHand]);
+  }, [playSound, drawCard, addToHistory, setPlayerHand, setAiHand, setCalledShape, setMessage, setIsBlocked, setPendingPickUp, aiHand, showSpecialEffect]);
 
   const handleShapeSelection = useCallback((shape: Shape) => {
     setShowShapeSelector(false);
@@ -292,13 +329,21 @@ export function WhotGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: 
     
     aiTurnRef.current = true;
     setIsAiThinking(true);
+    setAiProgress(0);
     
     const topCard = discardPile[discardPile.length - 1];
     const playableCards = aiHand.filter(c => canPlayCard(c, topCard, calledShape));
     const complexity = determineComplexity(playableCards, pendingPickUp);
     let thinkingTime = getAIThinkingTime(complexity);
     
+    const progressInterval = setInterval(() => {
+      setAiProgress(prev => Math.min(prev + 0.1, 0.95));
+    }, thinkingTime / 10);
+    
     timeoutRef.current = setTimeout(() => {
+      clearInterval(progressInterval);
+      setAiProgress(1);
+      
       if (pendingPickUp > 0) {
         const counterCard = getAICounterCard(aiHand, pendingPickUp);
         
@@ -449,6 +494,8 @@ export function WhotGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: 
       setIsAiThinking(false);
       aiTurnRef.current = false;
     }, thinkingTime);
+    
+    return () => clearInterval(progressInterval);
   }, [
     gamePhase, currentPlayer, discardPile, aiHand, calledShape, pendingPickUp, 
     isBlocked, playerHand.length, aiCheckUpCalled, handlePlayCard, handleCheckWinner, 
@@ -463,6 +510,7 @@ export function WhotGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: 
     aiTurnRef.current = false;
     resetGame();
     setShowConfetti(false);
+    setSpecialAnimation(null);
     onPlayAgain?.();
   }, [resetGame, onPlayAgain]);
 
@@ -470,84 +518,104 @@ export function WhotGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: 
 
   if (gamePhase === 'ready') {
     return (
-      <SettingsPanel
-        stake={stake}
-        isPractice={isPractice}
-        onStartGame={handleInitGame}
-      />
+      <FullscreenShell showParticles>
+        <div className="flex-1 flex items-center justify-center p-4">
+          <SettingsPanel
+            stake={stake}
+            isPractice={isPractice}
+            onStartGame={handleInitGame}
+          />
+        </div>
+      </FullscreenShell>
     );
   }
 
   if (gamePhase === 'finished' && winner) {
     return (
-      <GameOver
-        winner={winner}
-        stake={stake}
-        isPractice={isPractice}
-        showConfetti={showConfetti}
-        onPlayAgain={handleResetGame}
-        onExit={onExit}
-      />
+      <FullscreenShell showParticles>
+        <div className="flex-1 flex items-center justify-center p-4">
+          <GameOver
+            winner={winner}
+            stake={stake}
+            isPractice={isPractice}
+            showConfetti={showConfetti}
+            onPlayAgain={handleResetGame}
+            onExit={onExit}
+          />
+        </div>
+      </FullscreenShell>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <AnimatePresence>
-        {showLastCardAnnouncement && (
-          <LastCardAnnouncement player={showLastCardAnnouncement} />
-        )}
-        {showCheckUpAnnouncement && (
-          <CheckUpAnnouncement player={showCheckUpAnnouncement} />
-        )}
-      </AnimatePresence>
-      
-      {showShapeSelector && (
-        <ShapeSelector 
-          onSelect={handleShapeSelection}
-          onCancel={() => setShowShapeSelector(false)}
+    <FullscreenShell>
+      <div className="flex-1 flex flex-col h-full relative overflow-hidden">
+        <AnimatePresence>
+          {showLastCardAnnouncement && (
+            <LastCardAnnouncement player={showLastCardAnnouncement} />
+          )}
+          {showCheckUpAnnouncement && (
+            <CheckUpAnnouncement player={showCheckUpAnnouncement} />
+          )}
+        </AnimatePresence>
+        
+        <AnimatePresence>
+          {showShapeSelector && (
+            <WhotShapeSelector 
+              onSelect={handleShapeSelection}
+              onCancel={() => setShowShapeSelector(false)}
+            />
+          )}
+        </AnimatePresence>
+        
+        <AIThinkingOverlay
+          aiName="AI Opponent"
+          isVisible={isAiThinking}
+          progress={aiProgress}
+          message="Calculating best move"
         />
-      )}
-      
-      <GameStatus
-        currentPlayer={currentPlayer}
-        playerCardCount={playerHand.length}
-        aiCardCount={aiHand.length}
-        message={message}
-        isAiThinking={isAiThinking}
-        soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled(!soundEnabled)}
-        calledShape={calledShape}
-        pendingPickUp={pendingPickUp}
-      />
-
-      <GameBoard
-        topCard={topCard}
-        deckCount={deck.length}
-        aiCardCount={aiHand.length}
-        calledShape={calledShape}
-        pendingPickUp={pendingPickUp}
-        onDrawCard={handlePlayerDraw}
-        canDraw={gamePhase === 'playing' && currentPlayer === 'player' && !isAiThinking}
-      />
-
-      <PlayerHand
-        hand={playerHand}
-        topCard={topCard}
-        calledShape={calledShape}
-        pendingPickUp={pendingPickUp}
-        isPlayerTurn={currentPlayer === 'player' && gamePhase === 'playing' && !isAiThinking}
-        checkUpCalled={checkUpCalled}
-        onCardClick={handlePlayerCardClick}
-        onCheckUp={handleCheckUp}
-      />
-
-      <HistoryPanel
-        history={moveHistory}
-        isOpen={historyOpen}
-        onToggle={() => setHistoryOpen(!historyOpen)}
-      />
-    </div>
+        
+        <div className="flex-1 px-2 py-2">
+          <WhotTable
+            topCard={topCard}
+            deckCount={deck.length}
+            calledShape={calledShape}
+            pendingPickUp={pendingPickUp}
+            currentPlayer={currentPlayer}
+            playerInfo={{
+              name: 'You',
+              cardCount: playerHand.length,
+            }}
+            aiInfo={{
+              name: 'AI Opponent',
+              cardCount: aiHand.length,
+            }}
+            onDrawCard={handlePlayerDraw}
+            canDraw={gamePhase === 'playing' && currentPlayer === 'player' && !isAiThinking}
+            specialAnimation={specialAnimation}
+          >
+            {pendingPickUp > 0 && (
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 translate-y-24">
+                <PenaltyStackDisplay count={pendingPickUp} />
+              </div>
+            )}
+          </WhotTable>
+        </div>
+        
+        <div className="p-4 pb-6">
+          <WhotHand
+            hand={playerHand}
+            topCard={topCard}
+            calledShape={calledShape}
+            pendingPickUp={pendingPickUp}
+            isPlayerTurn={currentPlayer === 'player' && gamePhase === 'playing' && !isAiThinking}
+            checkUpCalled={checkUpCalled}
+            onCardClick={handlePlayerCardClick}
+            onCheckUp={handleCheckUp}
+          />
+        </div>
+      </div>
+    </FullscreenShell>
   );
 }
 

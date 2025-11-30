@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Play, Brain, ChevronDown, Settings2 } from 'lucide-react';
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import type { AIDifficulty } from '../types';
 
@@ -32,10 +32,10 @@ export const SettingsPanel = ({
         <CardHeader className="pb-3">
           <CardTitle className="text-xl flex items-center gap-2">
             <Brain className="h-5 w-5" />
-            Nigerian Draughts
+            Draughts (Checkers)
           </CardTitle>
           <CardDescription>
-            Strategic board game - capture all opponent pieces to win
+            Classic 8x8 board game - capture all opponent pieces to win
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -86,14 +86,15 @@ export const SettingsPanel = ({
             </CollapsibleTrigger>
             <CollapsibleContent>
               <div className="mt-2 p-3 bg-muted/30 rounded-lg text-sm space-y-2">
-                <p>Nigerian Draughts (10x10 board)</p>
+                <p>Standard Checkers (8x8 board, 12 pieces each)</p>
                 <ul className="list-disc list-inside space-y-1 text-muted-foreground text-xs">
-                  <li>Move diagonally forward on dark squares</li>
+                  <li>Move diagonally forward on dark squares only</li>
                   <li>Capture by jumping over opponent pieces</li>
-                  <li>Multi-jump chains are allowed and encouraged</li>
+                  <li>Multi-jump chains are allowed in single turn</li>
                   <li><strong>Mandatory capture</strong>: if you can capture, you must</li>
                   <li>Reach the opposite end to become a King</li>
-                  <li>Kings can move and capture backwards</li>
+                  <li>Kings can move and capture both forward and backward</li>
+                  <li>Win by capturing all pieces or blocking all moves</li>
                 </ul>
               </div>
             </CollapsibleContent>

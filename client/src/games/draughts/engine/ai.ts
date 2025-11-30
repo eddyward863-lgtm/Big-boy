@@ -24,7 +24,7 @@ export const evaluateBoard = (board: Board, depth: number): number => {
       const isAI = p.owner === 'ai';
       const mult = isAI ? 1 : -1;
       
-      if (c >= 3 && c <= 6 && r >= 3 && r <= 6) {
+      if (c >= 2 && c <= 5 && r >= 2 && r <= 5) {
         score += mult * 2;
       }
       
@@ -124,7 +124,7 @@ export const evaluateMoveQuality = (board: Board, move: Move): number => {
     quality += 3;
   }
   
-  if (move.to.row >= 3 && move.to.row <= 6 && move.to.col >= 3 && move.to.col <= 6) {
+  if (move.to.row >= 2 && move.to.row <= 5 && move.to.col >= 2 && move.to.col <= 5) {
     quality += 5;
   }
   

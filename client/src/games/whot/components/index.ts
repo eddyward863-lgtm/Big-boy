@@ -1,6 +1,19 @@
-export { WhotCard } from './WhotCard';
-export { LastCardAnnouncement, CheckUpAnnouncement, ConfettiParticle, AIThinkingIndicator } from './Announcements';
-export { ShapeSelector, CalledShapeIndicator } from './ShapeSelector';
+export { WhotCard, FaceDownCard } from './WhotCard';
+export { WhotHand, OpponentHand } from './WhotHand';
+export { WhotTable } from './WhotTable';
+export { WhotShapeSelector, CalledShapeIndicator } from './WhotShapeSelector';
+export { 
+  LastCardAnnouncement, 
+  CheckUpAnnouncement, 
+  HoldOnAnnouncement,
+  PickCardsAnnouncement,
+  SuspensionAnnouncement,
+  GeneralMarketAnnouncement,
+  ConfettiParticle, 
+  AIThinkingIndicator,
+  PenaltyStackDisplay,
+} from './Announcements';
+export { ShapeSelector } from './ShapeSelector';
 export { GameStatus } from './GameStatus';
 export { HistoryPanel } from './HistoryPanel';
 export { SettingsPanel } from './SettingsPanel';

@@ -2,11 +2,12 @@ import type { LucideIcon } from 'lucide-react';
 
 export type Shape = 'circle' | 'triangle' | 'cross' | 'square' | 'star' | 'whot';
 export type Player = 'player' | 'ai';
-export type GamePhase = 'ready' | 'playing' | 'finished';
+export type GamePhase = 'ready' | 'vs_screen' | 'playing' | 'shape_select' | 'finished';
 
 export type WhotSoundType = 
   | 'cardPlay' 
   | 'cardDraw' 
+  | 'cardFlip'
   | 'specialCard' 
   | 'whotCard' 
   | 'checkUp' 
@@ -14,7 +15,12 @@ export type WhotSoundType =
   | 'victory' 
   | 'defeat' 
   | 'invalidMove' 
-  | 'shuffle';
+  | 'shuffle'
+  | 'holdOn'
+  | 'pickTwo'
+  | 'pickThree'
+  | 'suspension'
+  | 'generalMarket';
 
 export interface WhotCard {
   id: string;
@@ -42,6 +48,8 @@ export interface WhotGameProps {
 export interface SpecialCardInfo {
   name: string;
   effect: string;
+  icon: string;
+  color: string;
 }
 
 export interface ShapeColorConfig {
@@ -49,6 +57,8 @@ export interface ShapeColorConfig {
   text: string;
   border: string;
   glow: string;
+  hex: string;
+  gradient: string;
 }
 
 export interface GameState {
@@ -74,3 +84,17 @@ export interface AICardSelection {
 }
 
 export type ShapeIconMap = Record<Shape, LucideIcon>;
+
+export interface PlayerInfo {
+  name: string;
+  avatar?: string;
+  cardCount: number;
+  isActive: boolean;
+  hasLastCard: boolean;
+}
+
+export interface SpecialCardAnimation {
+  type: 'holdOn' | 'pickTwo' | 'pickThree' | 'suspension' | 'generalMarket' | 'whot';
+  player: Player;
+  value?: number;
+}

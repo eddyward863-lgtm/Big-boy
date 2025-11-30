@@ -4,15 +4,15 @@ export const HOME_STRETCH_LENGTH = 6;
 export const SAFE_ZONES = [0, 8, 13, 21, 26, 34, 39, 47];
 
 export const ANIMATION_TIMINGS = {
-  tokenMove: 300,
-  diceRoll: 100,
-  diceRollCount: 10,
-  captureEffect: 600,
-  screenShake: 300,
-  confetti: 3000,
-  turnTransition: 1000,
-  aiMinDelay: 800,
-  aiMaxDelay: 2000,
+  tokenMove: 500,
+  diceRoll: 1500,
+  diceRollCount: 15,
+  captureEffect: 800,
+  screenShake: 400,
+  confetti: 4000,
+  turnTransition: 1200,
+  aiMinDelay: 1500,
+  aiMaxDelay: 2500,
 } as const;
 
 export const TOKEN_COLORS = {
