@@ -128,7 +128,7 @@ export function registerSquadRoutes(app: Express): void {
 
       await storage.createSquadPayment({
         userId,
-        transactionReference: paymentResult.transactionRef,
+        transactionRef: paymentResult.transactionRef,
         amount: amount.toString(),
         purpose: validated.purpose,
         status: 'pending',
@@ -220,7 +220,7 @@ export function registerSquadRoutes(app: Express): void {
       
       await storage.updateSquadPaymentStatus(reference, transactionStatus.transactionStatus, paidAt);
 
-      if (transactionStatus.transactionStatus === 'success' && payment.status !== 'success') {
+      if (transactionStatus.transactionStatus === 'success' && payment.status !== 'successful') {
         const wallet = await storage.getOrCreateWallet(userId);
         await storage.updateWalletBalance(userId, payment.amount, 'add');
         
@@ -278,7 +278,7 @@ export function registerSquadRoutes(app: Express): void {
       const paidAtDate = paymentStatus === 'success' && paidOn ? new Date(paidOn) : undefined;
       await storage.updateSquadPaymentStatus(transactionReference, paymentStatus, paidAtDate);
 
-      if (paymentStatus === 'success' && payment.status !== 'success') {
+      if (paymentStatus === 'success' && payment.status !== 'successful') {
         const wallet = await storage.getOrCreateWallet(payment.userId);
         await storage.updateWalletBalance(payment.userId, amountPaid.toString(), 'add');
         
@@ -386,7 +386,7 @@ export function registerSquadRoutes(app: Express): void {
       }
 
       const wallet = await storage.getOrCreateWallet(userId);
-      const balance = parseFloat(wallet.balance);
+      const balance = parseFloat(wallet.balance || '0');
 
       const withdrawalCheck = isWithdrawalAllowed(
         withdrawAmount,
@@ -403,11 +403,11 @@ export function registerSquadRoutes(app: Express): void {
 
       await storage.createSquadTransfer({
         userId,
-        transactionReference: reference,
+        transactionRef: reference,
         amount: withdrawAmount.toString(),
-        destinationBankCode: bankCode,
-        destinationAccountNumber: accountNumber,
-        destinationAccountName: accountName,
+        bankCode,
+        accountNumber,
+        accountName,
         status: 'pending',
       });
 

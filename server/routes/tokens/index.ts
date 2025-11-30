@@ -4,6 +4,7 @@ import { storage } from "../../storage";
 import { isAuthenticated } from "../../auth";
 import { getUserId, requireAdmin } from "../common";
 import { MINIMUM_CASHOUT_TOKENS, TOKEN_TO_NAIRA_RATE } from "../../../shared/schema";
+import { isSquadConfigured, squad, generatePaymentReference } from "../../squad";
 
 export function registerTokenRoutes(app: Express) {
   app.get("/api/tokens/wallet", isAuthenticated, async (req: any, res) => {
@@ -35,6 +36,161 @@ export function registerTokenRoutes(app: Express) {
     } catch (error) {
       console.error("Error fetching token transactions:", error);
       res.status(500).json({ message: "Failed to fetch transactions" });
+    }
+  });
+
+  app.get("/api/tokens/purchase-status", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const nairaWallet = await storage.getOrCreateWallet(userId);
+      const nairaBalance = parseFloat(nairaWallet.balance || '0');
+      
+      res.json({
+        squadConfigured: isSquadConfigured(),
+        nairaBalance,
+        conversionRate: TOKEN_TO_NAIRA_RATE,
+        minimumPurchase: 100,
+        methods: isSquadConfigured() 
+          ? ['wallet', 'squad']
+          : nairaBalance >= 10 
+            ? ['wallet']
+            : [],
+      });
+    } catch (error) {
+      console.error("Error fetching purchase status:", error);
+      res.status(500).json({ message: "Failed to fetch purchase status" });
+    }
+  });
+
+  app.post("/api/tokens/buy-with-wallet", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const schema = z.object({
+        tokenAmount: z.number().positive().min(100, "Minimum purchase is 100 tokens"),
+      });
+
+      const validated = schema.parse(req.body);
+      const tokenAmount = validated.tokenAmount;
+      const nairaAmount = tokenAmount / TOKEN_TO_NAIRA_RATE;
+
+      const nairaWallet = await storage.getOrCreateWallet(userId);
+      const nairaBalance = parseFloat(nairaWallet.balance || '0');
+
+      if (nairaBalance < nairaAmount) {
+        return res.status(400).json({ 
+          message: `Insufficient wallet balance. You need N${nairaAmount.toLocaleString()} but have N${nairaBalance.toLocaleString()}`,
+          required: nairaAmount,
+          available: nairaBalance,
+        });
+      }
+
+      await storage.updateWalletBalance(userId, nairaAmount.toString(), 'subtract');
+      
+      await storage.createTransaction({
+        walletId: nairaWallet.id,
+        type: 'token_purchase',
+        amount: nairaAmount.toString(),
+        description: `Token purchase: ${tokenAmount.toLocaleString()} tokens`,
+        status: 'completed',
+      });
+
+      const tokenWallet = await storage.depositTokens(userId, tokenAmount, `Purchased ${tokenAmount.toLocaleString()} tokens for N${nairaAmount.toLocaleString()}`);
+      
+      res.json({ 
+        success: true, 
+        wallet: tokenWallet,
+        tokensAdded: tokenAmount,
+        nairaDeducted: nairaAmount,
+        message: `Successfully purchased ${tokenAmount.toLocaleString()} tokens!` 
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      console.error("Error buying tokens with wallet:", error);
+      res.status(500).json({ message: "Failed to purchase tokens" });
+    }
+  });
+
+  app.post("/api/tokens/buy-with-payment", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      if (!isSquadConfigured()) {
+        return res.status(503).json({ 
+          message: "Payment service is not configured. Please use wallet balance or contact support.",
+          code: "SERVICE_UNAVAILABLE"
+        });
+      }
+
+      const schema = z.object({
+        tokenAmount: z.number().positive().min(100, "Minimum purchase is 100 tokens"),
+        paymentChannel: z.enum(['card', 'transfer', 'ussd']).optional(),
+      });
+
+      const validated = schema.parse(req.body);
+      const tokenAmount = validated.tokenAmount;
+      const nairaAmount = tokenAmount / TOKEN_TO_NAIRA_RATE;
+
+      if (nairaAmount < 100) {
+        return res.status(400).json({ message: "Minimum payment is N100 (1,000 tokens)" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const paymentReference = generatePaymentReference();
+      const redirectUrl = `${process.env.APP_URL || 'https://eksu-marketplace.replit.app'}/payment/callback?type=token_purchase&tokens=${tokenAmount}`;
+
+      const paymentResult = await squad.initializePayment({
+        amount: nairaAmount,
+        email: user.email,
+        customerName: `${user.firstName} ${user.lastName}`,
+        transactionRef: paymentReference,
+        callbackUrl: redirectUrl,
+        paymentChannels: validated.paymentChannel ? [validated.paymentChannel] : ['transfer', 'card', 'ussd'],
+        metadata: {
+          userId,
+          purpose: 'token_purchase',
+          tokenAmount,
+          paymentDescription: `Token Purchase - ${tokenAmount.toLocaleString()} tokens`,
+        },
+      });
+
+      await storage.createSquadPayment({
+        userId,
+        transactionRef: paymentResult.transactionRef,
+        amount: nairaAmount.toString(),
+        purpose: 'wallet_deposit',
+        status: 'pending',
+        paymentDescription: `Token Purchase - ${tokenAmount.toLocaleString()} tokens`,
+      });
+
+      res.json({
+        checkoutUrl: paymentResult.checkoutUrl,
+        transactionReference: paymentResult.transactionRef,
+        tokenAmount,
+        nairaAmount,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      console.error("Error initializing token payment:", error);
+      res.status(500).json({ message: "Failed to initialize payment" });
     }
   });
 
