@@ -137,6 +137,10 @@ export function getGameRoomPlayerCount(roomCode: string): number {
   return room ? room.size : 0;
 }
 
+export function getGameRoomConnections(roomCode: string): Map<string, WebSocket> | undefined {
+  return gameRoomConnections.get(roomCode);
+}
+
 // ============================================
 // File Upload Configuration
 // ============================================
