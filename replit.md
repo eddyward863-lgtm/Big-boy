@@ -14,6 +14,16 @@ Do not make changes to the file `Y`.
 
 ## Recent Changes (November 2025)
 
+- **Game Session Management Fix (Nov 30)**:
+  - Fixed critical bug where games immediately exited to lobby after finishing
+  - Implemented proper game session state management with phase transitions (playing → results → exit)
+  - Added useGameSession hook in pages/games/hooks/useGames.ts for centralized session control
+  - All 17+ game components updated with onPlayAgain and onExit callback support
+  - Play Again buttons now properly reset game state AND invoke parent callbacks
+  - Exit buttons conditionally rendered to return players to game lobby
+  - Games: Whot, Draughts, Aviator, Ludo, and wrapper games in components/games all updated
+  - Consistent callback pattern: resetGame() → onPlayAgain?.() for Play Again, onExit?.() for Exit
+
 - **Campus Token System (Nov 30)**:
   - Converted from real-money Naira betting to token-based gaming for regulatory compliance
   - New token wallet system separate from Naira wallet (games use tokens, VTU/marketplace use Naira)
