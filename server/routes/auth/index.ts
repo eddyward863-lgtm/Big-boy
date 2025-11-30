@@ -786,6 +786,28 @@ router.post("/pin/reset-confirm", isAuthenticated, async (req: any, res) => {
   }
 });
 
+router.get("/heartbeat", isAuthenticated, async (req: any, res) => {
+  try {
+    const userId = getUserId(req);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    if (req.session) {
+      req.session.touch();
+    }
+    
+    res.json({ 
+      success: true, 
+      timestamp: Date.now(),
+      sessionActive: true 
+    });
+  } catch (error) {
+    console.error("Error in heartbeat:", error);
+    res.status(500).json({ message: "Heartbeat failed" });
+  }
+});
+
 router.get("/user", isAuthenticated, async (req: any, res) => {
   try {
     const userId = getUserId(req);
@@ -800,6 +822,10 @@ router.get("/user", isAuthenticated, async (req: any, res) => {
     
     const isAdmin = user.role === "admin" || isSuperAdmin(userId);
     const isSupport = hasSupportAccess(userId);
+    
+    if (req.session) {
+      req.session.touch();
+    }
     
     res.json({
       ...safeUser,
