@@ -1,15 +1,15 @@
 # EKSU Campus Marketplace
 
 A comprehensive peer-to-peer marketplace built specifically for EKSU students to buy and sell items, find hostels, connect with services, and more.
-![TypeScript code with line numbers]([https://github.com/YOUR_USERNAME/YOUR_REPO](https://github.com/OptionsTradingUni/Eksu-digital-marketplace)/blob/main/src/index.ts?plain=1#L10-L25)
-## Codebase Statistics
+<!-- Lines of Code Stats -->
+[![Lines of Code](https://tokei.rs/b1/github/OptionsTradingUni/Eksu-digital-marketplace?branch=walker&category=code)](https://github.com/OptionsTradingUni/Eksu-digital-marketplace/tree/walker)
+[![Total Lines](https://tokei.rs/b1/github/OptionsTradingUni/Eksu-digital-marketplace?branch=walker&category=lines)](https://github.com/OptionsTradingUni/Eksu-digital-marketplace/tree/walker)
+[![Files](https://tokei.rs/b1/github/OptionsTradingUni/Eksu-digital-marketplace?branch=walker&category=files)](https://github.com/OptionsTradingUni/Eksu-digital-marketplace/tree/walker)
 
-| Category | Lines of Code |
-|----------|---------------|
-| **Total** | **~96,593** |
-| Server (Backend) | 24,975 |
-| Client (Frontend) | 66,998 |
-| Shared (Types/Schemas) | 4,620 |
+<!-- More badges -->
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-43853D?style=flat&logo=node.js&logoColor=white)
 
 > For detailed file structure, see [STRUCTURE.md](./STRUCTURE.md)
 
