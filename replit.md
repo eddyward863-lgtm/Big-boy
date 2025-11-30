@@ -14,6 +14,15 @@ Do not make changes to the file `Y`.
 
 ## Recent Changes (November 2025)
 
+- **Codebase Organization & Build Fixes (Nov 30)**:
+  - Fixed ChatBot export error (changed to default export in index.ts)
+  - Fixed getInitials import in CreatePostButton (corrected path to hooks/utils)
+  - Organized standalone page files into proper folder structures (send-secret, secret-hub, seller-dashboard into their parent folders)
+  - Fixed TypeScript issues (optional chaining for images, missing wallet prop)
+  - Updated .gitignore with comprehensive patterns for dependencies, builds, logs, IDE files
+  - All imports in App.tsx updated to reflect new folder organization
+  - Build now completes successfully without errors
+
 - **Payment & VTU System Fixes (Nov 29)**:
   - Fixed Squad sandbox configuration with proper environment variable loading
   - Improved withdrawal endpoint: merchant eligibility errors now gracefully fall back to manual processing (keeps wallet deducted, returns success with manual_review status)
