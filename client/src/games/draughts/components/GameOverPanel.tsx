@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Trophy, RotateCcw } from 'lucide-react';
+import { Trophy, RotateCcw, LogOut } from 'lucide-react';
 import type { Player, PieceCounts } from '../types';
 
 interface GameOverPanelProps {
@@ -10,7 +10,7 @@ interface GameOverPanelProps {
   stake: number;
   isPractice: boolean;
   onPlayAgain: () => void;
-  onFinish: () => void;
+  onExit?: () => void;
 }
 
 export const GameOverPanel = ({ 
@@ -19,7 +19,7 @@ export const GameOverPanel = ({
   stake, 
   isPractice, 
   onPlayAgain, 
-  onFinish 
+  onExit 
 }: GameOverPanelProps) => {
   return (
     <motion.div 
@@ -56,14 +56,17 @@ export const GameOverPanel = ({
             </p>
           )}
           
-          <div className="flex gap-2 justify-center flex-wrap">
-            <Button onClick={onPlayAgain} variant="outline" data-testid="button-play-again">
+          <div className="flex gap-3 justify-center items-center flex-wrap">
+            <Button onClick={onPlayAgain} data-testid="button-play-again">
               <RotateCcw className="h-4 w-4 mr-2" />
               Play Again
             </Button>
-            <Button onClick={onFinish} data-testid="button-finish-draughts">
-              Finish
-            </Button>
+            {onExit && (
+              <Button onClick={onExit} variant="outline" data-testid="button-exit-game">
+                <LogOut className="h-4 w-4 mr-2" />
+                Exit
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>

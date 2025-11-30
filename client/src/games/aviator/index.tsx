@@ -12,7 +12,8 @@ import {
   Users,
   Check,
   X as XIcon,
-  Shield
+  Shield,
+  LogOut
 } from 'lucide-react';
 
 import type { AviatorGameProps } from './types';
@@ -43,7 +44,7 @@ import {
 } from './components';
 
 export default function AviatorGame(props: AviatorGameProps) {
-  const { stake, isPractice } = props;
+  const { stake, isPractice, onPlayAgain, onExit } = props;
   
   const {
     gamePhase,
@@ -311,15 +312,26 @@ export default function AviatorGame(props: AviatorGameProps) {
             gamePhase={gamePhase}
           />
 
-          <Button 
-            onClick={resetGame} 
-            className="w-full" 
-            size="lg"
-            data-testid="button-play-again"
-          >
-            <RotateCcw className="h-5 w-5 mr-2" />
-            Play Again
-          </Button>
+          <div className="flex items-center justify-center gap-3">
+            <Button 
+              onClick={() => {
+                resetGame();
+                onPlayAgain?.();
+              }} 
+              className="flex-1" 
+              size="lg"
+              data-testid="button-play-again"
+            >
+              <RotateCcw className="h-5 w-5 mr-2" />
+              Play Again
+            </Button>
+            {onExit && (
+              <Button onClick={onExit} variant="outline" size="lg" data-testid="button-exit-game">
+                <LogOut className="h-5 w-5 mr-2" />
+                Exit
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
     </motion.div>

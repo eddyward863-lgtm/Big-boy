@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { RotateCcw, Trophy } from 'lucide-react';
+import { RotateCcw, Trophy, LogOut } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import type { Player } from '../types';
@@ -12,6 +12,7 @@ interface GameOverProps {
   isPractice: boolean;
   showConfetti: boolean;
   onPlayAgain: () => void;
+  onExit?: () => void;
 }
 
 export function GameOver({ 
@@ -19,7 +20,8 @@ export function GameOver({
   stake, 
   isPractice, 
   showConfetti,
-  onPlayAgain 
+  onPlayAgain,
+  onExit 
 }: GameOverProps) {
   const confettiParticles = useMemo(() => {
     return Array.from({ length: 50 }, (_, i) => ({
@@ -91,14 +93,22 @@ export function GameOver({
             </div>
           )}
 
-          <Button 
-            onClick={onPlayAgain} 
-            size="lg"
-            data-testid="button-play-again"
-          >
-            <RotateCcw className="h-5 w-5 mr-2" />
-            Play Again
-          </Button>
+          <div className="flex items-center justify-center gap-3">
+            <Button 
+              onClick={onPlayAgain} 
+              size="lg"
+              data-testid="button-play-again"
+            >
+              <RotateCcw className="h-5 w-5 mr-2" />
+              Play Again
+            </Button>
+            {onExit && (
+              <Button onClick={onExit} variant="outline" size="lg" data-testid="button-exit-game">
+                <LogOut className="h-5 w-5 mr-2" />
+                Exit
+              </Button>
+            )}
+          </div>
         </motion.div>
       </CardContent>
     </Card>

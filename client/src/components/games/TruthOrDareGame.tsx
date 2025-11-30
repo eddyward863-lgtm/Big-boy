@@ -456,7 +456,7 @@ export default function TruthOrDareGame({ stake, onGameEnd, isPractice, onPlayAg
             <Button 
               onClick={() => {
                 resetGame();
-                if (onPlayAgain) onPlayAgain();
+                onPlayAgain?.();
               }} 
               data-testid="button-play-again"
             >

@@ -798,7 +798,7 @@ export default function ColourColourGame({ stake, onGameEnd, isPractice, onPlayA
             <Button 
               onClick={() => {
                 resetGame();
-                if (onPlayAgain) onPlayAgain();
+                onPlayAgain?.();
               }} 
               size="lg"
               data-testid="button-play-again"

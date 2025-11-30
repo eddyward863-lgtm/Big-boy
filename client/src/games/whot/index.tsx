@@ -19,7 +19,7 @@ import {
   CheckUpAnnouncement,
 } from './components';
 
-export function WhotGame({ stake, onGameEnd, isPractice }: WhotGameProps) {
+export function WhotGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: WhotGameProps) {
   const {
     state,
     initGame,
@@ -463,7 +463,8 @@ export function WhotGame({ stake, onGameEnd, isPractice }: WhotGameProps) {
     aiTurnRef.current = false;
     resetGame();
     setShowConfetti(false);
-  }, [resetGame]);
+    onPlayAgain?.();
+  }, [resetGame, onPlayAgain]);
 
   const topCard = discardPile[discardPile.length - 1];
 
@@ -485,6 +486,7 @@ export function WhotGame({ stake, onGameEnd, isPractice }: WhotGameProps) {
         isPractice={isPractice}
         showConfetti={showConfetti}
         onPlayAgain={handleResetGame}
+        onExit={onExit}
       />
     );
   }

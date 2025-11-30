@@ -626,7 +626,7 @@ export default function QuickDrawGame({ stake, onGameEnd, isPractice, onPlayAgai
             <Button 
               onClick={() => {
                 resetGame();
-                if (onPlayAgain) onPlayAgain();
+                onPlayAgain?.();
               }} 
               data-testid="button-play-again"
             >

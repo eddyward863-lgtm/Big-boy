@@ -1490,7 +1490,7 @@ export default function SpinWheelGame({ stake, onGameEnd, isPractice, onPlayAgai
               <Button 
                 onClick={() => {
                   resetGame();
-                  if (onPlayAgain) onPlayAgain();
+                  onPlayAgain?.();
                 }} 
                 size="lg"
                 data-testid="button-spin-again"

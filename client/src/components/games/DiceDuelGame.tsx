@@ -726,7 +726,7 @@ export default function DiceDuelGame({ stake, onGameEnd, isPractice, onPlayAgain
               <Button 
                 onClick={() => {
                   resetGame();
-                  if (onPlayAgain) onPlayAgain();
+                  onPlayAgain?.();
                 }} 
                 data-testid="button-play-again"
               >

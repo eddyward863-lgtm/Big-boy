@@ -682,7 +682,7 @@ export default function GuessThePriceGame({ stake, onGameEnd, isPractice, onPlay
             <Button 
               onClick={() => {
                 resetGame();
-                if (onPlayAgain) onPlayAgain();
+                onPlayAgain?.();
               }} 
               data-testid="button-play-again"
             >

@@ -20,7 +20,7 @@ import {
 
 export { type DraughtsGameProps } from './types';
 
-export function DraughtsGame({ stake, onGameEnd, isPractice }: DraughtsGameProps) {
+export function DraughtsGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit }: DraughtsGameProps) {
   const [isMuted, setIsMuted] = useState(false);
   
   const { playSound, initAudio, setMuted } = useDraughtsAudio();
@@ -174,8 +174,11 @@ export function DraughtsGame({ stake, onGameEnd, isPractice }: DraughtsGameProps
             counts={counts}
             stake={stake}
             isPractice={isPractice}
-            onPlayAgain={startGame}
-            onFinish={handleGameEnd}
+            onPlayAgain={() => {
+              startGame();
+              onPlayAgain?.();
+            }}
+            onExit={onExit}
           />
         )}
       </AnimatePresence>
