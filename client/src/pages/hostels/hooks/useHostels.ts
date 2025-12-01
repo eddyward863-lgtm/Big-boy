@@ -21,7 +21,7 @@ export function useHostels({ searchQuery, filters, enabled = true }: UseHostelsP
   });
 }
 
-export function useMyHostels(userId: number | undefined, enabled: boolean = true) {
+export function useMyHostels(userId: string | undefined, enabled: boolean = true) {
   return useQuery<Hostel[]>({
     queryKey: ["/api/hostels/my-listings"],
     enabled: !!userId && enabled,

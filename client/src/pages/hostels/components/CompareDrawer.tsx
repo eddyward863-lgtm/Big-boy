@@ -24,7 +24,7 @@ import { AMENITIES } from "../constants";
 
 interface CompareDrawerProps {
   selectedHostels: Hostel[];
-  onRemove: (hostelId: number) => void;
+  onRemove: (hostelId: string) => void;
   onClear: () => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -71,7 +71,7 @@ export function CompareDrawer({
                   className="gap-1"
                   data-testid={`badge-compare-item-${hostel.id}`}
                 >
-                  {(hostel.name || hostel.title).slice(0, 15)}...
+                  {hostel.name.slice(0, 15)}...
                   <Button
                     variant="ghost"
                     size="icon"
@@ -122,7 +122,7 @@ export function CompareDrawer({
                   {hostel.images && hostel.images[0] ? (
                     <img 
                       src={hostel.images[0]} 
-                      alt={hostel.name || hostel.title}
+                      alt={hostel.name}
                       className="w-full h-40 object-cover rounded-t-lg"
                     />
                   ) : (
@@ -149,7 +149,7 @@ export function CompareDrawer({
                 <CardContent className="p-4 space-y-3">
                   <div>
                     <h3 className="font-semibold text-lg" data-testid={`compare-title-${hostel.id}`}>
-                      {hostel.name || hostel.title}
+                      {hostel.name}
                     </h3>
                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
                       <MapPin className="h-3 w-3" />
@@ -203,11 +203,11 @@ export function CompareDrawer({
                       </div>
                     )}
 
-                    {hostel.roomType && (
+                    {hostel.type && (
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">Room Type</span>
-                        <span className="font-medium" data-testid={`compare-room-type-${hostel.id}`}>
-                          {hostel.roomType}
+                        <span className="text-sm text-muted-foreground">Type</span>
+                        <span className="font-medium capitalize" data-testid={`compare-type-${hostel.id}`}>
+                          {hostel.type}
                         </span>
                       </div>
                     )}

@@ -1,10 +1,12 @@
 import { useState, useCallback } from "react";
 import { AnimatePresence } from "framer-motion";
+import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Sheet,
   SheetContent,
@@ -12,7 +14,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Search, Filter, Home, Plus } from "lucide-react";
+import { Search, Filter, Home, Plus, Mail } from "lucide-react";
 import type { Hostel } from "@shared/schema";
 import { 
   HostelCard, 
@@ -65,7 +67,7 @@ export default function HostelsPage() {
     if (!isEmailVerified) {
       toast({
         title: "Email Verification Required",
-        description: "Please verify your email before listing a hostel.",
+        description: "Please verify your email before listing a hostel. Click the 'Verify Email' button above.",
         variant: "destructive",
       });
       return;
@@ -99,7 +101,7 @@ export default function HostelsPage() {
     });
   }, [toast]);
 
-  const handleRemoveFromCompare = useCallback((hostelId: number) => {
+  const handleRemoveFromCompare = useCallback((hostelId: string) => {
     setCompareHostels((prev) => prev.filter((h) => h.id !== hostelId));
   }, []);
 
@@ -137,6 +139,23 @@ export default function HostelsPage() {
             </Button>
           </div>
         </div>
+
+        {user && !isEmailVerified && (
+          <Alert className="mb-4 border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20">
+            <Mail className="h-4 w-4 text-amber-600" />
+            <AlertDescription className="flex items-center justify-between flex-wrap gap-2">
+              <span className="text-amber-700 dark:text-amber-300">
+                Verify your email to list hostels and access all features.
+              </span>
+              <Link href="/verify-email">
+                <Button size="sm" variant="outline" className="border-amber-600 text-amber-700 hover:bg-amber-100 dark:border-amber-500 dark:text-amber-300" data-testid="button-verify-email">
+                  <Mail className="mr-2 h-4 w-4" />
+                  Verify Email
+                </Button>
+              </Link>
+            </AlertDescription>
+          </Alert>
+        )}
 
         <div className="flex gap-6">
           <Sheet>

@@ -1,14 +1,9 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Popover, 
-  PopoverContent, 
-  PopoverTrigger 
-} from "@/components/ui/popover";
-import { Search, Mic, MicOff, History, X, TrendingUp } from "lucide-react";
+import { Search, History, X, TrendingUp } from "lucide-react";
 import { MIN_SEARCH_CHARS } from "../constants";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -41,10 +36,7 @@ export function SearchBar({
   clearSearchHistory,
   trendingSearches = DEFAULT_TRENDING,
 }: SearchBarProps) {
-  const [isListening, setIsListening] = useState(false);
-  const [speechSupported, setSpeechSupported] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const trackSearchMutation = useMutation({
@@ -52,43 +44,6 @@ export function SearchBar({
       await apiRequest("POST", "/api/trending-searches", { query });
     },
   });
-
-  useEffect(() => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      setSpeechSupported(true);
-      recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.continuous = false;
-      recognitionRef.current.interimResults = false;
-      recognitionRef.current.lang = "en-US";
-
-      recognitionRef.current.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        setSearchQuery(transcript);
-        setIsListening(false);
-      };
-
-      recognitionRef.current.onerror = () => {
-        setIsListening(false);
-      };
-
-      recognitionRef.current.onend = () => {
-        setIsListening(false);
-      };
-    }
-  }, [setSearchQuery]);
-
-  const toggleVoiceSearch = () => {
-    if (!recognitionRef.current) return;
-
-    if (isListening) {
-      recognitionRef.current.stop();
-      setIsListening(false);
-    } else {
-      recognitionRef.current.start();
-      setIsListening(true);
-    }
-  };
 
   const handleHistoryClick = (query: string) => {
     setSearchQuery(query);
@@ -140,25 +95,9 @@ export function SearchBar({
           }}
           onFocus={handleInputFocus}
           onBlur={handleInputBlur}
-          className={`pl-10 pr-12 ${searchQuery.length >= MIN_SEARCH_CHARS ? "ring-2 ring-primary/50" : ""}`}
+          className={`pl-10 pr-4 ${searchQuery.length >= MIN_SEARCH_CHARS ? "ring-2 ring-primary/50" : ""}`}
           data-testid="input-search-products"
         />
-        {speechSupported && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="absolute right-1 top-1/2 transform -translate-y-1/2"
-            onClick={toggleVoiceSearch}
-            data-testid="button-voice-search"
-          >
-            {isListening ? (
-              <Mic className="h-4 w-4 text-red-500 animate-pulse" />
-            ) : (
-              <Mic className="h-4 w-4 text-muted-foreground" />
-            )}
-          </Button>
-        )}
 
         {showDropdown && (searchHistory.length > 0 || trendingSearches.length > 0) && (
           <div 
@@ -254,20 +193,6 @@ export function SearchBar({
           Type {MIN_SEARCH_CHARS - searchQuery.length} more character(s) to search
         </p>
       )}
-
-      {isListening && (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          Listening... Speak now
-        </div>
-      )}
     </div>
   );
-}
-
-declare global {
-  interface Window {
-    SpeechRecognition: typeof SpeechRecognition;
-    webkitSpeechRecognition: typeof SpeechRecognition;
-  }
 }
