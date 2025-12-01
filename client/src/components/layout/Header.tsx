@@ -3,7 +3,6 @@ import { ShoppingBag, MessageSquare, User, Search, Wallet, Users, Megaphone, Set
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import NotificationBell from "@/components/features/NotificationBell";
-import { CartDrawer } from "@/components/features/CartDrawer";
 import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -82,9 +81,6 @@ export function Header() {
               <>
                 {/* Theme Toggle in Header - Shows all 8 themes */}
                 <ThemeToggle />
-
-                {/* Cart */}
-                <CartDrawer />
 
                 {/* Messages */}
                 <Link href="/messages">

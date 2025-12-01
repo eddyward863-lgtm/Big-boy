@@ -26,17 +26,19 @@ export type CategoryValue =
   | "venting" 
   | "questions";
 
-export type MoodValue = "happy" | "sad" | "angry" | "confused" | "excited";
+export type MoodValue = "happy" | "sad" | "angry" | "confused" | "excited" | "anxious" | "grateful";
 
-export type ReactionType = "fire" | "laugh" | "cry" | "mindblown";
+export type ReactionType = "heart" | "fire" | "laugh" | "cry" | "mindblown" | "clap";
 
 export type SortType = "hot" | "new";
 
 export interface ReactionCounts {
+  heart: number;
   fire: number;
   laugh: number;
   cry: number;
   mindblown: number;
+  clap: number;
 }
 
 export interface CategoryItem {

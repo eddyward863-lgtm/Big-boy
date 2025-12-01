@@ -3,8 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, Eye, ShoppingCart, Loader2, User, Heart, ImageOff, School } from "lucide-react";
-import { useCart } from "@/hooks/use-cart";
+import { MapPin, Eye, MessageSquare, Loader2, User, Heart, ImageOff, School } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -48,10 +47,8 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { isAuthenticated } = useAuth();
-  const { addToCart } = useCart();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
-  const [isAddingToCart, setIsAddingToCart] = useState(false);
 
   const { data: wishlistItems = [] } = useQuery<Watchlist[]>({
     queryKey: ["/api/watchlist"],
@@ -167,37 +164,6 @@ export function ProductCard({ product }: ProductCardProps) {
   const isOnSale = product.isOnSale && originalPrice && originalPrice > price;
   const discountPercent = isOnSale ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0;
 
-  const handleAddToCart = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (!isAuthenticated) {
-      toast({
-        variant: "destructive",
-        title: "Login Required",
-        description: "Please log in to add items to your cart",
-      });
-      return;
-    }
-
-    setIsAddingToCart(true);
-    try {
-      await addToCart({ productId: product.id });
-      toast({
-        title: "Added to Cart",
-        description: `${product.title} has been added to your cart`,
-      });
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to add item to cart",
-      });
-    } finally {
-      setIsAddingToCart(false);
-    }
-  };
-
   const isWishlistLoading = addToWishlistMutation.isPending || removeFromWishlistMutation.isPending;
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -290,15 +256,11 @@ export function ProductCard({ product }: ProductCardProps) {
             <Button
               variant="outline"
               size="icon"
-              onClick={handleAddToCart}
-              disabled={isAddingToCart || !product.isAvailable}
-              data-testid={`button-add-to-cart-${product.id}`}
+              disabled={!product.isAvailable}
+              data-testid={`button-contact-seller-${product.id}`}
+              title="Contact Seller"
             >
-              {isAddingToCart ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <ShoppingCart className="h-4 w-4" />
-              )}
+              <MessageSquare className="h-4 w-4" />
             </Button>
           </div>
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground mb-1.5">

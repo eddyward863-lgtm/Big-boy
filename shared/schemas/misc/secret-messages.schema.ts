@@ -12,15 +12,21 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { users } from '../auth/users.schema';
 
+export const SECRET_MESSAGE_MOODS = ["happy", "sad", "angry", "confused", "excited", "anxious", "grateful", "flirty", "mysterious"] as const;
+export type SecretMessageMood = typeof SECRET_MESSAGE_MOODS[number];
+
 export const secretMessageLinks = pgTable("secret_message_links", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   slug: varchar("slug", { length: 50 }).unique().notNull(),
   prompt: text("prompt"),
+  title: varchar("title", { length: 200 }),
+  backgroundColor: varchar("background_color", { length: 10 }),
   isActive: boolean("is_active").default(true),
   allowAnonymous: boolean("allow_anonymous").default(true),
   messagesCount: integer("messages_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
+  expiresAt: timestamp("expires_at"),
 }, (table) => [
   index("idx_secret_message_links_user").on(table.userId),
   index("idx_secret_message_links_slug").on(table.slug),
@@ -31,6 +37,8 @@ export const secretMessages = pgTable("secret_messages", {
   linkId: varchar("link_id").notNull().references(() => secretMessageLinks.id, { onDelete: "cascade" }),
   senderId: varchar("sender_id").references(() => users.id, { onDelete: "set null" }),
   content: text("content").notNull(),
+  mood: varchar("mood", { length: 20 }),
+  senderHint: varchar("sender_hint", { length: 100 }),
   isAnonymous: boolean("is_anonymous").default(true),
   isRead: boolean("is_read").default(false),
   isHidden: boolean("is_hidden").default(false),
@@ -65,8 +73,10 @@ export const createSecretMessageLinkSchema = z.object({
 });
 
 export const sendSecretMessageSchema = z.object({
-  linkSlug: z.string(),
+  linkSlug: z.string().optional(),
   content: z.string().min(1, "Message cannot be empty").max(2000),
+  mood: z.enum(SECRET_MESSAGE_MOODS).optional(),
+  senderHint: z.string().max(100).optional(),
   isAnonymous: z.boolean().optional().default(true),
 });
 

@@ -9,6 +9,7 @@ import { SocialStorage } from "./social/social.storage";
 import { StoriesStorage } from "./social/stories.storage";
 import { ConfessionsStorage } from "./social/confessions.storage";
 import { CommunitiesStorage } from "./social/communities.storage";
+import { SecretMessagesStorage } from "./social/secret-messages.storage";
 import { MiscStorage } from "./misc/misc.storage";
 import { AdminStorage } from "./admin/admin.storage";
 import { TokensStorage } from "./tokens/tokens.storage";
@@ -165,6 +166,7 @@ export class DatabaseStorage implements IStorage {
   private storiesStorage = new StoriesStorage();
   private confessionsStorage = new ConfessionsStorage();
   private communitiesStorage = new CommunitiesStorage();
+  private secretMessagesStorage = new SecretMessagesStorage();
   private miscStorage = new MiscStorage();
   private adminStorage = new AdminStorage();
   private tokensStorage = new TokensStorage();
@@ -371,15 +373,42 @@ export class DatabaseStorage implements IStorage {
   }
   async createReadReceipt(messageId: string, readerId: string) { return this.messagesStorage.createReadReceipt(messageId, readerId); }
   async getReadReceipts(messageId: string) { return this.messagesStorage.getReadReceipts(messageId); }
-  async createSecretMessageLink(userId: string, data: { title?: string; backgroundColor?: string }): Promise<SecretMessageLink> { return {} as SecretMessageLink; }
-  async getSecretMessageLink(id: string): Promise<SecretMessageLink | undefined> { return undefined; }
-  async getSecretMessageLinkBySlug(slug: string): Promise<SecretMessageLink | undefined> { return undefined; }
-  async getUserSecretMessageLinks(userId: string): Promise<SecretMessageLink[]> { return []; }
-  async updateSecretMessageLink(id: string, data: Partial<SecretMessageLink>): Promise<SecretMessageLink> { return {} as SecretMessageLink; }
-  async deleteSecretMessageLink(id: string): Promise<void> { }
-  async createSecretMessage(linkId: string, content: string): Promise<SecretMessage> { return {} as SecretMessage; }
-  async getSecretMessages(linkId: string): Promise<SecretMessage[]> { return []; }
-  async deleteSecretMessage(id: string): Promise<void> { }
+  async createSecretMessageLink(userId: string, data: { title?: string; backgroundColor?: string; prompt?: string }): Promise<SecretMessageLink> { 
+    return this.secretMessagesStorage.createSecretMessageLink(userId, data); 
+  }
+  async getSecretMessageLink(id: string): Promise<SecretMessageLink | undefined> { 
+    return this.secretMessagesStorage.getSecretMessageLink(id); 
+  }
+  async getSecretMessageLinkByCode(code: string) { 
+    return this.secretMessagesStorage.getSecretMessageLinkByCode(code); 
+  }
+  async getUserSecretMessageLinks(userId: string): Promise<SecretMessageLink[]> { 
+    return this.secretMessagesStorage.getUserSecretMessageLinks(userId); 
+  }
+  async updateSecretMessageLink(id: string, data: Partial<SecretMessageLink>): Promise<SecretMessageLink> { 
+    return this.secretMessagesStorage.updateSecretMessageLink(id, data); 
+  }
+  async deleteSecretMessageLink(id: string): Promise<void> { 
+    return this.secretMessagesStorage.deleteSecretMessageLink(id); 
+  }
+  async toggleSecretMessageLink(id: string, isActive: boolean): Promise<SecretMessageLink> { 
+    return this.secretMessagesStorage.toggleSecretMessageLink(id, isActive); 
+  }
+  async createSecretMessage(linkId: string, content: string, mood?: string, senderHint?: string): Promise<SecretMessage> { 
+    return this.secretMessagesStorage.createSecretMessage(linkId, content, mood, senderHint); 
+  }
+  async getSecretMessagesForUser(userId: string) { 
+    return this.secretMessagesStorage.getSecretMessagesForUser(userId); 
+  }
+  async markSecretMessageRead(id: string): Promise<SecretMessage> { 
+    return this.secretMessagesStorage.markSecretMessageRead(id); 
+  }
+  async deleteSecretMessage(id: string): Promise<void> { 
+    return this.secretMessagesStorage.deleteSecretMessage(id); 
+  }
+  async getUnreadSecretMessageCount(userId: string): Promise<number> { 
+    return this.secretMessagesStorage.getUnreadSecretMessageCount(userId); 
+  }
 
   // ==================== SOCIAL OPERATIONS ====================
   async getSocialPosts(options?: { authorId?: string; followingOnly?: boolean; userId?: string }) {
@@ -586,7 +615,21 @@ export class DatabaseStorage implements IStorage {
     return this.confessionsStorage.createConfessionReport(data);
   }
   async getConfessionReports(confessionId: string) { return this.confessionsStorage.getConfessionReports(confessionId); }
-  async autoApproveOldConfessions(): Promise<number> { return 0; }
+  async addConfessionReaction(confessionId: string, userId: string, reactionType: string) { 
+    return this.confessionsStorage.addConfessionReaction(confessionId, userId, reactionType); 
+  }
+  async getUserConfessionReactions(confessionId: string, userId: string) { 
+    return this.confessionsStorage.getUserConfessionReactions(confessionId, userId); 
+  }
+  async getUserMeToo(confessionId: string, userId: string) { 
+    return this.confessionsStorage.getUserMeToo(confessionId, userId); 
+  }
+  async toggleMeToo(confessionId: string, userId: string) { 
+    return this.confessionsStorage.toggleMeToo(confessionId, userId); 
+  }
+  async autoApproveOldConfessions(): Promise<number> { 
+    return this.confessionsStorage.autoApproveOldConfessions(); 
+  }
 
   // ==================== COMMUNITY OPERATIONS ====================
   async createCommunity(data: { name: string; slug: string; description?: string; iconUrl?: string; coverUrl?: string; type?: "public" | "private" | "invite_only"; category?: string; rules?: string[]; ownerId: string }) {

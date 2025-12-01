@@ -167,12 +167,75 @@ export function useReportConfession(onSuccess?: () => void) {
   });
 }
 
+export function useReactConfession(selectedCategory: string, page: number) {
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async ({ id, reactionType }: { id: string; reactionType: string }) => {
+      return apiRequest("POST", `/api/confessions/${id}/react`, { reactionType });
+    },
+    onMutate: async ({ id, reactionType }) => {
+      await queryClient.cancelQueries({ queryKey: ["/api/confessions"] });
+      const previousData = queryClient.getQueryData(["/api/confessions", selectedCategory, page]);
+      
+      queryClient.setQueryData(["/api/confessions", selectedCategory, page], (old: any) => {
+        if (!old?.confessions) return old;
+        return {
+          ...old,
+          confessions: old.confessions.map((c: ConfessionWithMeta) => {
+            if (c.id !== id) return c;
+            const userReactions = c.userReactions || [];
+            const reactions = c.reactions || { heart: 0, fire: 0, laugh: 0, cry: 0, mindblown: 0, clap: 0 };
+            const isActive = userReactions.includes(reactionType as any);
+            
+            if (isActive) {
+              return {
+                ...c,
+                userReactions: userReactions.filter(r => r !== reactionType),
+                reactions: {
+                  ...reactions,
+                  [reactionType]: Math.max(0, (reactions[reactionType as keyof typeof reactions] || 0) - 1),
+                },
+              };
+            } else {
+              return {
+                ...c,
+                userReactions: [...userReactions, reactionType as any],
+                reactions: {
+                  ...reactions,
+                  [reactionType]: (reactions[reactionType as keyof typeof reactions] || 0) + 1,
+                },
+              };
+            }
+          }),
+        };
+      });
+      
+      return { previousData };
+    },
+    onError: (error: any, variables, context) => {
+      if (context?.previousData) {
+        queryClient.setQueryData(["/api/confessions", selectedCategory, page], context.previousData);
+      }
+      if (error?.message?.includes("401") || error?.message?.includes("Unauthorized")) {
+        toast({ title: "Login Required", description: "Please login to react to confessions", variant: "destructive" });
+      } else {
+        toast({ title: "Error", description: "Failed to add reaction", variant: "destructive" });
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/confessions"] });
+    },
+  });
+}
+
 export function useConfessionActions(selectedCategory: string, page: number) {
   const { user } = useAuth();
   const { toast } = useToast();
   
   const voteMutation = useVoteConfession(selectedCategory, page);
   const deleteMutation = useDeleteConfession();
+  const reactMutation = useReactConfession(selectedCategory, page);
 
   const handleVote = useCallback((id: string, type: "like" | "dislike") => {
     if (!user) {
@@ -188,10 +251,20 @@ export function useConfessionActions(selectedCategory: string, page: number) {
     }
   }, [deleteMutation]);
 
+  const handleReact = useCallback((id: string, reactionType: string) => {
+    if (!user) {
+      toast({ title: "Login Required", description: "Please login to react to confessions", variant: "destructive" });
+      return;
+    }
+    reactMutation.mutate({ id, reactionType });
+  }, [reactMutation, user, toast]);
+
   return {
     handleVote,
     handleDelete,
+    handleReact,
     voteMutation,
     deleteMutation,
+    reactMutation,
   };
 }

@@ -8,12 +8,30 @@ import {
   integer,
   boolean,
   pgEnum,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { users } from '../auth/users.schema';
 
 export const confessionStatusEnum = pgEnum("confession_status", ["pending", "approved", "rejected", "flagged"]);
+
+export const CONFESSION_CATEGORIES = ["Love", "Rants", "Secrets", "School", "Relationships", "Career", "Fun", "Other", "campus_life", "academic", "funny", "serious", "venting", "questions"] as const;
+export const CONFESSION_MOODS = ["happy", "sad", "angry", "confused", "excited", "anxious", "grateful"] as const;
+export const REACTION_TYPES = ["heart", "fire", "laugh", "cry", "mindblown", "clap"] as const;
+
+export type ConfessionCategory = typeof CONFESSION_CATEGORIES[number];
+export type ConfessionMood = typeof CONFESSION_MOODS[number];
+export type ReactionType = typeof REACTION_TYPES[number];
+
+export interface ConfessionReactions {
+  heart: number;
+  fire: number;
+  laugh: number;
+  cry: number;
+  mindblown: number;
+  clap: number;
+}
 
 export const confessions = pgTable("confessions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -32,11 +50,14 @@ export const confessions = pgTable("confessions", {
   confessionNumber: integer("confession_number"),
   status: confessionStatusEnum("status").default("approved"),
   isFeatured: boolean("is_featured").default(false),
+  isApproved: boolean("is_approved").default(true),
+  reactions: jsonb("reactions").$type<ConfessionReactions>().default({ heart: 0, fire: 0, laugh: 0, cry: 0, mindblown: 0, clap: 0 }),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_confessions_author").on(table.authorId),
   index("idx_confessions_status").on(table.status),
   index("idx_confessions_created").on(table.createdAt),
+  index("idx_confessions_category").on(table.category),
 ]);
 
 export const confessionVotes = pgTable("confession_votes", {
@@ -98,6 +119,17 @@ export const confessionMeToos = pgTable("confession_me_toos", {
   index("idx_confession_me_toos_user").on(table.userId),
 ]);
 
+export const confessionUserReactions = pgTable("confession_user_reactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  confessionId: varchar("confession_id").notNull().references(() => confessions.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  reactionType: varchar("reaction_type", { length: 20 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_confession_user_reactions_confession").on(table.confessionId),
+  index("idx_confession_user_reactions_user").on(table.userId),
+]);
+
 export const insertConfessionSchema = createInsertSchema(confessions).omit({
   id: true,
   upvotes: true,
@@ -106,6 +138,8 @@ export const insertConfessionSchema = createInsertSchema(confessions).omit({
   viewsCount: true,
   meTooCount: true,
   confessionNumber: true,
+  reactions: true,
+  isApproved: true,
   createdAt: true,
 });
 
@@ -113,9 +147,13 @@ export const createConfessionSchema = z.object({
   content: z.string().min(10, "Confession must be at least 10 characters").max(500),
   isAnonymous: z.boolean().optional().default(true),
   displayName: z.string().max(100).optional(),
-  category: z.string().max(50).optional(),
-  mood: z.enum(["happy", "sad", "angry", "confused", "excited"]).optional(),
+  category: z.enum(CONFESSION_CATEGORIES).optional(),
+  mood: z.enum(CONFESSION_MOODS).optional(),
   hasContentWarning: z.boolean().optional().default(false),
+});
+
+export const addReactionSchema = z.object({
+  reactionType: z.enum(REACTION_TYPES),
 });
 
 export type Confession = typeof confessions.$inferSelect;
@@ -125,3 +163,4 @@ export type ConfessionComment = typeof confessionComments.$inferSelect;
 export type ConfessionReport = typeof confessionReports.$inferSelect;
 export type ConfessionView = typeof confessionViews.$inferSelect;
 export type ConfessionMeToo = typeof confessionMeToos.$inferSelect;
+export type ConfessionUserReaction = typeof confessionUserReactions.$inferSelect;

@@ -23,6 +23,9 @@ import {
   SmilePlus,
   Droplet,
   Brain,
+  HandHeart,
+  HeartHandshake,
+  HandMetal,
 } from "lucide-react";
 import type { CategoryItem, MoodItem, ReactionItem, ReportReason } from "./types";
 
@@ -43,13 +46,17 @@ export const MOODS: MoodItem[] = [
   { value: "angry", label: "Angry", icon: Flame },
   { value: "confused", label: "Confused", icon: CircleHelp },
   { value: "excited", label: "Excited", icon: Zap },
+  { value: "anxious", label: "Anxious", icon: Meh },
+  { value: "grateful", label: "Grateful", icon: HeartHandshake },
 ];
 
 export const REACTIONS: ReactionItem[] = [
+  { value: "heart", label: "Heart", icon: Heart },
   { value: "fire", label: "Fire", icon: Flame },
   { value: "laugh", label: "Laugh", icon: Laugh },
   { value: "cry", label: "Cry", icon: Droplet },
   { value: "mindblown", label: "Mind Blown", icon: Brain },
+  { value: "clap", label: "Clap", icon: HandMetal },
 ];
 
 export const CATEGORY_COLORS: Record<string, string> = {
@@ -90,6 +97,17 @@ export const MOOD_COLORS: Record<string, string> = {
   angry: "text-red-500",
   confused: "text-purple-500",
   excited: "text-orange-500",
+  anxious: "text-gray-500",
+  grateful: "text-pink-500",
+};
+
+export const REACTION_COLORS: Record<string, string> = {
+  heart: "text-red-500",
+  fire: "text-orange-500",
+  laugh: "text-yellow-500",
+  cry: "text-blue-500",
+  mindblown: "text-purple-500",
+  clap: "text-green-500",
 };
 
 export const REPORT_REASONS: ReportReason[] = [

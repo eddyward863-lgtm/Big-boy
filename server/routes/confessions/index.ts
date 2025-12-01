@@ -278,6 +278,52 @@ export function registerConfessionsRoutes(app: Express) {
     }
   });
 
+  // POST /api/confessions/:id/react - Add or remove reaction
+  app.post("/api/confessions/:id/react", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - please login to react" });
+      }
+
+      const { id } = req.params;
+      const { reactionType } = req.body;
+
+      const validReactions = ["heart", "fire", "laugh", "cry", "mindblown", "clap"];
+      if (!reactionType || !validReactions.includes(reactionType)) {
+        return res.status(400).json({ message: "Invalid reaction type" });
+      }
+
+      const confession = await storage.getConfession(id);
+      if (!confession || confession.status !== "approved") {
+        return res.status(404).json({ message: "Confession not found" });
+      }
+
+      const result = await storage.addConfessionReaction(id, userId, reactionType);
+      res.json(result);
+    } catch (error: any) {
+      console.error("Error adding reaction:", error);
+      res.status(500).json({ message: error.message || "Failed to add reaction" });
+    }
+  });
+
+  // GET /api/confessions/:id/reactions - Get user's reactions for a confession
+  app.get("/api/confessions/:id/reactions", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { id } = req.params;
+      const reactions = await storage.getUserConfessionReactions(id, userId);
+      res.json({ reactions });
+    } catch (error: any) {
+      console.error("Error getting reactions:", error);
+      res.status(500).json({ message: "Failed to get reactions" });
+    }
+  });
+
   // POST /api/confessions/:id/comments - Add comment to confession
   app.post("/api/confessions/:id/comments", isAuthenticated, async (req, res) => {
     try {
@@ -501,7 +547,7 @@ export function registerConfessionsRoutes(app: Express) {
       }
 
       const data = sendSecretMessageSchema.parse(req.body);
-      await storage.createSecretMessage(link.id, data.content);
+      await storage.createSecretMessage(link.id, data.content, data.mood, data.senderHint);
 
       res.status(201).json({
         success: true,

@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { 
   ThumbsUp, 
   ThumbsDown, 
@@ -17,11 +17,18 @@ import {
   Trash2,
   Flag,
   TrendingUp,
+  Heart,
+  Flame,
+  Laugh,
+  Droplet,
+  Brain,
+  HandMetal,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { MaskedAvatar } from "./MaskedAvatar";
 import { CategoryBadge } from "./CategoryBadge";
-import type { ConfessionWithMeta } from "../types";
+import { REACTIONS, REACTION_COLORS, MOODS, MOOD_COLORS } from "../constants";
+import type { ConfessionWithMeta, ReactionType } from "../types";
 
 interface ConfessionCardProps {
   confession: ConfessionWithMeta;
@@ -29,8 +36,18 @@ interface ConfessionCardProps {
   onComment: (id: string) => void;
   onDelete: (id: string) => void;
   onReport: (id: string) => void;
+  onReact?: (id: string, reactionType: ReactionType) => void;
   currentUserId?: string;
 }
+
+const REACTION_ICONS: Record<ReactionType, React.ComponentType<{ className?: string }>> = {
+  heart: Heart,
+  fire: Flame,
+  laugh: Laugh,
+  cry: Droplet,
+  mindblown: Brain,
+  clap: HandMetal,
+};
 
 export function ConfessionCard({ 
   confession, 
@@ -38,11 +55,18 @@ export function ConfessionCard({
   onComment, 
   onDelete, 
   onReport,
+  onReact,
   currentUserId 
 }: ConfessionCardProps) {
   const isOwner = confession.authorId === currentUserId;
   const displayName = confession.isAnonymous ? "Anonymous Confessor" : 
     (confession.author ? `${confession.author.firstName} ${confession.author.lastName}` : "Anonymous Confessor");
+  
+  const moodItem = confession.mood ? MOODS.find(m => m.value === confession.mood) : null;
+  const MoodIcon = moodItem?.icon;
+  const userReactions = confession.userReactions || [];
+  const reactions = confession.reactions || { heart: 0, fire: 0, laugh: 0, cry: 0, mindblown: 0, clap: 0 };
+  const totalReactions = Object.values(reactions).reduce((sum, count) => sum + count, 0);
 
   return (
     <motion.div
@@ -84,42 +108,83 @@ export function ConfessionCard({
               <p className="mt-2 text-foreground whitespace-pre-wrap break-words text-sm leading-relaxed">
                 {confession.content}
               </p>
+              
+              {MoodIcon && (
+                <div className="flex items-center gap-1.5 mt-2">
+                  <MoodIcon className={`h-4 w-4 ${MOOD_COLORS[confession.mood!] || "text-muted-foreground"}`} />
+                  <span className={`text-xs ${MOOD_COLORS[confession.mood!] || "text-muted-foreground"}`}>
+                    Feeling {moodItem?.label}
+                  </span>
+                </div>
+              )}
 
-              <div className="flex items-center gap-4 mt-3 pt-2 border-t border-zinc-800/50">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onVote(confession.id, "like")}
-                  className={`gap-1.5 text-muted-foreground ${
-                    confession.userVote === "like" ? "text-purple-500" : ""
-                  }`}
-                  data-testid={`button-like-${confession.id}`}
-                >
-                  <ThumbsUp className={`h-4 w-4 ${confession.userVote === "like" ? "fill-current" : ""}`} />
-                  <span>{confession.likesCount || 0}</span>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onVote(confession.id, "dislike")}
-                  className={`gap-1.5 text-muted-foreground ${
-                    confession.userVote === "dislike" ? "text-red-500" : ""
-                  }`}
-                  data-testid={`button-dislike-${confession.id}`}
-                >
-                  <ThumbsDown className={`h-4 w-4 ${confession.userVote === "dislike" ? "fill-current" : ""}`} />
-                  <span>{confession.dislikesCount || 0}</span>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => onComment(confession.id)}
-                  className="gap-1.5 text-muted-foreground"
-                  data-testid={`button-comment-${confession.id}`}
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>{confession.commentsCount || 0}</span>
-                </Button>
+              <div className="flex items-center gap-1 mt-3 pt-2 border-t border-zinc-800/50 flex-wrap">
+                <div className="flex items-center gap-0.5 mr-2">
+                  {REACTIONS.map((reaction) => {
+                    const Icon = REACTION_ICONS[reaction.value];
+                    const isActive = userReactions.includes(reaction.value);
+                    const count = reactions[reaction.value] || 0;
+                    return (
+                      <motion.div key={reaction.value}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => onReact?.(confession.id, reaction.value)}
+                          className={`gap-0.5 px-1.5 ${
+                            isActive ? REACTION_COLORS[reaction.value] : "text-muted-foreground"
+                          }`}
+                          data-testid={`button-react-${reaction.value}-${confession.id}`}
+                        >
+                          <motion.div
+                            whileTap={{ scale: 1.4 }}
+                            animate={isActive ? { scale: [1, 1.3, 1] } : {}}
+                            transition={{ duration: 0.2 }}
+                          >
+                            <Icon className={`h-4 w-4 ${isActive ? "fill-current" : ""}`} />
+                          </motion.div>
+                          {count > 0 && <span className="text-xs">{count}</span>}
+                        </Button>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+                
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onVote(confession.id, "like")}
+                    className={`gap-1 px-2 ${
+                      confession.userVote === "like" ? "text-purple-500" : "text-muted-foreground"
+                    }`}
+                    data-testid={`button-like-${confession.id}`}
+                  >
+                    <ThumbsUp className={`h-4 w-4 ${confession.userVote === "like" ? "fill-current" : ""}`} />
+                    <span className="text-xs">{confession.likesCount || 0}</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onVote(confession.id, "dislike")}
+                    className={`gap-1 px-2 ${
+                      confession.userVote === "dislike" ? "text-red-500" : "text-muted-foreground"
+                    }`}
+                    data-testid={`button-dislike-${confession.id}`}
+                  >
+                    <ThumbsDown className={`h-4 w-4 ${confession.userVote === "dislike" ? "fill-current" : ""}`} />
+                    <span className="text-xs">{confession.dislikesCount || 0}</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onComment(confession.id)}
+                    className="gap-1 px-2 text-muted-foreground"
+                    data-testid={`button-comment-${confession.id}`}
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span className="text-xs">{confession.commentsCount || 0}</span>
+                  </Button>
+                </div>
                 
                 <div className="ml-auto">
                   <DropdownMenu>

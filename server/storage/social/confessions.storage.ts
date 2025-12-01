@@ -6,11 +6,14 @@ import {
   confessionViews,
   confessionReports,
   confessionMeToos,
+  confessionUserReactions,
   users,
   type Confession,
   type ConfessionVote,
   type ConfessionComment,
   type ConfessionMeToo,
+  type ConfessionUserReaction,
+  type ConfessionReactions,
   type User,
 } from "../../../shared/schema";
 import { eq, and, desc, gt, sql, max } from "drizzle-orm";
@@ -384,5 +387,75 @@ export class ConfessionsStorage {
         eq(confessionMeToos.userId, userId)
       ));
     return meToo;
+  }
+
+  async addConfessionReaction(confessionId: string, userId: string, reactionType: string): Promise<{ added: boolean; removed: boolean; reactions: ConfessionReactions }> {
+    const validReactions = ['heart', 'fire', 'laugh', 'cry', 'mindblown', 'clap'];
+    if (!validReactions.includes(reactionType)) {
+      throw new Error(`Invalid reaction type: ${reactionType}`);
+    }
+
+    const existing = await db
+      .select()
+      .from(confessionUserReactions)
+      .where(and(
+        eq(confessionUserReactions.confessionId, confessionId),
+        eq(confessionUserReactions.userId, userId),
+        eq(confessionUserReactions.reactionType, reactionType)
+      ));
+
+    const [confession] = await db.select().from(confessions).where(eq(confessions.id, confessionId));
+    if (!confession) {
+      throw new Error('Confession not found');
+    }
+
+    let currentReactions = confession.reactions as ConfessionReactions || { heart: 0, fire: 0, laugh: 0, cry: 0, mindblown: 0, clap: 0 };
+    let added = false;
+    let removed = false;
+
+    if (existing.length > 0) {
+      await db.delete(confessionUserReactions).where(eq(confessionUserReactions.id, existing[0].id));
+      currentReactions[reactionType as keyof ConfessionReactions] = Math.max(0, (currentReactions[reactionType as keyof ConfessionReactions] || 0) - 1);
+      removed = true;
+    } else {
+      await db.insert(confessionUserReactions).values({
+        confessionId,
+        userId,
+        reactionType,
+      });
+      currentReactions[reactionType as keyof ConfessionReactions] = (currentReactions[reactionType as keyof ConfessionReactions] || 0) + 1;
+      added = true;
+    }
+
+    await db.update(confessions).set({ reactions: currentReactions }).where(eq(confessions.id, confessionId));
+
+    return { added, removed, reactions: currentReactions };
+  }
+
+  async getUserConfessionReactions(confessionId: string, userId: string): Promise<string[]> {
+    const reactions = await db
+      .select()
+      .from(confessionUserReactions)
+      .where(and(
+        eq(confessionUserReactions.confessionId, confessionId),
+        eq(confessionUserReactions.userId, userId)
+      ));
+    
+    return reactions.map(r => r.reactionType);
+  }
+
+  async autoApproveOldConfessions(): Promise<number> {
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+    
+    const result = await db
+      .update(confessions)
+      .set({ status: 'approved' })
+      .where(and(
+        sql`${confessions.status} = 'pending'`,
+        sql`${confessions.createdAt} < ${fiveMinutesAgo}`
+      ))
+      .returning();
+    
+    return result.length;
   }
 }

@@ -274,11 +274,7 @@ function Router() {
                 <ThePlugPage />
               </ErrorBoundary>
             )} />
-            <Route path="/checkout" component={() => (
-              <ErrorBoundary>
-                <CheckoutPage />
-              </ErrorBoundary>
-            )} />
+            <Route path="/checkout" component={() => <Redirect to="/" />} />
             <Route path="/payment/callback" component={() => (
               <ErrorBoundary>
                 <PaymentCallbackPage />

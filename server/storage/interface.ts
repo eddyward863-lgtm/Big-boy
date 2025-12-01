@@ -613,6 +613,14 @@ export interface IStorage {
   // Confession report operations
   createConfessionReport(data: { confessionId: string; reporterId: string; reason: string; description?: string }): Promise<any>;
   getConfessionReports(confessionId: string): Promise<any[]>;
+  
+  // Confession reaction operations
+  addConfessionReaction(confessionId: string, userId: string, reactionType: string): Promise<{ added: boolean; removed: boolean; reactions: any }>;
+  getUserConfessionReactions(confessionId: string, userId: string): Promise<string[]>;
+  
+  // Me Too operations
+  getUserMeToo(confessionId: string, userId: string): Promise<{ id: string } | undefined>;
+  toggleMeToo(confessionId: string, userId: string): Promise<{ meTooCount: number; userMeToo: boolean }>;
 
   // Community operations
   createCommunity(data: { name: string; slug: string; description?: string; iconUrl?: string; coverUrl?: string; type?: "public" | "private" | "invite_only"; category?: string; rules?: string[]; ownerId: string }): Promise<Community>;
@@ -686,7 +694,7 @@ export interface IStorage {
   toggleSecretMessageLink(id: string, isActive: boolean): Promise<SecretMessageLink>;
   
   // Secret Message operations
-  createSecretMessage(linkId: string, content: string): Promise<SecretMessage>;
+  createSecretMessage(linkId: string, content: string, mood?: string, senderHint?: string): Promise<SecretMessage>;
   getSecretMessagesForUser(userId: string): Promise<(SecretMessage & { link: SecretMessageLink })[]>;
   markSecretMessageRead(id: string): Promise<SecretMessage>;
   deleteSecretMessage(id: string): Promise<void>;
