@@ -7,6 +7,12 @@ import bcrypt from "bcryptjs";
 import { storage } from "./storage";
 import type { SafeUser } from "../shared/schema";
 
+declare global {
+  namespace Express {
+    interface User extends SafeUser {}
+  }
+}
+
 export function getSession() {
   const sessionTtl = 30 * 24 * 60 * 60 * 1000; // 30 days
   const pgStore = connectPg(session);

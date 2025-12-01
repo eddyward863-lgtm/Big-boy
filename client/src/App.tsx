@@ -66,6 +66,7 @@ const LibraryPage = lazy(() => import("@/pages/library"));
 const LibraryBrowsePage = lazy(() => import("@/pages/library/browse"));
 const LibraryNovelPage = lazy(() => import("@/pages/library/novel"));
 const LibraryReaderPage = lazy(() => import("@/pages/library/read"));
+const MyNovelsPage = lazy(() => import("@/pages/library/my-novels"));
 
 function PageLoadingSpinner() {
   return (
@@ -87,7 +88,7 @@ function Router() {
   const isVerifyEmailRoute = location === '/verify-email' || location.startsWith('/verify-email');
   const isResetPasswordRoute = location === '/reset-password' || location.startsWith('/reset-password');
   const isPublicStoreRoute = location.startsWith('/store/');
-  const isPublicLibraryRoute = location === '/library' || location.startsWith('/library/');
+  const isPublicLibraryRoute = (location === '/library' || location.startsWith('/library/')) && !location.startsWith('/library/my-novels');
   const isPublicRoute = isPublicSecretRoute || isVerifyEmailRoute || isResetPasswordRoute || isPublicStoreRoute || isPublicLibraryRoute;
 
   // Show loading spinner while checking authentication (but not for public routes)
@@ -416,6 +417,11 @@ function Router() {
             <Route path="/library/read/:chapterId" component={() => (
               <ErrorBoundary>
                 <LibraryReaderPage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/library/my-novels" component={() => (
+              <ErrorBoundary>
+                <MyNovelsPage />
               </ErrorBoundary>
             )} />
             <Route component={() => (

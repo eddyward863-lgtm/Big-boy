@@ -12,13 +12,18 @@ import {
   chapterUnlocks,
 } from "@shared/schemas/library";
 import { users } from "@shared/schemas/auth/users.schema";
-import { createNovelRatingSchema, updateNovelRatingSchema } from "@shared/schemas/library";
+import { createNovelRatingSchema, updateNovelRatingSchema, createNovelSchema } from "@shared/schemas/library";
+import type { SafeUser } from "@shared/schema";
 
-function optionalAuth(req: any, res: Response, next: NextFunction) {
+interface AuthRequest extends Request {
+  user?: SafeUser;
+}
+
+function optionalAuth(req: AuthRequest, res: Response, next: NextFunction) {
   if (req.isAuthenticated()) {
     return next();
   }
-  req.user = null;
+  req.user = undefined;
   next();
 }
 
@@ -246,7 +251,7 @@ export function registerLibraryRoutes(app: Express) {
           publishedAt: novels.publishedAt,
           authorId: novels.authorId,
           authorName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
-          authorAvatar: users.avatarUrl,
+          authorAvatar: users.profileImageUrl,
         })
         .from(novels)
         .leftJoin(users, eq(novels.authorId, users.id))
@@ -563,7 +568,7 @@ export function registerLibraryRoutes(app: Express) {
           review: novelRatings.review,
           createdAt: novelRatings.createdAt,
           userName: sql<string>`CONCAT(${users.firstName}, ' ', ${users.lastName})`,
-          userAvatar: users.avatarUrl,
+          userAvatar: users.profileImageUrl,
         })
         .from(novelRatings)
         .leftJoin(users, eq(novelRatings.userId, users.id))
@@ -670,6 +675,169 @@ export function registerLibraryRoutes(app: Express) {
     } catch (error) {
       console.error("Error fetching genres:", error);
       res.status(500).json({ message: "Failed to fetch genres" });
+    }
+  });
+
+  app.get("/api/library/my-novels", isAuthenticated, async (req: AuthRequest, res: Response) => {
+    try {
+      const userId = req.user!.id;
+      const { status, sort = "updated" } = req.query;
+
+      const conditions: any[] = [eq(novels.authorId, userId)];
+      
+      if (status && status !== "all") {
+        conditions.push(eq(novels.status, status as "draft" | "ongoing" | "completed" | "hiatus"));
+      }
+
+      let orderBy;
+      switch (sort) {
+        case "newest":
+          orderBy = desc(novels.createdAt);
+          break;
+        case "oldest":
+          orderBy = asc(novels.createdAt);
+          break;
+        case "title":
+          orderBy = asc(novels.title);
+          break;
+        case "views":
+          orderBy = desc(novels.viewsCount);
+          break;
+        case "updated":
+        default:
+          orderBy = desc(novels.updatedAt);
+          break;
+      }
+
+      const authorNovels = await db
+        .select({
+          id: novels.id,
+          title: novels.title,
+          slug: novels.slug,
+          description: novels.description,
+          coverUrl: novels.coverUrl,
+          genres: novels.genres,
+          status: novels.status,
+          visibility: novels.visibility,
+          isAdult: novels.isAdult,
+          language: novels.language,
+          wordCount: novels.wordCount,
+          viewsCount: novels.viewsCount,
+          likesCount: novels.likesCount,
+          bookmarksCount: novels.bookmarksCount,
+          chaptersCount: novels.chaptersCount,
+          rating: novels.rating,
+          ratingsCount: novels.ratingsCount,
+          createdAt: novels.createdAt,
+          updatedAt: novels.updatedAt,
+          publishedAt: novels.publishedAt,
+        })
+        .from(novels)
+        .where(and(...conditions))
+        .orderBy(orderBy);
+
+      res.json(authorNovels);
+    } catch (error) {
+      console.error("Error fetching author novels:", error);
+      res.status(500).json({ message: "Failed to fetch your novels" });
+    }
+  });
+
+  app.post("/api/library/novels", isAuthenticated, async (req: AuthRequest, res: Response) => {
+    try {
+      const userId = req.user!.id;
+      const data = createNovelSchema.parse(req.body);
+
+      const existingSlug = await db
+        .select({ id: novels.id })
+        .from(novels)
+        .where(eq(novels.slug, data.slug))
+        .limit(1);
+
+      if (existingSlug.length > 0) {
+        return res.status(400).json({ message: "A novel with this slug already exists. Please choose a different slug." });
+      }
+
+      const [newNovel] = await db.insert(novels).values({
+        ...data,
+        authorId: userId,
+      }).returning();
+
+      res.status(201).json(newNovel);
+    } catch (error: any) {
+      console.error("Error creating novel:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: "Validation error", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create novel" });
+    }
+  });
+
+  app.put("/api/library/novels/:id", isAuthenticated, async (req: AuthRequest, res: Response) => {
+    try {
+      const userId = req.user!.id;
+      const { id } = req.params;
+      const data = createNovelSchema.partial().parse(req.body);
+
+      const existingNovel = await db
+        .select()
+        .from(novels)
+        .where(and(eq(novels.id, id), eq(novels.authorId, userId)))
+        .limit(1);
+
+      if (!existingNovel.length) {
+        return res.status(404).json({ message: "Novel not found or you don't have permission to edit it" });
+      }
+
+      if (data.slug && data.slug !== existingNovel[0].slug) {
+        const slugExists = await db
+          .select({ id: novels.id })
+          .from(novels)
+          .where(and(eq(novels.slug, data.slug), sql`${novels.id} != ${id}`))
+          .limit(1);
+
+        if (slugExists.length > 0) {
+          return res.status(400).json({ message: "A novel with this slug already exists" });
+        }
+      }
+
+      const [updatedNovel] = await db
+        .update(novels)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(novels.id, id))
+        .returning();
+
+      res.json(updatedNovel);
+    } catch (error: any) {
+      console.error("Error updating novel:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: "Validation error", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to update novel" });
+    }
+  });
+
+  app.delete("/api/library/novels/:id", isAuthenticated, async (req: AuthRequest, res: Response) => {
+    try {
+      const userId = req.user!.id;
+      const { id } = req.params;
+
+      const existingNovel = await db
+        .select()
+        .from(novels)
+        .where(and(eq(novels.id, id), eq(novels.authorId, userId)))
+        .limit(1);
+
+      if (!existingNovel.length) {
+        return res.status(404).json({ message: "Novel not found or you don't have permission to delete it" });
+      }
+
+      await db.delete(novels).where(eq(novels.id, id));
+
+      res.json({ message: "Novel deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting novel:", error);
+      res.status(500).json({ message: "Failed to delete novel" });
     }
   });
 }

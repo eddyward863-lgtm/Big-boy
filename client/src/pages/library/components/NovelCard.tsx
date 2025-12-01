@@ -73,7 +73,7 @@ export function NovelCard({ novel, variant = "default" }: NovelCardProps) {
             </div>
           )}
           <div className="absolute bottom-0 left-0 right-0 p-4 z-20">
-            <Badge className={statusColors[novel.status]} size="sm">
+            <Badge className={`${statusColors[novel.status]} text-xs`}>
               {novel.status}
             </Badge>
             <h3 className="text-xl font-bold text-white mt-2 line-clamp-1" data-testid={`text-featured-title-${novel.id}`}>
@@ -114,7 +114,7 @@ export function NovelCard({ novel, variant = "default" }: NovelCardProps) {
               <BookOpen className="h-12 w-12 text-muted-foreground" />
             </div>
           )}
-          <Badge className={`absolute top-2 left-2 ${statusColors[novel.status]}`} size="sm">
+          <Badge className={`absolute top-2 left-2 ${statusColors[novel.status]} text-xs`}>
             {novel.status}
           </Badge>
         </div>
@@ -144,7 +144,7 @@ export function NovelCard({ novel, variant = "default" }: NovelCardProps) {
           {novel.genres && novel.genres.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-2">
               {novel.genres.slice(0, 2).map(genre => (
-                <Badge key={genre} variant="outline" size="sm" className="text-[10px]">
+                <Badge key={genre} variant="outline" className="text-[10px]">
                   {genre}
                 </Badge>
               ))}

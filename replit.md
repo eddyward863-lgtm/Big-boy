@@ -14,6 +14,17 @@ Do not make changes to the file `Y`.
 
 ## Recent Changes (December 2025)
 
+- **Novel Library "My Novels" Feature (Dec 1)**:
+  - Added My Novels page at /library/my-novels for authors to manage their created stories
+  - Backend API endpoints: GET /api/library/my-novels, POST /api/library/novels, PUT /api/library/novels/:id, DELETE /api/library/novels/:id
+  - All endpoints protected with isAuthenticated middleware and author verification
+  - Frontend page with full CRUD operations: create, edit, and delete novels
+  - Features: filter by status, sort by various criteria, genre selection (max 5)
+  - Novel properties: title, slug, description, cover, genres, status, visibility, mature content flag
+  - Added "My Novels" button to library page header (visible only to authenticated users)
+  - Route excluded from public library routes to require authentication
+  - Uses shared createNovelSchema for type-safe validation across frontend and backend
+
 - **Critical Feed/Posts Bug Fix (Dec 1)**:
   - Fixed posts not showing on The Plug feed and user profiles
   - Root cause: Database table `feed_engagement_scores` was missing `recency_score` column that the Drizzle schema expected

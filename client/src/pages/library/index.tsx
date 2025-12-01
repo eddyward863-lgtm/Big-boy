@@ -21,6 +21,7 @@ import {
   Scroll,
   BookMarked,
   Library,
+  PenLine,
 } from "lucide-react";
 import {
   useFeaturedNovels,
@@ -66,12 +67,22 @@ export default function LibraryPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="container max-w-7xl mx-auto px-4 py-6">
-        <div className="flex items-center gap-3 mb-6">
-          <Library className="h-8 w-8 text-primary" />
-          <div>
-            <h1 className="text-2xl font-bold">Novel Library</h1>
-            <p className="text-muted-foreground text-sm">Discover stories that captivate your imagination</p>
+        <div className="flex items-center justify-between gap-3 mb-6">
+          <div className="flex items-center gap-3">
+            <Library className="h-8 w-8 text-primary" />
+            <div>
+              <h1 className="text-2xl font-bold">Novel Library</h1>
+              <p className="text-muted-foreground text-sm">Discover stories that captivate your imagination</p>
+            </div>
           </div>
+          {isAuthenticated && (
+            <Link href="/library/my-novels">
+              <Button variant="outline" data-testid="link-my-novels">
+                <PenLine className="h-4 w-4 mr-2" />
+                My Novels
+              </Button>
+            </Link>
+          )}
         </div>
 
         <form onSubmit={handleSearch} className="mb-6">
