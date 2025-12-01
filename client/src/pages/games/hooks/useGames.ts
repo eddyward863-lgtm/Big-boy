@@ -64,8 +64,37 @@ export function useGames() {
   }, []);
 
   const exitGame = useCallback(() => {
+    if (activeGame?.result) {
+      const gameInfo = GAME_INFO[activeGame.type];
+      const winMultiplier = (100 - gameInfo.platformFee) / 100;
+      const { won } = activeGame.result;
+      const score = activeGame.result.score;
+      
+      if (activeGame.isPractice) {
+        toast({
+          title: won ? "Practice Complete - You Won!" : "Practice Complete",
+          description: won 
+            ? `Great job! You beat the AI${score ? ` with a score of ${score}` : ""}. No tokens at stake in practice mode.`
+            : "Keep practicing! The AI won this round.",
+        });
+      } else {
+        if (won) {
+          const winnings = activeGame.stake * 2 * winMultiplier;
+          toast({
+            title: "Challenge Won!",
+            description: `You beat the AI and earned ${Math.round(winnings).toLocaleString()} tokens!`,
+          });
+        } else {
+          toast({
+            title: "Challenge Lost",
+            description: `The AI won this round. You lost ${activeGame.stake.toLocaleString()} tokens.`,
+            variant: "destructive",
+          });
+        }
+      }
+    }
     setActiveGame(null);
-  }, []);
+  }, [activeGame, toast]);
 
   const { data: wallet, isLoading: walletLoading } = useQuery<TokenWallet>({
     queryKey: ["/api/tokens/wallet"],
@@ -250,9 +279,6 @@ export function useGames() {
   const handleGameEnd = (won: boolean, score?: number, additionalStats?: Partial<GameResult>) => {
     if (!activeGame) return;
     
-    const gameInfo = GAME_INFO[activeGame.type];
-    const winMultiplier = (100 - gameInfo.platformFee) / 100;
-    
     const result: GameResult = {
       won,
       score,
@@ -261,27 +287,7 @@ export function useGames() {
     
     transitionToResults(result);
     
-    if (activeGame.isPractice) {
-      toast({
-        title: won ? "Practice Complete - You Won!" : "Practice Complete",
-        description: won 
-          ? `Great job! You beat the AI${score ? ` with a score of ${score}` : ""}. No tokens at stake in practice mode.`
-          : "Keep practicing! The AI won this round.",
-      });
-    } else {
-      if (won) {
-        const winnings = activeGame.stake * 2 * winMultiplier;
-        toast({
-          title: "Challenge Won!",
-          description: `You beat the AI and earned ${Math.round(winnings).toLocaleString()} tokens!`,
-        });
-      } else {
-        toast({
-          title: "Challenge Lost",
-          description: `The AI won this round. You lost ${activeGame.stake.toLocaleString()} tokens.`,
-          variant: "destructive",
-        });
-      }
+    if (!activeGame.isPractice) {
       queryClient.invalidateQueries({ queryKey: ["/api/tokens/wallet"] });
       queryClient.invalidateQueries({ queryKey: ["/api/games/history"] });
     }

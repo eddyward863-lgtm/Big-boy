@@ -62,6 +62,10 @@ const ResetPasswordPage = lazy(() => import("@/pages/reset-password/index"));
 const ExplorePage = lazy(() => import("@/pages/explore/index"));
 const StorePage = lazy(() => import("@/pages/store"));
 const TokensPage = lazy(() => import("@/pages/tokens"));
+const LibraryPage = lazy(() => import("@/pages/library"));
+const LibraryBrowsePage = lazy(() => import("@/pages/library/browse"));
+const LibraryNovelPage = lazy(() => import("@/pages/library/novel"));
+const LibraryReaderPage = lazy(() => import("@/pages/library/read"));
 
 function PageLoadingSpinner() {
   return (
@@ -78,12 +82,13 @@ function Router() {
   const { isAuthenticated, isLoading, isError, isEmailVerified, isAdmin } = useAuth();
   const [location] = useLocation();
 
-  // Check if current path is a public route (secret messages, email verification, reset password, or store)
+  // Check if current path is a public route (secret messages, email verification, reset password, store, or library)
   const isPublicSecretRoute = location === '/secret' || location.startsWith('/secret/');
   const isVerifyEmailRoute = location === '/verify-email' || location.startsWith('/verify-email');
   const isResetPasswordRoute = location === '/reset-password' || location.startsWith('/reset-password');
   const isPublicStoreRoute = location.startsWith('/store/');
-  const isPublicRoute = isPublicSecretRoute || isVerifyEmailRoute || isResetPasswordRoute || isPublicStoreRoute;
+  const isPublicLibraryRoute = location === '/library' || location.startsWith('/library/');
+  const isPublicRoute = isPublicSecretRoute || isVerifyEmailRoute || isResetPasswordRoute || isPublicStoreRoute || isPublicLibraryRoute;
 
   // Show loading spinner while checking authentication (but not for public routes)
   if (isLoading && !isPublicRoute) {
@@ -155,6 +160,43 @@ function Router() {
             <Route path="/secret/:code" component={() => (
               <ErrorBoundary>
                 <SendSecretPage />
+              </ErrorBoundary>
+            )} />
+            <Route component={() => (
+              <ErrorBoundary>
+                <NotFound />
+              </ErrorBoundary>
+            )} />
+          </Switch>
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
+
+  // Handle public library route - accessible without authentication
+  if (isPublicLibraryRoute) {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={<PageLoadingSpinner />}>
+          <Switch>
+            <Route path="/library" component={() => (
+              <ErrorBoundary>
+                <LibraryPage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/library/browse" component={() => (
+              <ErrorBoundary>
+                <LibraryBrowsePage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/library/novel/:id" component={() => (
+              <ErrorBoundary>
+                <LibraryNovelPage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/library/read/:chapterId" component={() => (
+              <ErrorBoundary>
+                <LibraryReaderPage />
               </ErrorBoundary>
             )} />
             <Route component={() => (
@@ -354,6 +396,26 @@ function Router() {
             <Route path="/explore" component={() => (
               <ErrorBoundary>
                 <ExplorePage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/library" component={() => (
+              <ErrorBoundary>
+                <LibraryPage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/library/browse" component={() => (
+              <ErrorBoundary>
+                <LibraryBrowsePage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/library/novel/:id" component={() => (
+              <ErrorBoundary>
+                <LibraryNovelPage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/library/read/:chapterId" component={() => (
+              <ErrorBoundary>
+                <LibraryReaderPage />
               </ErrorBoundary>
             )} />
             <Route component={() => (

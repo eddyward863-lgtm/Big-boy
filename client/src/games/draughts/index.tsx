@@ -74,9 +74,11 @@ export function DraughtsGame({ stake, onGameEnd, isPractice, onPlayAgain, onExit
     };
   }, [cleanup]);
 
-  const handleGameEnd = useCallback(() => {
-    onGameEnd(winner === 'player', countPieces(board).player);
-  }, [winner, board, onGameEnd]);
+  useEffect(() => {
+    if (gamePhase === 'finished' && winner) {
+      onGameEnd(winner === 'player', countPieces(board).player);
+    }
+  }, [gamePhase, winner, board, onGameEnd]);
 
   const onCellClick = useCallback((row: number, col: number) => {
     handleCellClick(row, col, isAIThinking);

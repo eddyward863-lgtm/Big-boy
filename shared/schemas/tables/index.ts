@@ -69,3 +69,9 @@ export * from '../trust';
 
 // Promotions domain - depends on auth/users, products
 export * from '../promotions';
+
+// Library domain - depends on auth/users (novels, chapters, reading progress)
+export * from '../library';
+
+// Media domain - depends on auth/users (movies, anime, series downloads)
+export * from '../media';

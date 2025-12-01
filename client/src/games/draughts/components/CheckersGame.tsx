@@ -234,7 +234,7 @@ export function CheckersGame({
   } = useGameState({ 
     isPractice, 
     playSound: () => {}, 
-    initAudio: () => {} 
+    initAudio: () => null as unknown as AudioContext 
   });
 
   const { isThinking: isAIThinking, scheduleAIMove, cleanup } = useDraughtsAI({
@@ -276,18 +276,15 @@ export function CheckersGame({
       setShowWinScreen(true);
       playSound('win');
       showChatMessage(winner === 'ai', winner === 'player' ? 'aiWin' : 'playerWin');
+      onGameEnd(winner === 'player', countPieces(board).player);
     }
-  }, [winner, playSound, showChatMessage]);
+  }, [winner, playSound, showChatMessage, board, onGameEnd]);
 
   const handleVSComplete = useCallback(() => {
     setShowVSScreen(false);
     showChatMessage(false, 'gameStart');
     showChatMessage(true, 'gameStart');
   }, [showChatMessage]);
-
-  const handleGameEnd = useCallback(() => {
-    onGameEnd(winner === 'player', countPieces(board).player);
-  }, [winner, board, onGameEnd]);
 
   const onCellClick = useCallback((row: number, col: number) => {
     if (isAIThinking || currentPlayer === 'ai') return;
@@ -318,9 +315,8 @@ export function CheckersGame({
   }, [startGame, onPlayAgain]);
 
   const handleExit = useCallback(() => {
-    handleGameEnd();
     onExit?.();
-  }, [handleGameEnd, onExit]);
+  }, [onExit]);
 
   if (gamePhase === 'settings') {
     return (

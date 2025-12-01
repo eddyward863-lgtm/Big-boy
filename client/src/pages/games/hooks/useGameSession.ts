@@ -64,34 +64,11 @@ export function useGameSession(options: UseGameSessionOptions = {}) {
 
     endGame(result);
 
-    const gameInfo = GAME_INFO[session.type];
-    const winMultiplier = (100 - gameInfo.platformFee) / 100;
-
-    if (session.isPractice) {
-      toast({
-        title: won ? "Practice Complete - You Won!" : "Practice Complete",
-        description: won 
-          ? `Great job! You beat the AI${score ? ` with a score of ${score}` : ""}. No tokens at stake in practice mode.`
-          : "Keep practicing! The AI won this round.",
-      });
-    } else {
-      if (won) {
-        const winnings = session.stake * 2 * winMultiplier;
-        toast({
-          title: "Challenge Won!",
-          description: `You beat the AI and earned ${Math.round(winnings).toLocaleString()} tokens!`,
-        });
-      } else {
-        toast({
-          title: "Challenge Lost",
-          description: `The AI won this round. You lost ${session.stake.toLocaleString()} tokens.`,
-          variant: "destructive",
-        });
-      }
+    if (!session.isPractice) {
       queryClient.invalidateQueries({ queryKey: ["/api/tokens/wallet"] });
       queryClient.invalidateQueries({ queryKey: ["/api/games/history"] });
     }
-  }, [session, endGame, toast]);
+  }, [session, endGame]);
 
   const playAgain = useCallback(() => {
     setSession(prev => {
@@ -105,9 +82,38 @@ export function useGameSession(options: UseGameSessionOptions = {}) {
   }, []);
 
   const exitSession = useCallback(() => {
+    if (session?.result) {
+      const gameInfo = GAME_INFO[session.type];
+      const winMultiplier = (100 - gameInfo.platformFee) / 100;
+      const { won } = session.result;
+      const score = session.result.score;
+
+      if (session.isPractice) {
+        toast({
+          title: won ? "Practice Complete - You Won!" : "Practice Complete",
+          description: won 
+            ? `Great job! You beat the AI${score ? ` with a score of ${score}` : ""}. No tokens at stake in practice mode.`
+            : "Keep practicing! The AI won this round.",
+        });
+      } else {
+        if (won) {
+          const winnings = session.stake * 2 * winMultiplier;
+          toast({
+            title: "Challenge Won!",
+            description: `You beat the AI and earned ${Math.round(winnings).toLocaleString()} tokens!`,
+          });
+        } else {
+          toast({
+            title: "Challenge Lost",
+            description: `The AI won this round. You lost ${session.stake.toLocaleString()} tokens.`,
+            variant: "destructive",
+          });
+        }
+      }
+    }
     setSession(null);
     options.onSessionEnd?.();
-  }, [options]);
+  }, [session, toast, options]);
 
   return {
     session,

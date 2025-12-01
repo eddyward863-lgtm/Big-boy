@@ -15,6 +15,15 @@ import {
   supportTickets,
   loginStreaks,
   messages,
+  novels,
+  chapters,
+  readingProgress,
+  novelBookmarks,
+  novelLikes,
+  novelRatings,
+  chapterComments,
+  chapterCommentLikes,
+  chapterUnlocks,
 } from './tables';
 
 export const usersRelations = relations(users, ({ one, many }) => ({
@@ -145,5 +154,116 @@ export const loginStreaksRelations = relations(loginStreaks, ({ one }) => ({
   user: one(users, {
     fields: [loginStreaks.userId],
     references: [users.id],
+  }),
+}));
+
+// Library domain relations
+export const novelsRelations = relations(novels, ({ one, many }) => ({
+  author: one(users, {
+    fields: [novels.authorId],
+    references: [users.id],
+  }),
+  chapters: many(chapters),
+  bookmarks: many(novelBookmarks),
+  likes: many(novelLikes),
+  ratings: many(novelRatings),
+  readingProgress: many(readingProgress),
+}));
+
+export const chaptersRelations = relations(chapters, ({ one, many }) => ({
+  novel: one(novels, {
+    fields: [chapters.novelId],
+    references: [novels.id],
+  }),
+  comments: many(chapterComments),
+  unlocks: many(chapterUnlocks),
+  readingProgress: many(readingProgress),
+}));
+
+export const readingProgressRelations = relations(readingProgress, ({ one }) => ({
+  user: one(users, {
+    fields: [readingProgress.userId],
+    references: [users.id],
+  }),
+  novel: one(novels, {
+    fields: [readingProgress.novelId],
+    references: [novels.id],
+  }),
+  currentChapter: one(chapters, {
+    fields: [readingProgress.currentChapterId],
+    references: [chapters.id],
+  }),
+}));
+
+export const novelBookmarksRelations = relations(novelBookmarks, ({ one }) => ({
+  user: one(users, {
+    fields: [novelBookmarks.userId],
+    references: [users.id],
+  }),
+  novel: one(novels, {
+    fields: [novelBookmarks.novelId],
+    references: [novels.id],
+  }),
+}));
+
+export const novelLikesRelations = relations(novelLikes, ({ one }) => ({
+  user: one(users, {
+    fields: [novelLikes.userId],
+    references: [users.id],
+  }),
+  novel: one(novels, {
+    fields: [novelLikes.novelId],
+    references: [novels.id],
+  }),
+}));
+
+export const novelRatingsRelations = relations(novelRatings, ({ one }) => ({
+  user: one(users, {
+    fields: [novelRatings.userId],
+    references: [users.id],
+  }),
+  novel: one(novels, {
+    fields: [novelRatings.novelId],
+    references: [novels.id],
+  }),
+}));
+
+export const chapterCommentsRelations = relations(chapterComments, ({ one, many }) => ({
+  chapter: one(chapters, {
+    fields: [chapterComments.chapterId],
+    references: [chapters.id],
+  }),
+  user: one(users, {
+    fields: [chapterComments.userId],
+    references: [users.id],
+  }),
+  parent: one(chapterComments, {
+    fields: [chapterComments.parentId],
+    references: [chapterComments.id],
+    relationName: "commentReplies",
+  }),
+  replies: many(chapterComments, { relationName: "commentReplies" }),
+  likes: many(chapterCommentLikes),
+}));
+
+export const chapterCommentLikesRelations = relations(chapterCommentLikes, ({ one }) => ({
+  comment: one(chapterComments, {
+    fields: [chapterCommentLikes.commentId],
+    references: [chapterComments.id],
+  }),
+  user: one(users, {
+    fields: [chapterCommentLikes.userId],
+    references: [users.id],
+  }),
+}));
+
+export const chapterUnlocksRelations = relations(chapterUnlocks, ({ one }) => ({
+  user: one(users, {
+    fields: [chapterUnlocks.userId],
+    references: [users.id],
+  }),
+  chapter: one(chapters, {
+    fields: [chapterUnlocks.chapterId],
+    references: [chapters.id],
   }),
 }));
