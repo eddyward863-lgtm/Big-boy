@@ -12,12 +12,6 @@ export interface FollowStats {
   isFollowing: boolean;
 }
 
-export interface ProfileUser extends User {
-  latitude?: number;
-  longitude?: number;
-  gender?: string;
-  instagramHandle?: string;
-  tiktokHandle?: string;
-}
+export type ProfileUser = User;
 
 export type StoryWithAuthor = Story & { author: User; hasViewed?: boolean };

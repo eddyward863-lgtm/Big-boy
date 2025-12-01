@@ -12,6 +12,16 @@ Ask before making major changes.
 Do not make changes to the folder `Z`.
 Do not make changes to the file `Y`.
 
+## Recent Changes (December 2025)
+
+- **Critical Feed/Posts Bug Fix (Dec 1)**:
+  - Fixed posts not showing on The Plug feed and user profiles
+  - Root cause: Database table `feed_engagement_scores` was missing `recency_score` column that the Drizzle schema expected
+  - Added missing columns via SQL ALTER TABLE: recency_score, relevance_score, total_score, updated_at
+  - Fixed TypeScript null handling in trending topics endpoint (server/routes/social/index.ts line 614)
+  - Fixed ProfileUser type mismatch in client/src/pages/profile/types.ts (simplified to type alias instead of interface with incompatible property types)
+  - Feed API now returns posts correctly with 200 status
+
 ## Recent Changes (November 2025)
 
 - **Game Session Management Fix (Nov 30)**:

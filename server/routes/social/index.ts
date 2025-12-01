@@ -610,7 +610,7 @@ export function registerSocialRoutes(app: Express) {
         if (!post.content) continue;
         
         const hashtags = post.content.match(/#(\w+)/g);
-        if (hashtags) {
+        if (hashtags && post.createdAt) {
           const postDate = new Date(post.createdAt);
           const weight = postDate > oneDayAgo ? 2 : 1;
           
