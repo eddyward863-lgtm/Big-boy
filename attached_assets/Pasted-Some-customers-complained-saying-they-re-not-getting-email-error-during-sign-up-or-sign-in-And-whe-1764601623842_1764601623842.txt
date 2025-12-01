@@ -1,0 +1,132 @@
+Some customers complained saying they’re not getting email, error during sign up or sign in 
+And when they try to get in and bypass 
+They’re not getting verification links, some are also saying that the interface to input verification code isn’t available 
+Some are saying that the site doesn’t have categories for all sort of products etc 
+Some are saying that when they click on the product , it won’t load and it’s slow 
+Also they’re unable to click seller profile 
+Some can’t click on followers or following to view people following and followers 
+Some are not getting messages from the custom official account 
+Campus announcement in admin dashboard used to paste updates sometimes to people to the official account isn’t working 
+Notification not showing on the bottom bar of messages 
+The site is too slow, 
+Also work on the cloudinary, services etc on the integration please 
+Some are getting failed to create link not working 
+Some locations not working 
+It’s showing km away whereas they’re close 
+Use km and miles 
+Some are unable to post stories 
+Some are unable to add music to posts like pics or videos 
+Some are unable to edit pics or videos they’re looking for the best option of editing 
+Some are unable to post story 
+They’re no media interface in post when you try to post on the plug 
+The hashtag is mocked and not working 
+They post in the plug and not seeing it 
+Some wants a catalog like that they can share their link to others to check their products and it will show all they have in stock they can generate the link to people to see 
+It’s like for messages and others some things are not connected research it 
+Research the email failure and other types of things not connected 
+
+Use greb and glob for search 
+
+
+
+Error Report
+Error Report: Registration Error
+
+An error occurred in the EksuMarketPlace application
+Error Message
+
+column "date" does not exist
+Timestamp
+
+2025-12-01T13:29:43.030Z
+Technical Details
+
+{
+  "email": "boladevictoria2@gmail.com",
+  "stack": "error: column \"date\" does not exist\n    at file:///opt/render/project/src/node_modules/@neondatabase/serverless/index.mjs:1345:74\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async NeonPreparedQuery.execute (file:///opt/render/project/src/node_modules/drizzle-orm/neon-serverless/session.js:76:20)\n    at async MiscStorage.getOrCreateSellerAnalytics (file:///opt/render/project/src/dist/index.js:8861:28)\n    at async file:///opt/render/project/src/dist/index.js:10946:13\n    at async UsersStorage.createUser (file:///opt/render/project/src/dist/index.js:6108:9)\n    at async file:///opt/render/project/src/dist/index.js:14481:18"
+}
+Error Report
+Error Report: Frontend Error Report
+
+An error occurred in the EksuMarketPlace application
+Error Message
+
+URL: https://eksu-digital-marketplace.onrender.com/profile Error: Failed to fetch dynamically imported module: https://eksu-digital-marketplace.onrender.com/assets/index-CQ8Ghv3i.js Stack: TypeError: Failed to fetch dynamically imported module: https://eksu-digital-marketplace.onrender.com/assets/index-CQ8Ghv3i.js
+Timestamp
+
+2025-12-01T12:15:31.305Z
+Technical Details
+
+{
+  "componentStack": "\n    at Lazy\n    at G (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:364:61765)\n    at component\n    at Y (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:49:3295)\n    at uu (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:49:4108)\n    at Suspense\n    at main\n    at o5 (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:420:12934)\n    at c (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:49:45795)\n    at nS (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:364:50949)\n    at Nj (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:364:59310)\n    at C2 (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:49:40327)\n    at G (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:364:61765)\n    at s5 (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:420:17132)",
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
+  "timestamp": "2025-12-01T12:15:30.171Z"
+}
+
+Error Report
+Error Report: Registration Error
+
+An error occurred in the EksuMarketPlace application
+Error Message
+
+column "date" does not exist
+Timestamp
+
+2025-12-01T14:05:21.056Z
+Technical Details
+
+{
+  "email": "bukolamiabigail22@gmail.com",
+  "stack": "error: column \"date\" does not exist\n    at file:///opt/render/project/src/node_modules/@neondatabase/serverless/index.mjs:1345:74\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async NeonPreparedQuery.execute (file:///opt/render/project/src/node_modules/drizzle-orm/neon-serverless/session.js:76:20)\n    at async MiscStorage.getOrCreateSellerAnalytics (file:///opt/render/project/src/dist/index.js:8861:28)\n    at async file:///opt/render/project/src/dist/index.js:10946:13\n    at async UsersStorage.createUser (file:///opt/render/project/src/dist/index.js:6108:9)\n    at async file:///opt/render/project/src/dist/index.js:14481:18"
+}
+Error Report
+Error Report: Registration Error
+
+An error occurred in the EksuMarketPlace application
+Error Message
+
+column "total_login_days" does not exist
+Timestamp
+
+2025-12-01T06:41:50.950Z
+Technical Details
+
+{
+  "email": "eksucampusmarketplace@gmail.com",
+  "stack": "error: column \"total_login_days\" does not exist\n    at file:///opt/render/project/src/node_modules/@neondatabase/serverless/index.mjs:1345:74\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async NeonPreparedQuery.execute (file:///opt/render/project/src/node_modules/drizzle-orm/neon-serverless/session.js:76:20)\n    at async MiscStorage.getOrCreateLoginStreak (file:///opt/render/project/src/dist/index.js:7758:28)\n    at async file:///opt/render/project/src/dist/index.js:8686:11\n    at async UsersStorage.createUser (file:///opt/render/project/src/dist/index.js:5310:9)\n    at async file:///opt/render/project/src/dist/index.js:11844:18"
+}
+
+Error Report
+Error Report: Frontend Error Report
+
+An error occurred in the EksuMarketPlace application
+Error Message
+
+URL: https://eksuplug.com.ng/ Error: 'text/html' is not a valid JavaScript MIME type. Stack: undefined
+Timestamp
+
+2025-12-01T13:44:37.268Z
+Technical Details
+
+{
+  "componentStack": "\nLazy\nSuspense\nG@https://eksuplug.com.ng/assets/index-hrxnfFp8.js:364:61770\ns5@https://eksuplug.com.ng/assets/index-hrxnfFp8.js:420:13036\nTooltipProviderProvider@https://eksuplug.com.ng/assets/index-hrxnfFp8.js:49:45788\nTooltipProvider@https://eksuplug.com.ng/assets/index-hrxnfFp8.js:364:50969\nNj@https://eksuplug.com.ng/assets/index-hrxnfFp8.js:364:59326\nC2@https://eksuplug.com.ng/assets/index-hrxnfFp8.js:49:40328\nG@https://eksuplug.com.ng/assets/index-hrxnfFp8.js:364:61770\ni5@https://eksuplug.com.ng/assets/index-hrxnfFp8.js:420:17387",
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1",
+  "timestamp": "2025-12-01T13:44:36.523Z"
+}
+Error Report
+Error Report: Frontend Error Report
+
+An error occurred in the EksuMarketPlace application
+Error Message
+
+URL: https://eksu-digital-marketplace.onrender.com/profile Error: Failed to fetch dynamically imported module: https://eksu-digital-marketplace.onrender.com/assets/index-CQ8Ghv3i.js Stack: TypeError: Failed to fetch dynamically imported module: https://eksu-digital-marketplace.onrender.com/assets/index-CQ8Ghv3i.js
+Timestamp
+
+2025-12-01T12:15:31.305Z
+Technical Details
+
+{
+  "componentStack": "\n    at Lazy\n    at G (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:364:61765)\n    at component\n    at Y (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:49:3295)\n    at uu (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:49:4108)\n    at Suspense\n    at main\n    at o5 (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:420:12934)\n    at c (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:49:45795)\n    at nS (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:364:50949)\n    at Nj (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:364:59310)\n    at C2 (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:49:40327)\n    at G (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:364:61765)\n    at s5 (https://eksu-digital-marketplace.onrender.com/assets/index-BXaeaDu2.js:420:17132)",
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
+  "timestamp": "2025-12-01T12:15:30.171Z"
+}
