@@ -1,0 +1,115 @@
+CURRENT CHATBOT ISSUES
+
+Your chatbot is positioned at bottom-right with fixed positioning at bottom-24 on mobile which means it sits above the bottom navigation and can get hidden or be hard to find. The popup style is small at 400px width and 600px height max which feels cramped on mobile. It opens as a floating card rather than a full-page experience like Jiji shows.
+
+RECOMMENDED CHATBOT POSITION IMPROVEMENTS
+
+The chatbot trigger button should move to a more visible location. Instead of hiding in the corner, add a dedicated Support or Help button in the bottom navigation bar itself, or in the header area. When opened, the chatbot should take over the full screen on mobile for a better experience rather than a small floating window. Add an expandable floating action button similar to Jiji where tapping shows multiple options like Chat Support, Create Ticket, and FAQ before opening the full chat. The current bottom-24 positioning conflicts with the bottom navigation - this needs adjustment so the button floats above the nav bar properly and moves with scroll.
+
+SMART CHATBOT FEATURES TO ADD
+
+Feature One - Personalized Greeting
+The chatbot should greet users by their name with a friendly message like Hello Christopher, how can we help you today. Show the user's trust score and verification status in the greeting. Display contextual message based on time of day like Good morning or Good evening.
+
+Feature Two - Support Team Avatars
+Show profile photos of actual support team members or admin avatars at the top of the chat interface to make it feel more human. Include online status indicator showing if live agents are available.
+
+Feature Three - Expected Response Time
+Display estimated response time like Back in 30 minutes or Available now based on current support load and time of day. Set expectations so users know when to expect help.
+
+Feature Four - Smart Context Awareness
+The chatbot should know what page the user is on and proactively offer relevant help. If user is on product page, offer to help with buying. If on wallet page, offer deposit or withdrawal help. If on games page, explain game rules.
+
+Feature Five - Conversation History Tab
+Add a dedicated Messages or Support History section in the app where users can see all their past conversations with support. This matches what Jiji shows in their Messages tab.
+
+Feature Six - Quick Action Buttons
+Before the text input, show common action buttons like Report Scam, Check Order, Help With Payment, Contact Human. These quick buttons speed up getting help.
+
+Feature Seven - Product Context Detection
+When chatting about a product, the bot should automatically pull up that product's details and can reference specific information like price, seller, and condition.
+
+Feature Eight - Voice Message Support
+Allow users to send voice messages to the chatbot and get responses. Currently only voice input for text is supported, not voice messages.
+
+Feature Nine - Image Understanding
+Enable users to share screenshots or product images and have the AI understand and respond to what's in the image. Useful for showing error screens or product issues.
+
+Feature Ten - Typing Indicators and Read Receipts
+Show when the AI is processing the response with a typing indicator. Add read receipts so users know their message was received.
+
+Feature Eleven - Suggested Responses
+After the bot responds, show 2-3 suggested follow-up questions the user might want to ask. These chips help users navigate the conversation.
+
+Feature Twelve - Offline Support Fallback
+When internet is unavailable, show cached FAQ answers and allow users to queue messages for when connection returns.
+
+Feature Thirteen - Multilingual Auto-Detection
+Automatically detect if user is typing in Yoruba, Igbo, Hausa, or Pidgin and respond in the same language without them needing to specify.
+
+Feature Fourteen - Emotion Detection
+Detect when user is frustrated or angry from their message tone and automatically escalate to human support or adjust response style to be more empathetic.
+
+Feature Fifteen - Session Rating
+After each support conversation, ask user to rate the help they received with stars. Use this to improve bot responses over time.
+
+Feature Sixteen - Knowledge Base Integration
+Connect the chatbot to a FAQ database that can be updated by admin. Bot can search this database for accurate answers.
+
+Feature Seventeen - Order Status Lookup
+Allow users to ask about their order status and bot automatically pulls up their recent orders and delivery status.
+
+Feature Eighteen - Wallet Balance Check
+User can ask what is my balance and bot securely checks and responds with current wallet amount.
+
+Feature Nineteen - Product Search Within Chat
+User can say find me a cheap laptop under 50k and bot searches products and shows results within the chat.
+
+Feature Twenty - Appointment Scheduling
+For complex issues, allow users to schedule a callback or live chat appointment with human support at a specific time.
+
+Feature Twenty-One - Proactive Outreach
+Bot can send proactive messages like Your order has been delivered, please confirm receipt or You have an unread message from a seller.
+
+Feature Twenty-Two - Tutorial Mode
+For new users, bot offers a guided tour of the app explaining each section step by step with interactive prompts.
+
+Feature Twenty-Three - Feedback Collection
+After purchases, bot asks about the experience and collects structured feedback about seller and product quality.
+
+Feature Twenty-Four - Safety Alerts
+Bot proactively warns users when they detect suspicious patterns like seller asking for payment outside app.
+
+Feature Twenty-Five - Smart Escalation
+When bot detects it cannot help, automatically create a support ticket with full conversation history attached and notify user of ticket number.
+
+PROMPT TO SEND TO YOUR AI AGENT FOR CHATBOT IMPROVEMENTS
+
+Redesign the chatbot component to match modern support chat patterns like Jiji. First, change the chatbot trigger from a fixed corner button to an expandable floating action button that shows multiple options when tapped including Chat with AI, Create Ticket, View FAQ, and Close. Position this button properly above the bottom navigation bar so it does not overlap with nav items and moves appropriately on scroll. Second, when the chat is opened on mobile, make it full-screen instead of a small popup card. On desktop keep it as a larger sidebar panel at least 450 pixels wide. Third, add personalized greeting at the top that uses the logged-in user's name with a friendly message and shows the current online status of support. Display team member avatars or bot avatar with a green online indicator. Fourth, add expected response time display that shows estimated wait time based on time of day. Fifth, add a Support History page accessible from the More menu in bottom navigation where users can see all their past conversations with timestamps and can continue previous conversations. Sixth, add quick action chips before the message input showing common requests like Report Issue, Order Help, Payment Help, and Speak to Human. Seventh, add suggested follow-up responses after each bot message as tappable chips. Eighth, improve the AI intelligence by adding order status lookup capability where users can ask about their orders and the bot queries their actual order data. Add wallet balance check so users can ask their balance. Add product search within chat so users can search for items directly in the conversation. Add automatic language detection for Nigerian languages and respond in the same language. Add emotion and frustration detection that automatically escalates to human support when user seems upset. Ninth, add typing indicator animation when the bot is processing responses. Tenth, add conversation rating prompt after each session asking users to rate with stars.
+
+1. See where the ai chat bot is positioned, its covering my navigator and it's not transparent it will block words 
+
+2. You see the chat stuff check the last picture you'll see X twitter own 
+It's inside the text stuff and visible that's how it should be 
+
+Also when I tried to create a comment, it didn't show there I want it to be like when I click on that posts it shows all comments like X.. filtered by relevant, recent, etc
+Also I just want the chat stuff to be Exactly like X 
+When I clicked on someone profile and see their posts it's not shaking those like to like etc and it should be like that in X... please work on this 
+Also I can't find the movie or anime page , the token bank isn't done yet . Site is too slow 
+Error Report
+Error Report: Frontend Error Report
+
+An error occurred in the EksuMarketPlace application
+Error Message
+
+URL: https://eksuplug.com.ng/ Error: Failed to fetch dynamically imported module: https://eksuplug.com.ng/assets/index-BdCdBVfK.js Stack: TypeError: Failed to fetch dynamically imported module: https://eksuplug.com.ng/assets/index-BdCdBVfK.js
+Timestamp
+
+2025-12-01T21:44:11.814Z
+Technical Details
+
+{
+  "componentStack": "\n    at Lazy\n    at Suspense\n    at $ (https://eksuplug.com.ng/assets/index-DJbljOFq.js:369:61781)\n    at d5 (https://eksuplug.com.ng/assets/index-DJbljOFq.js:425:13718)\n    at c (https://eksuplug.com.ng/assets/index-DJbljOFq.js:49:45795)\n    at iS (https://eksuplug.com.ng/assets/index-DJbljOFq.js:369:50965)\n    at LM (https://eksuplug.com.ng/assets/index-DJbljOFq.js:369:59326)\n    at k2 (https://eksuplug.com.ng/assets/index-DJbljOFq.js:49:40327)\n    at $ (https://eksuplug.com.ng/assets/index-DJbljOFq.js:369:61781)\n    at f5 (https://eksuplug.com.ng/assets/index-DJbljOFq.js:425:19045)",
+  "userAgent": "Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-A055F) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/22.0 Chrome/111.0.5563.116 Mobile Safari/537.36",
+  "timestamp": "2025-12-01T21:44:09.722Z"
+}
