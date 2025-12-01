@@ -14,6 +14,13 @@ Do not make changes to the file `Y`.
 
 ## Recent Changes (December 2025)
 
+- **Reply Restriction Feature (Dec 1)**:
+  - Added Twitter/X-style reply restrictions when creating posts
+  - Four restriction options: Everyone, Verified accounts, Followers only, Only mentioned users
+  - Frontend: Added dropdown selector in compose modal with appropriate icons (Globe, UserCheck, Users, AtSign)
+  - Backend: Updated post creation route to accept and store replyRestriction field
+  - Uses createSocialPostWithOptions storage method for enhanced post creation
+
 - **Critical Bug Fixes (Dec 1)**:
   - Fixed "failed to create comment" error by removing email verification requirement from social post comments endpoint
   - Fixed profile loading for viewing other users' profiles (query enabled condition corrected)

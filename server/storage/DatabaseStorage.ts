@@ -539,6 +539,7 @@ export class DatabaseStorage implements IStorage {
       content: post.content,
       images: post.images || [],
       videos: post.videos || [],
+      replyRestriction: post.replyRestriction || "everyone",
     } as any).returning();
     return created;
   }

@@ -51,6 +51,7 @@ export function usePlugFeed() {
   ]);
   const [pollDuration, setPollDuration] = useState(24);
   const [userReactions, setUserReactions] = useState<Map<string, ReactionType>>(new Map());
+  const [replyRestriction, setReplyRestriction] = useState<"everyone" | "verified" | "followers" | "mentioned">("everyone");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const viewedPostsRef = useRef<Set<string>>(new Set());
 
@@ -104,9 +105,10 @@ export function usePlugFeed() {
   });
 
   const createPostMutation = useMutation({
-    mutationFn: async (data: { content: string; media: File[] }) => {
+    mutationFn: async (data: { content: string; media: File[]; replyRestriction?: string }) => {
       const formData = new FormData();
       formData.append("content", data.content);
+      if (data.replyRestriction) formData.append("replyRestriction", data.replyRestriction);
       data.media.forEach((file) => formData.append("media", file));
       const response = await fetch("/api/social-posts", { method: "POST", body: formData, credentials: "include" });
       if (!response.ok) throw new Error("Failed to create post");
@@ -114,7 +116,7 @@ export function usePlugFeed() {
     },
     onSuccess: () => {
       toast({ title: "Post created!" });
-      setNewPostContent(""); setSelectedMedia([]); setMediaPreviews([]); setShowComposeModal(false);
+      setNewPostContent(""); setSelectedMedia([]); setMediaPreviews([]); setShowComposeModal(false); setReplyRestriction("everyone");
       queryClient.invalidateQueries({ queryKey: ["/api/feed"] });
     },
     onError: () => { toast({ title: "Failed to create post", variant: "destructive" }); },
@@ -260,9 +262,9 @@ export function usePlugFeed() {
     if (!newPostContent.trim() && selectedMedia.length === 0 && !showPollCreator) { toast({ title: "Please add some content", variant: "destructive" }); return; }
     if (newPostContent.length > MAX_CHAR_COUNT) { toast({ title: `Post exceeds ${MAX_CHAR_COUNT} characters`, variant: "destructive" }); return; }
     if (showPollCreator && pollOptions.some(opt => !opt.text.trim())) { toast({ title: "Please fill in all poll options", variant: "destructive" }); return; }
-    createPostMutation.mutate({ content: newPostContent, media: selectedMedia });
+    createPostMutation.mutate({ content: newPostContent, media: selectedMedia, replyRestriction });
     resetPoll();
-  }, [newPostContent, selectedMedia, toast, createPostMutation, showPollCreator, pollOptions, resetPoll]);
+  }, [newPostContent, selectedMedia, toast, createPostMutation, showPollCreator, pollOptions, resetPoll, replyRestriction]);
 
   const handleSaveDraft = useCallback(() => {
     if (newPostContent.trim()) { saveDraftToStorage(newPostContent); setDrafts(getDrafts()); toast({ title: "Draft saved" }); setNewPostContent(""); setSelectedMedia([]); setMediaPreviews([]); setShowComposeModal(false); resetPoll(); }
@@ -290,6 +292,7 @@ export function usePlugFeed() {
     showPollCreator, setShowPollCreator, pollOptions, pollDuration, setPollDuration,
     addPollOption, removePollOption, updatePollOption, resetPoll,
     handleReactToPost, handleVotePoll, getPostReaction,
+    replyRestriction, setReplyRestriction,
     fileInputRef, viewedPostsRef, createPostMutation, likeMutation, repostMutation, commentMutation, deletePostMutation,
     followMutation, bookmarkMutation, handleMediaUpload, removeMedia, handleCreatePost, handleSaveDraft, handleLoadDraft,
     handleDeleteDraft, handleShare, copyPostLink, isPostLiked, isPostReposted, isPostBookmarked, trackPostView, isUserFollowed,

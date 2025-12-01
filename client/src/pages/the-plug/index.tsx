@@ -46,6 +46,8 @@ export default function ThePlugPage() {
     handleReactToPost,
     handleVotePoll,
     getPostReaction,
+    replyRestriction,
+    setReplyRestriction,
     fileInputRef,
     viewedPostsRef,
     createPostMutation,
@@ -156,6 +158,8 @@ export default function ThePlugPage() {
         removePollOption={removePollOption}
         updatePollOption={updatePollOption}
         resetPoll={resetPoll}
+        replyRestriction={replyRestriction}
+        setReplyRestriction={setReplyRestriction}
         fileInputRef={fileInputRef}
         charCount={charCount}
         isOverLimit={isOverLimit}

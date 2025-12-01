@@ -42,7 +42,7 @@ export function registerSocialRoutes(app: Express) {
         return res.status(401).json({ message: "Unauthorized" });
       }
 
-      const { content } = req.body;
+      const { content, replyRestriction } = req.body;
       const hasMedia = req.files && Array.isArray(req.files) && req.files.length > 0;
       const hasContent = content && content.trim().length > 0;
       
@@ -77,11 +77,13 @@ export function registerSocialRoutes(app: Express) {
         }
       }
 
-      const post = await storage.createSocialPost({
+      const validRestrictions = ["everyone", "verified", "followers", "mentioned"];
+      const post = await storage.createSocialPostWithOptions({
         authorId: userId,
         content: hasContent ? content.trim() : "",
         images,
         videos,
+        replyRestriction: validRestrictions.includes(replyRestriction) ? replyRestriction : "everyone",
       });
 
       const fullPost = await storage.getSocialPost(post.id);

@@ -44,6 +44,9 @@ import {
   Radio,
   AtSign,
   Hash,
+  Globe,
+  Users,
+  UserCheck,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
@@ -51,6 +54,8 @@ import type { User } from "@shared/schema";
 import type { Draft, MediaPreview, PostWithAuthor, PollOption } from "../types";
 import { MAX_CHAR_COUNT, MAX_IMAGES, MAX_POLL_OPTIONS, MIN_POLL_OPTIONS } from "../constants";
 import { getInitials, getUsername as getUsernameUtil } from "../hooks/utils";
+
+type ReplyRestriction = "everyone" | "verified" | "followers" | "mentioned";
 
 interface CreatePostButtonProps {
   user: User | null | undefined;
@@ -71,6 +76,8 @@ interface CreatePostButtonProps {
   removePollOption: (id: string) => void;
   updatePollOption: (id: string, text: string) => void;
   resetPoll: () => void;
+  replyRestriction: ReplyRestriction;
+  setReplyRestriction: (restriction: ReplyRestriction) => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
   charCount: number;
   isOverLimit: boolean;
@@ -207,6 +214,8 @@ export function CreatePostButton({
   removePollOption,
   updatePollOption,
   resetPoll,
+  replyRestriction,
+  setReplyRestriction,
   fileInputRef,
   charCount,
   isOverLimit,
@@ -539,6 +548,61 @@ export function CreatePostButton({
                     </AnimatePresence>
                   </div>
                 </div>
+              </div>
+
+              <div className="border-t px-4 py-2">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-2 text-primary"
+                      data-testid="button-reply-restriction"
+                    >
+                      {replyRestriction === "everyone" && <Globe className="h-4 w-4" />}
+                      {replyRestriction === "verified" && <UserCheck className="h-4 w-4" />}
+                      {replyRestriction === "followers" && <Users className="h-4 w-4" />}
+                      {replyRestriction === "mentioned" && <AtSign className="h-4 w-4" />}
+                      <span className="text-sm">
+                        {replyRestriction === "everyone" && "Everyone can reply"}
+                        {replyRestriction === "verified" && "Verified accounts"}
+                        {replyRestriction === "followers" && "Followers only"}
+                        {replyRestriction === "mentioned" && "Only people you mention"}
+                      </span>
+                      <ChevronDown className="h-3 w-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-56">
+                    <DropdownMenuItem
+                      onClick={() => setReplyRestriction("everyone")}
+                      className={replyRestriction === "everyone" ? "bg-accent" : ""}
+                    >
+                      <Globe className="h-4 w-4 mr-2" />
+                      Everyone can reply
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setReplyRestriction("verified")}
+                      className={replyRestriction === "verified" ? "bg-accent" : ""}
+                    >
+                      <UserCheck className="h-4 w-4 mr-2" />
+                      Verified accounts
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setReplyRestriction("followers")}
+                      className={replyRestriction === "followers" ? "bg-accent" : ""}
+                    >
+                      <Users className="h-4 w-4 mr-2" />
+                      Followers only
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setReplyRestriction("mentioned")}
+                      className={replyRestriction === "mentioned" ? "bg-accent" : ""}
+                    >
+                      <AtSign className="h-4 w-4 mr-2" />
+                      Only people you mention
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
 
               <div className="border-t px-4 py-3 sticky bottom-0 bg-background">
