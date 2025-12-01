@@ -1,44 +1,81 @@
 import { forwardRef } from "react";
-import { Clock, AlertTriangle } from "lucide-react";
+import { Clock, AlertTriangle, Bot } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ChatMessage } from "./ChatMessage";
+import { motion, AnimatePresence } from "framer-motion";
 import type { Message } from "./types";
 
-interface LoadingIndicatorProps {
+interface TypingIndicatorProps {
   loadingTime: number;
 }
 
-function LoadingIndicator({ loadingTime }: LoadingIndicatorProps) {
+function TypingIndicator({ loadingTime }: TypingIndicatorProps) {
+  const getStatusText = () => {
+    if (loadingTime < 3) return "Thinking...";
+    if (loadingTime < 7) return "Processing...";
+    return "Almost done...";
+  };
+
+  const getTimeText = () => {
+    if (loadingTime < 5) return "Generating response...";
+    if (loadingTime < 10) return "Still working...";
+    return "Complex query, please wait...";
+  };
+
   return (
-    <div className="flex justify-start" data-testid="loading-indicator">
-      <div className="bg-muted/80 backdrop-blur-sm rounded-lg p-3">
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-2">
-            <div className="flex gap-1">
-              <span className="h-2 w-2 rounded-full bg-primary animate-bounce"></span>
-              <span 
-                className="h-2 w-2 rounded-full bg-primary animate-bounce" 
-                style={{ animationDelay: "0.15s" }}
-              ></span>
-              <span 
-                className="h-2 w-2 rounded-full bg-primary animate-bounce" 
-                style={{ animationDelay: "0.3s" }}
-              ></span>
+    <motion.div 
+      className="flex justify-start"
+      initial={{ opacity: 0, y: 10, scale: 0.95 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -10, scale: 0.95 }}
+      transition={{ duration: 0.2 }}
+      data-testid="typing-indicator"
+    >
+      <div className="bg-muted/90 backdrop-blur-sm rounded-2xl rounded-tl-md p-3 shadow-sm border border-border/30 max-w-[200px]">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <Bot className="h-3.5 w-3.5 text-primary" />
             </div>
-            <span className="text-xs text-muted-foreground">Thinking...</span>
+            <div className="flex gap-1.5">
+              {[0, 1, 2].map((i) => (
+                <motion.span
+                  key={i}
+                  className="h-2 w-2 rounded-full bg-primary"
+                  animate={{
+                    y: [0, -6, 0],
+                    scale: [1, 1.1, 1],
+                  }}
+                  transition={{
+                    duration: 0.6,
+                    repeat: Infinity,
+                    delay: i * 0.15,
+                    ease: "easeInOut",
+                  }}
+                />
+              ))}
+            </div>
+            <span className="text-xs text-muted-foreground font-medium">
+              {getStatusText()}
+            </span>
           </div>
-          {loadingTime >= 2 && (
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Clock className="h-3 w-3" />
-              <span>
-                {loadingTime}s - {loadingTime < 5 ? "Almost there..." : loadingTime < 10 ? "Still working on it..." : "Taking a bit longer..."}
-              </span>
-            </div>
-          )}
+          <AnimatePresence>
+            {loadingTime >= 3 && (
+              <motion.div 
+                className="flex items-center gap-1.5 text-xs text-muted-foreground pl-8"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+              >
+                <Clock className="h-3 w-3 flex-shrink-0" />
+                <span>{loadingTime}s - {getTimeText()}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -82,7 +119,9 @@ export const ChatWindow = forwardRef<HTMLDivElement, ChatWindowProps>(
                 onDelete={onDeleteMessage}
               />
             ))}
-            {isLoading && <LoadingIndicator loadingTime={loadingTime} />}
+            <AnimatePresence>
+              {isLoading && <TypingIndicator loadingTime={loadingTime} />}
+            </AnimatePresence>
           </div>
         </ScrollArea>
       </>

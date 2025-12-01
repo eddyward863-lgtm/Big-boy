@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, Eye, MessageSquare, Loader2, User, Heart, ImageOff, School } from "lucide-react";
+import { MapPin, Eye, MessageSquare, Loader2, User, Heart, ImageOff, School, Scale } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -14,6 +14,7 @@ import { SellerLocationBadge, DistanceBadge } from "@/components/features/Locati
 import { getSellerLocationName } from "@/lib/geolocation";
 import { VerificationBadge, getUserBadgeType } from "@/components/features/VerificationBadge";
 import { getDistanceInKm, EKSU_CAMPUS, isNearCampus } from "@/lib/distance";
+import { useComparison } from "@/contexts/ComparisonContext";
 
 interface SellerSettings {
   latitude: string | null;
@@ -49,6 +50,8 @@ export function ProductCard({ product }: ProductCardProps) {
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+  const { addToComparison, removeFromComparison, isInComparison, canAddMore } = useComparison();
+  const inComparison = isInComparison(product?.id || '');
 
   const { data: wishlistItems = [] } = useQuery<Watchlist[]>({
     queryKey: ["/api/watchlist"],
@@ -154,6 +157,17 @@ export function ProductCard({ product }: ProductCardProps) {
       addToWishlistMutation.mutate();
     }
   };
+
+  const handleCompareToggle = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (inComparison) {
+      removeFromComparison(product.id);
+    } else {
+      addToComparison(product);
+    }
+  };
   
   const images = product.images || [];
   const imageUrl = images[0] || "/placeholder-product.png";
@@ -192,26 +206,45 @@ export function ProductCard({ product }: ProductCardProps) {
               data-testid={`img-product-${product.id}`}
             />
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleWishlistToggle}
-            disabled={isWishlistLoading}
-            className="absolute top-2 right-2 bg-background/80 backdrop-blur-sm z-10"
-            data-testid={`button-wishlist-toggle-${product.id}`}
-          >
-            {isWishlistLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Heart 
+          <div className="absolute top-2 right-2 flex flex-col gap-1 z-10">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleWishlistToggle}
+              disabled={isWishlistLoading}
+              className="bg-background/80 backdrop-blur-sm"
+              data-testid={`button-wishlist-toggle-${product.id}`}
+            >
+              {isWishlistLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Heart 
+                  className={`h-4 w-4 transition-colors ${
+                    isInWishlist 
+                      ? "fill-red-500 text-red-500" 
+                      : "text-muted-foreground"
+                  }`} 
+                />
+              )}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleCompareToggle}
+              disabled={!inComparison && !canAddMore}
+              className="bg-background/80 backdrop-blur-sm"
+              title={inComparison ? "Remove from comparison" : canAddMore ? "Add to comparison" : "Comparison limit reached"}
+              data-testid={`button-compare-toggle-${product.id}`}
+            >
+              <Scale 
                 className={`h-4 w-4 transition-colors ${
-                  isInWishlist 
-                    ? "fill-red-500 text-red-500" 
+                  inComparison 
+                    ? "fill-blue-500 text-blue-500" 
                     : "text-muted-foreground"
                 }`} 
               />
-            )}
-          </Button>
+            </Button>
+          </div>
           {isOnSale && (
             <Badge className="absolute top-2 left-2 bg-red-500 text-white z-10" data-testid={`badge-sale-${product.id}`}>
               SALE -{discountPercent}%

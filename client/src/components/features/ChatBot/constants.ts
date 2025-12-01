@@ -6,9 +6,13 @@ import {
   Gamepad2, 
   HelpCircle,
   Home,
-  User
+  User,
+  ShoppingBag,
+  Package,
+  MessageSquare,
+  MapPin
 } from "lucide-react";
-import type { QuickAction, NavigateAction, Message } from "./types";
+import type { QuickAction, NavigateAction, Message, SuggestionChip, QuickNavAction } from "./types";
 
 export const QUICK_ACTIONS: QuickAction[] = [
   { label: "How to sell?", message: "How do I sell items on this app?", icon: PlusCircle, navigateTo: "/my-ads" },
@@ -26,6 +30,50 @@ export const NAVIGATE_ACTIONS: NavigateAction[] = [
   { label: "My Ads", path: "/my-ads", icon: PlusCircle },
   { label: "Support", path: "/support", icon: HelpCircle },
 ];
+
+export const QUICK_NAV_ACTIONS: QuickNavAction[] = [
+  { label: "Browse Products", path: "/the-plug", icon: ShoppingBag },
+  { label: "My Orders", path: "/orders", icon: Package },
+  { label: "Contact Seller", path: "/messages", icon: MessageSquare, contextAware: true },
+  { label: "Track Order", path: "/orders", icon: MapPin, contextAware: true },
+];
+
+export const SUGGESTION_CHIPS: SuggestionChip[] = [
+  { label: "How do I pay?", message: "How do I pay for items?" },
+  { label: "Is this safe?", message: "Is it safe to buy on this platform?" },
+  { label: "Get verified", message: "How do I get verified as a student?" },
+  { label: "Refund policy", message: "What is the refund policy?" },
+  { label: "Best deals", message: "Show me the best deals today" },
+  { label: "Trending items", message: "What items are trending right now?" },
+];
+
+export const CONTEXT_SUGGESTION_CHIPS: Record<string, SuggestionChip[]> = {
+  "/": [
+    { label: "Find products", message: "Help me find products" },
+    { label: "New arrivals", message: "Show me new arrivals" },
+    { label: "Flash sales", message: "Are there any flash sales?" },
+  ],
+  "/wallet": [
+    { label: "Add money", message: "How do I add money to my wallet?" },
+    { label: "Withdraw", message: "How do I withdraw my funds?" },
+    { label: "Transaction history", message: "Show my transaction history" },
+  ],
+  "/games": [
+    { label: "How to play Ludo?", message: "How do I play Ludo?" },
+    { label: "Win rewards", message: "How do I win rewards from games?" },
+    { label: "Game rules", message: "What are the game rules?" },
+  ],
+  "/orders": [
+    { label: "Track my order", message: "How do I track my order?" },
+    { label: "Order status", message: "What is the status of my orders?" },
+    { label: "Dispute order", message: "How do I dispute an order?" },
+  ],
+  "/messages": [
+    { label: "Report user", message: "How do I report a suspicious user?" },
+    { label: "Block someone", message: "How do I block someone?" },
+    { label: "Stay safe", message: "Tips to stay safe when chatting" },
+  ],
+};
 
 export const CONTEXT_MESSAGES: Record<string, string> = {
   "/": "I see you're browsing products! I can help you find items, understand categories, or get the best deals. What are you looking for?",

@@ -74,3 +74,15 @@ export interface ChatBotActions {
   setSoundEnabled: (enabled: boolean) => void;
   setInput: (input: string) => void;
 }
+
+export interface SuggestionChip {
+  label: string;
+  message: string;
+}
+
+export interface QuickNavAction {
+  label: string;
+  path: string;
+  icon: LucideIcon;
+  contextAware?: boolean;
+}

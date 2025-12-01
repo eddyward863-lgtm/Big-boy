@@ -1,57 +1,147 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { Link } from "wouter";
-import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Flame, Clock, Package } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { Flame, Clock, Package, Zap, ArrowRight, ShoppingCart } from "lucide-react";
 
-interface FlashSale {
+interface MockFlashSale {
   id: string;
   productId: string;
-  salePrice: string;
-  originalPrice: string;
-  startTime: string;
-  endTime: string;
+  salePrice: number;
+  originalPrice: number;
+  endTime: Date;
   quantity: number;
   sold: number;
-  isActive: boolean;
   product: {
     id: string;
     title: string;
     images: string[];
-    price: string;
-    seller: {
-      firstName: string | null;
-      lastName: string | null;
-    };
   };
 }
 
-function CountdownTimer({ endTime }: { endTime: string }) {
-  const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
+function generateMockFlashSales(): MockFlashSale[] {
+  const now = new Date();
+  
+  return [
+    {
+      id: "flash-1",
+      productId: "prod-1",
+      salePrice: 15000,
+      originalPrice: 25000,
+      endTime: new Date(now.getTime() + 2 * 60 * 60 * 1000 + 30 * 60 * 1000),
+      quantity: 50,
+      sold: 42,
+      product: {
+        id: "prod-1",
+        title: "Wireless Bluetooth Earbuds Pro",
+        images: ["https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400"],
+      },
+    },
+    {
+      id: "flash-2",
+      productId: "prod-2",
+      salePrice: 8500,
+      originalPrice: 15000,
+      endTime: new Date(now.getTime() + 1 * 60 * 60 * 1000 + 15 * 60 * 1000),
+      quantity: 30,
+      sold: 27,
+      product: {
+        id: "prod-2",
+        title: "Smart Watch Fitness Tracker",
+        images: ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400"],
+      },
+    },
+    {
+      id: "flash-3",
+      productId: "prod-3",
+      salePrice: 3500,
+      originalPrice: 7000,
+      endTime: new Date(now.getTime() + 4 * 60 * 60 * 1000),
+      quantity: 100,
+      sold: 65,
+      product: {
+        id: "prod-3",
+        title: "Portable Power Bank 20000mAh",
+        images: ["https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=400"],
+      },
+    },
+    {
+      id: "flash-4",
+      productId: "prod-4",
+      salePrice: 45000,
+      originalPrice: 75000,
+      endTime: new Date(now.getTime() + 3 * 60 * 60 * 1000 + 45 * 60 * 1000),
+      quantity: 20,
+      sold: 15,
+      product: {
+        id: "prod-4",
+        title: "Gaming Mechanical Keyboard RGB",
+        images: ["https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400"],
+      },
+    },
+    {
+      id: "flash-5",
+      productId: "prod-5",
+      salePrice: 12000,
+      originalPrice: 22000,
+      endTime: new Date(now.getTime() + 5 * 60 * 60 * 1000 + 20 * 60 * 1000),
+      quantity: 40,
+      sold: 18,
+      product: {
+        id: "prod-5",
+        title: "Wireless Charging Pad Fast",
+        images: ["https://images.unsplash.com/photo-1586816879360-004f5b0c51e5?w=400"],
+      },
+    },
+    {
+      id: "flash-6",
+      productId: "prod-6",
+      salePrice: 28000,
+      originalPrice: 50000,
+      endTime: new Date(now.getTime() + 0.5 * 60 * 60 * 1000),
+      quantity: 15,
+      sold: 13,
+      product: {
+        id: "prod-6",
+        title: "Noise Cancelling Headphones",
+        images: ["https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400"],
+      },
+    },
+  ];
+}
+
+interface TimeRemaining {
+  hours: number;
+  minutes: number;
+  seconds: number;
+  total: number;
+  isExpired: boolean;
+}
+
+function calculateTimeRemaining(endTime: Date): TimeRemaining {
+  const now = Date.now();
+  const end = endTime.getTime();
+  const total = Math.max(0, end - now);
+
+  if (total <= 0) {
+    return { hours: 0, minutes: 0, seconds: 0, total: 0, isExpired: true };
+  }
+
+  const hours = Math.floor(total / (1000 * 60 * 60));
+  const minutes = Math.floor((total % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((total % (1000 * 60)) / 1000);
+
+  return { hours, minutes, seconds, total, isExpired: false };
+}
+
+function CountdownTimer({ endTime }: { endTime: Date }) {
+  const [timeLeft, setTimeLeft] = useState<TimeRemaining>(() => calculateTimeRemaining(endTime));
 
   useEffect(() => {
-    const calculateTimeLeft = () => {
-      const end = new Date(endTime).getTime();
-      const now = Date.now();
-      const diff = end - now;
-
-      if (diff <= 0) {
-        return { hours: 0, minutes: 0, seconds: 0 };
-      }
-
-      return {
-        hours: Math.floor(diff / (1000 * 60 * 60)),
-        minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
-        seconds: Math.floor((diff % (1000 * 60)) / 1000),
-      };
-    };
-
-    setTimeLeft(calculateTimeLeft());
-
     const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft());
+      setTimeLeft(calculateTimeRemaining(endTime));
     }, 1000);
 
     return () => clearInterval(timer);
@@ -59,29 +149,80 @@ function CountdownTimer({ endTime }: { endTime: string }) {
 
   const formatTime = (value: number) => value.toString().padStart(2, "0");
 
+  const isUrgent = timeLeft.total < 1000 * 60 * 60;
+  const isVeryUrgent = timeLeft.total < 1000 * 60 * 30;
+
+  if (timeLeft.isExpired) {
+    return (
+      <div className="flex items-center gap-1 text-red-500 font-medium" data-testid="countdown-expired">
+        <Clock className="h-3 w-3" />
+        <span>Expired</span>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex items-center gap-1 text-sm font-mono" data-testid="countdown-timer">
-      <Clock className="h-3 w-3" />
-      <span>
-        {formatTime(timeLeft.hours)}:{formatTime(timeLeft.minutes)}:{formatTime(timeLeft.seconds)}
-      </span>
+    <div className="flex items-center gap-1" data-testid="countdown-timer">
+      <Clock className={`h-3 w-3 ${isUrgent ? "text-red-500" : "text-muted-foreground"}`} />
+      <div className="flex items-center gap-0.5">
+        <TimeBox value={timeLeft.hours} isUrgent={isUrgent} isVeryUrgent={isVeryUrgent} />
+        <span className={isUrgent ? "text-red-500 font-bold" : "text-muted-foreground"}>:</span>
+        <TimeBox value={timeLeft.minutes} isUrgent={isUrgent} isVeryUrgent={isVeryUrgent} />
+        <span className={isUrgent ? "text-red-500 font-bold" : "text-muted-foreground"}>:</span>
+        <TimeBox value={timeLeft.seconds} isUrgent={isUrgent} isVeryUrgent={isVeryUrgent} animate />
+      </div>
     </div>
   );
 }
 
-function FlashSaleCard({ sale }: { sale: FlashSale }) {
-  const remainingStock = sale.quantity - sale.sold;
-  const isSoldOut = remainingStock <= 0;
-  const discountPercent = Math.round(
-    ((parseFloat(sale.originalPrice) - parseFloat(sale.salePrice)) / parseFloat(sale.originalPrice)) * 100
-  );
+function TimeBox({ 
+  value, 
+  isUrgent, 
+  isVeryUrgent, 
+  animate 
+}: { 
+  value: number; 
+  isUrgent: boolean; 
+  isVeryUrgent: boolean; 
+  animate?: boolean;
+}) {
+  const formatNumber = (num: number): string => num.toString().padStart(2, "0");
+  
+  const bgClass = isVeryUrgent
+    ? "bg-red-500 text-white"
+    : isUrgent
+    ? "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"
+    : "bg-muted text-foreground";
 
   return (
-    <Link href={`/product/${sale.productId}`}>
+    <span
+      className={`min-w-[24px] px-1 py-0.5 text-xs ${bgClass} rounded font-mono font-bold text-center ${
+        animate && isVeryUrgent ? "animate-pulse" : ""
+      }`}
+    >
+      {formatNumber(value)}
+    </span>
+  );
+}
+
+function FlashSaleCard({ sale }: { sale: MockFlashSale }) {
+  const remainingStock = sale.quantity - sale.sold;
+  const isSoldOut = remainingStock <= 0;
+  const isLowStock = remainingStock > 0 && remainingStock <= 5;
+  const discountPercent = Math.round(
+    ((sale.originalPrice - sale.salePrice) / sale.originalPrice) * 100
+  );
+  const soldPercentage = Math.round((sale.sold / sale.quantity) * 100);
+
+  const timeLeft = calculateTimeRemaining(sale.endTime);
+  const isEndingSoon = timeLeft.total < 1000 * 60 * 60;
+
+  return (
+    <Link href={`/products/${sale.productId}`}>
       <Card
-        className={`min-w-[200px] max-w-[200px] hover-elevate cursor-pointer transition-all ${
-          isSoldOut ? "opacity-60 grayscale" : ""
-        }`}
+        className={`min-w-[220px] max-w-[220px] hover-elevate cursor-pointer transition-all h-full ${
+          isSoldOut ? "opacity-60" : ""
+        } ${isEndingSoon && !isSoldOut ? "ring-2 ring-red-500/50" : ""}`}
         data-testid={`card-flash-sale-${sale.id}`}
       >
         <CardContent className="p-3">
@@ -91,8 +232,9 @@ function FlashSaleCard({ sale }: { sale: FlashSale }) {
                 <img
                   src={sale.product.images[0]}
                   alt={sale.product.title}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   data-testid={`img-flash-sale-${sale.id}`}
+                  loading="lazy"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
@@ -103,29 +245,37 @@ function FlashSaleCard({ sale }: { sale: FlashSale }) {
 
             <div className="absolute top-2 left-2 flex flex-col gap-1">
               <Badge
-                variant="destructive"
-                className="text-[10px] px-1.5 py-0.5"
-                data-testid={`badge-hot-deal-${sale.id}`}
+                className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 gap-1"
+                data-testid={`badge-discount-${sale.id}`}
               >
-                <Flame className="h-3 w-3 mr-1" />
-                HOT DEAL
+                <Zap className="h-3 w-3" />
+                -{discountPercent}%
               </Badge>
-              {discountPercent > 0 && (
+              {isLowStock && !isSoldOut && (
                 <Badge
-                  variant="secondary"
-                  className="text-[10px] px-1.5 py-0.5"
-                  data-testid={`badge-discount-${sale.id}`}
+                  className="bg-orange-500 text-white text-[10px] px-1.5 py-0.5 gap-1"
+                  data-testid={`badge-low-stock-${sale.id}`}
                 >
-                  -{discountPercent}%
+                  <Flame className="h-3 w-3" />
+                  Only {remainingStock} left!
                 </Badge>
               )}
             </div>
 
+            {isEndingSoon && !isSoldOut && (
+              <Badge
+                className="absolute top-2 right-2 bg-red-600 text-white text-[10px] px-1.5 py-0.5 animate-pulse"
+                data-testid={`badge-ending-soon-${sale.id}`}
+              >
+                Ending Soon!
+              </Badge>
+            )}
+
             {isSoldOut && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-md">
+              <div className="absolute inset-0 flex items-center justify-center bg-black/60 rounded-md">
                 <Badge
-                  variant="outline"
-                  className="bg-background text-foreground font-bold"
+                  variant="destructive"
+                  className="text-sm px-3 py-1 font-bold"
                   data-testid={`badge-sold-out-${sale.id}`}
                 >
                   SOLD OUT
@@ -135,7 +285,7 @@ function FlashSaleCard({ sale }: { sale: FlashSale }) {
           </div>
 
           <h3
-            className="text-sm font-medium truncate mb-1"
+            className="text-sm font-medium line-clamp-2 mb-2 min-h-[2.5rem]"
             title={sale.product.title}
             data-testid={`text-title-${sale.id}`}
           >
@@ -144,42 +294,48 @@ function FlashSaleCard({ sale }: { sale: FlashSale }) {
 
           <div className="flex items-baseline gap-2 mb-2">
             <span
-              className="text-base font-bold text-destructive"
+              className="text-lg font-bold text-red-500 dark:text-red-400"
               data-testid={`text-sale-price-${sale.id}`}
             >
-              NGN{parseFloat(sale.salePrice).toLocaleString()}
+              ₦{sale.salePrice.toLocaleString()}
             </span>
             <span
               className="text-xs text-muted-foreground line-through"
               data-testid={`text-original-price-${sale.id}`}
             >
-              NGN{parseFloat(sale.originalPrice).toLocaleString()}
+              ₦{sale.originalPrice.toLocaleString()}
             </span>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="space-y-2 mb-3">
+            <Progress
+              value={soldPercentage}
+              className="h-2"
+              data-testid={`progress-sold-${sale.id}`}
+            />
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground" data-testid={`text-sold-count-${sale.id}`}>
+                {sale.sold} sold
+              </span>
+              <span className={`font-medium ${isLowStock ? "text-orange-500" : "text-muted-foreground"}`} data-testid={`text-stock-${sale.id}`}>
+                {remainingStock} left
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
             <CountdownTimer endTime={sale.endTime} />
-            <span data-testid={`text-stock-${sale.id}`}>
-              {isSoldOut ? "0 left" : `${remainingStock} left`}
-            </span>
           </div>
 
           {!isSoldOut && (
-            <div className="mt-2">
-              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-destructive transition-all"
-                  style={{ width: `${(sale.sold / sale.quantity) * 100}%` }}
-                  data-testid={`progress-sold-${sale.id}`}
-                />
-              </div>
-              <p
-                className="text-[10px] text-muted-foreground mt-1"
-                data-testid={`text-sold-count-${sale.id}`}
-              >
-                {sale.sold} sold
-              </p>
-            </div>
+            <Button
+              size="sm"
+              className="w-full mt-3 gap-2 bg-red-500 hover:bg-red-600 text-white"
+              data-testid={`button-buy-now-${sale.id}`}
+            >
+              <ShoppingCart className="h-4 w-4" />
+              Buy Now
+            </Button>
           )}
         </CardContent>
       </Card>
@@ -187,71 +343,112 @@ function FlashSaleCard({ sale }: { sale: FlashSale }) {
   );
 }
 
-function FlashSaleSkeleton() {
+function GlobalCountdown({ endTime }: { endTime: Date }) {
+  const [timeLeft, setTimeLeft] = useState<TimeRemaining>(() => calculateTimeRemaining(endTime));
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeRemaining(endTime));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [endTime]);
+
+  const formatTime = (value: number) => value.toString().padStart(2, "0");
+
+  if (timeLeft.isExpired) {
+    return null;
+  }
+
+  const isUrgent = timeLeft.total < 1000 * 60 * 60;
+
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <Card key={i} className="min-w-[200px] max-w-[200px]">
-          <CardContent className="p-3">
-            <Skeleton className="aspect-square rounded-md mb-2" />
-            <Skeleton className="h-4 w-3/4 mb-2" />
-            <Skeleton className="h-5 w-1/2 mb-2" />
-            <Skeleton className="h-3 w-full" />
-          </CardContent>
-        </Card>
-      ))}
+    <div className="flex items-center gap-2">
+      <span className="text-sm text-muted-foreground hidden sm:inline">Ends in:</span>
+      <div className="flex items-center gap-1">
+        <div className={`flex flex-col items-center justify-center min-w-[36px] px-2 py-1 rounded ${isUrgent ? "bg-red-500 text-white" : "bg-muted"}`}>
+          <span className="text-base font-bold font-mono">{formatTime(timeLeft.hours)}</span>
+          <span className="text-[10px] uppercase">hrs</span>
+        </div>
+        <span className={`text-lg font-bold ${isUrgent ? "text-red-500" : "text-muted-foreground"}`}>:</span>
+        <div className={`flex flex-col items-center justify-center min-w-[36px] px-2 py-1 rounded ${isUrgent ? "bg-red-500 text-white" : "bg-muted"}`}>
+          <span className="text-base font-bold font-mono">{formatTime(timeLeft.minutes)}</span>
+          <span className="text-[10px] uppercase">min</span>
+        </div>
+        <span className={`text-lg font-bold ${isUrgent ? "text-red-500" : "text-muted-foreground"}`}>:</span>
+        <div className={`flex flex-col items-center justify-center min-w-[36px] px-2 py-1 rounded ${isUrgent ? "bg-red-500 text-white animate-pulse" : "bg-muted"}`}>
+          <span className="text-base font-bold font-mono">{formatTime(timeLeft.seconds)}</span>
+          <span className="text-[10px] uppercase">sec</span>
+        </div>
+      </div>
     </div>
   );
 }
 
 export function FlashSalesSection() {
-  const { data: flashSales, isLoading } = useQuery<FlashSale[]>({
-    queryKey: ["/api/flash-sales"],
+  const flashSales = useMemo(() => generateMockFlashSales(), []);
+  
+  const sortedSales = useMemo(() => {
+    return [...flashSales].sort((a, b) => a.endTime.getTime() - b.endTime.getTime());
+  }, [flashSales]);
+
+  const activeSales = sortedSales.filter(sale => {
+    const timeLeft = calculateTimeRemaining(sale.endTime);
+    return !timeLeft.isExpired;
   });
 
-  if (isLoading) {
-    return (
-      <div className="mb-8" data-testid="section-flash-sales-loading">
-        <div className="flex items-center gap-2 mb-4">
-          <Flame className="h-5 w-5 text-destructive" />
-          <h2 className="text-lg font-semibold">Flash Sales</h2>
-        </div>
-        <FlashSaleSkeleton />
-      </div>
-    );
-  }
+  const nearestEndTime = activeSales.length > 0 ? activeSales[0].endTime : null;
 
-  if (!flashSales || flashSales.length === 0) {
-    return (
-      <div className="mb-8" data-testid="section-flash-sales-empty">
-        <div className="flex items-center gap-2 mb-4">
-          <Flame className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-lg font-semibold">Flash Sales</h2>
-        </div>
-        <div className="flex flex-col items-center justify-center py-8 px-4 rounded-lg bg-muted/30 border border-dashed">
-          <Flame className="h-10 w-10 text-muted-foreground mb-3" />
-          <p className="text-muted-foreground text-center">No flash sales right now</p>
-          <p className="text-sm text-muted-foreground text-center mt-1">Check back later for hot deals!</p>
-        </div>
-      </div>
-    );
+  if (activeSales.length === 0) {
+    return null;
   }
 
   return (
-    <div className="mb-8" data-testid="section-flash-sales">
-      <div className="flex items-center gap-2 mb-4">
-        <Flame className="h-5 w-5 text-destructive" />
-        <h2 className="text-lg font-semibold">Flash Sales</h2>
-        <Badge variant="destructive" className="text-[10px] animate-pulse">
-          LIVE
-        </Badge>
+    <section className="mb-8" data-testid="section-flash-sales">
+      <div className="bg-gradient-to-r from-red-500 via-red-600 to-orange-500 rounded-t-lg p-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex items-center justify-center h-10 w-10 rounded-full bg-white/20 backdrop-blur">
+              <Zap className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-bold text-white" data-testid="text-flash-sales-title">
+                  Flash Sales
+                </h2>
+                <Badge className="bg-white/20 text-white border-0 text-xs animate-pulse">
+                  <Flame className="h-3 w-3 mr-1" />
+                  LIVE
+                </Badge>
+              </div>
+              <p className="text-white/80 text-sm">Limited time deals - Don't miss out!</p>
+            </div>
+          </div>
+          
+          {nearestEndTime && (
+            <div className="bg-white/10 backdrop-blur rounded-lg px-3 py-2">
+              <GlobalCountdown endTime={nearestEndTime} />
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
-        {flashSales.map((sale) => (
-          <FlashSaleCard key={sale.id} sale={sale} />
-        ))}
+      <div className="bg-gradient-to-b from-red-50 to-background dark:from-red-950/20 dark:to-background rounded-b-lg p-4 border border-t-0 border-red-100 dark:border-red-900/30">
+        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
+          {activeSales.map((sale) => (
+            <FlashSaleCard key={sale.id} sale={sale} />
+          ))}
+        </div>
+
+        <div className="flex justify-center mt-4">
+          <Link href="/flash-sales">
+            <Button variant="outline" className="gap-2 border-red-200 dark:border-red-800 text-red-600 dark:text-red-400" data-testid="button-view-all-flash">
+              View All Flash Sales
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -3,3 +3,8 @@ export { TokenTransactionHistory } from './TokenTransactionHistory';
 export { BuyTokensCard } from './BuyTokensCard';
 export { SendGiftCard } from './SendGiftCard';
 export { CashoutCard } from './CashoutCard';
+export { StakingCard } from './StakingCard';
+export { MyStakesCard } from './MyStakesCard';
+export { TokenAnalyticsCard } from './TokenAnalyticsCard';
+export { SupplyChart } from './SupplyChart';
+export { BurnTokensDialog } from './BurnTokensDialog';

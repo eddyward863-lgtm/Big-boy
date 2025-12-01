@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { ComparisonProvider } from "@/contexts/ComparisonContext";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
 import { useAuth } from "@/hooks/useAuth";
 import { Header } from "@/components/layout/Header";
@@ -15,6 +16,7 @@ import { PWAInstallPrompt } from "@/components/shared/PWAInstallPrompt";
 import { OfflineIndicator } from "@/components/layout/OfflineIndicator";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { EmailVerificationBanner } from "@/components/shared/EmailVerificationBanner";
+import { CompareFloatingButton } from "@/components/features/CompareFloatingButton";
 
 // Redirect component for backwards compatibility
 function RedirectToVtuTab({ tab }: { tab: string }) {
@@ -70,6 +72,7 @@ const LibraryReaderPage = lazy(() => import("@/pages/library/read"));
 const MyNovelsPage = lazy(() => import("@/pages/library/my-novels"));
 const EntertainmentPage = lazy(() => import("@/pages/entertainment"));
 const StudentVerificationPage = lazy(() => import("@/pages/verification/student-verification"));
+const ComparePage = lazy(() => import("@/pages/compare"));
 
 function PageLoadingSpinner() {
   return (
@@ -349,6 +352,11 @@ function Router() {
                 <WishlistPage />
               </ErrorBoundary>
             )} />
+            <Route path="/compare" component={() => (
+              <ErrorBoundary>
+                <ComparePage />
+              </ErrorBoundary>
+            )} />
             <Route path="/vtu" component={() => (
               <ErrorBoundary>
                 <VtuPage />
@@ -468,14 +476,17 @@ function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <TooltipProvider>
-            <OfflineIndicator />
-            <Toaster />
-            <Router />
-            <ChatBot />
-            <BackToTop />
-            <PWAInstallPrompt />
-          </TooltipProvider>
+          <ComparisonProvider>
+            <TooltipProvider>
+              <OfflineIndicator />
+              <Toaster />
+              <Router />
+              <ChatBot />
+              <CompareFloatingButton />
+              <BackToTop />
+              <PWAInstallPrompt />
+            </TooltipProvider>
+          </ComparisonProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </ErrorBoundary>
