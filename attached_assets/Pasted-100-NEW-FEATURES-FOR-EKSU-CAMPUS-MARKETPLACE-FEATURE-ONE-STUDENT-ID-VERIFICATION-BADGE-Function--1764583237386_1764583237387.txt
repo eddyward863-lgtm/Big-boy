@@ -1,0 +1,505 @@
+100 NEW FEATURES FOR EKSU CAMPUS MARKETPLACE
+
+FEATURE ONE - STUDENT ID VERIFICATION BADGE
+Function - Allow students to verify their student ID by uploading their university ID card and getting a verified student badge on their profile.
+Why - This increases trust between buyers and sellers and ensures only genuine EKSU students are using the platform.
+Prompt to give - Add a student ID verification feature where users can upload their EKSU student ID card image. After admin review, they receive a verified student badge displayed on their profile and product listings. Include status tracking for pending, approved, and rejected verifications.
+
+FEATURE TWO - FLASH SALES MARKETPLACE
+Function - Create a dedicated section where sellers can list items at heavily discounted prices for limited time periods.
+Why - Creates urgency and excitement, drives quick sales, and helps sellers clear inventory fast.
+Prompt to give - Build a flash sales section with countdown timers where sellers can list products at discounted prices for 1 to 24 hours. Show the original price crossed out with the flash price, include sold count, and automatically remove listings when time expires.
+
+FEATURE THREE - PRODUCT BUNDLE DEALS
+Function - Allow sellers to create bundle packages combining multiple items at a discounted total price.
+Why - Increases average order value and helps sellers move related products together.
+Prompt to give - Add bundle creation functionality where sellers can group 2-5 products together with a bundle discount percentage. Show bundle savings clearly and allow buyers to purchase bundles directly.
+
+FEATURE FOUR - WISHLIST PRICE ALERTS
+Function - Notify users when items in their wishlist drop in price.
+Why - Encourages purchases when prices become affordable and keeps users engaged with the platform.
+Prompt to give - Implement price drop notifications for watchlist items. When a seller reduces the price of a watched item, send push notification and email to users who saved it. Show price history on product pages.
+
+FEATURE FIVE - SELLER VACATION MODE
+Function - Allow sellers to temporarily pause all their listings while away.
+Why - Prevents buyers from ordering from unavailable sellers and reduces frustration.
+Prompt to give - Add vacation mode toggle in seller dashboard that temporarily hides all listings and shows vacation status on profile. Include option to set return date and auto-reactivate listings when vacation ends.
+
+FEATURE SIX - PRODUCT COMPARISON TOOL
+Function - Let buyers compare up to four similar products side by side.
+Why - Helps buyers make informed decisions by seeing differences clearly.
+Prompt to give - Build a comparison feature where users can add products to compare and view them in a side by side layout showing price, condition, location, seller rating, and specifications for each.
+
+FEATURE SEVEN - LATE NIGHT DELIVERY TRACKING
+Function - Allow delivery personnel to update location in real time so buyers can track their orders.
+Why - Reduces anxiety about delivery status and improves trust.
+Prompt to give - Implement live delivery tracking with map showing current delivery person location. Include estimated arrival time and allow buyers to message the delivery person directly.
+
+FEATURE EIGHT - CAMPUS PICKUP POINTS
+Function - Establish designated safe meeting spots on campus for transactions.
+Why - Improves safety by having transactions occur in known public locations.
+Prompt to give - Add a list of verified campus pickup points like library entrance, student center, and faculty gates. Allow buyers and sellers to select pickup points when arranging delivery. Show distance from each user to the pickup point.
+
+FEATURE NINE - VOICE MESSAGE REVIEWS
+Function - Let buyers leave voice recordings as reviews instead of typing.
+Why - More personal and easier for users who prefer speaking over typing.
+Prompt to give - Add voice review option where buyers can record up to 60 seconds audio feedback. Display voice reviews with play button alongside text reviews. Include automatic transcription.
+
+FEATURE TEN - SELLER ANALYTICS DASHBOARD
+Function - Provide sellers with detailed insights about their store performance.
+Why - Helps sellers understand what works and optimize their listings.
+Prompt to give - Build comprehensive analytics dashboard showing views, favorites, messages received, conversion rates, popular products, best selling times, and revenue charts over different time periods.
+
+FEATURE ELEVEN - AUCTION LISTINGS
+Function - Allow sellers to list items for auction with bidding.
+Why - Helps sellers get maximum value for unique or high demand items.
+Prompt to give - Create auction listing type with starting bid, bid increments, and end time. Show current highest bid, total bidders, and time remaining. Notify outbid users and winner when auction ends.
+
+FEATURE TWELVE - SUBSCRIPTION BOXES
+Function - Allow sellers to offer monthly subscription packages for consumable items.
+Why - Creates recurring revenue for sellers of snacks, toiletries, or supplies.
+Prompt to give - Implement subscription system where sellers can create monthly boxes with set contents and price. Buyers subscribe and get automatic monthly charges and deliveries until they cancel.
+
+FEATURE THIRTEEN - SPLIT PAYMENT WITH FRIENDS
+Function - Allow multiple users to contribute to a single purchase.
+Why - Makes expensive items accessible when friends want to buy together.
+Prompt to give - Add split payment feature where buyer can invite friends to contribute specific amounts toward a purchase. Track who has paid and complete order when total is reached.
+
+FEATURE FOURTEEN - NEGOTIATION CHAT
+Function - Enable structured price negotiation between buyers and sellers.
+Why - Makes bargaining organized and recorded in one place.
+Prompt to give - Build negotiation interface where buyer proposes price, seller counters or accepts, with offer history visible. Include quick accept button and option to meet in middle.
+
+FEATURE FIFTEEN - SELLER STORY HIGHLIGHTS
+Function - Let sellers post temporary stories showcasing products.
+Why - Creates engagement and urgency similar to social media stories.
+Prompt to give - Add 24 hour story feature where sellers can post product photos and videos that disappear after one day. Display stories as circles at top of home page.
+
+FEATURE SIXTEEN - BUYER PROTECTION GUARANTEE
+Function - Automatically refund buyers if seller fails to deliver.
+Why - Builds trust and confidence in making purchases.
+Prompt to give - Implement buyer protection that holds payment in escrow and auto-refunds after 72 hours if seller does not mark as shipped, with dispute option for buyers.
+
+FEATURE SEVENTEEN - REFERRAL REWARDS PROGRAM
+Function - Reward users for inviting friends who make purchases.
+Why - Organic growth through word of mouth with incentives.
+Prompt to give - Create referral system with unique codes where referrer gets wallet credit when referred user makes first purchase. Show referral dashboard with pending and earned rewards.
+
+FEATURE EIGHTEEN - PREMIUM SELLER BADGES
+Function - Offer subscription tiers for sellers with enhanced features.
+Why - Creates revenue and rewards active sellers with visibility.
+Prompt to give - Add premium seller subscription with bronze silver gold levels offering featured listings, priority support, lower fees, and profile badges. Monthly subscription with auto-renewal.
+
+FEATURE NINETEEN - PRODUCT REQUEST BOARD
+Function - Let buyers post requests for items they cannot find.
+Why - Connects demand with supply and helps sellers know what to list.
+Prompt to give - Build request board where buyers post what they want with budget. Sellers can respond with offers. Show active requests sorted by budget and recency.
+
+FEATURE TWENTY - GROUP BUYING DISCOUNTS
+Function - Unlock discounts when multiple buyers purchase same item.
+Why - Encourages bulk sales and social buying behavior.
+Prompt to give - Add group buy feature where price drops as more people join the purchase. Show current participants, target number, and time remaining to reach goal.
+
+FEATURE TWENTY-ONE - SMART PRICING SUGGESTIONS
+Function - Suggest optimal prices based on similar listings and market data.
+Why - Helps sellers price competitively and sell faster.
+Prompt to give - When creating listing, show suggested price range based on similar products sold recently. Include tips on pricing strategy and average days to sell at different price points.
+
+FEATURE TWENTY-TWO - PRODUCT VIDEO REVIEWS
+Function - Allow buyers to upload video reviews showing products in use.
+Why - More trustworthy than photos and helps future buyers see actual condition.
+Prompt to give - Enable video uploads up to two minutes for product reviews. Display video reviews prominently with thumbnail previews and play counts.
+
+FEATURE TWENTY-THREE - CAMPUS NEWS FEED
+Function - Integrate campus announcements and news in the app.
+Why - Makes the app a daily destination for students beyond just shopping.
+Prompt to give - Add news section with announcements about campus events, exam schedules, and general university news. Allow admin to post updates and users to react.
+
+FEATURE TWENTY-FOUR - LOST AND FOUND SECTION
+Function - Dedicated area for reporting and finding lost items on campus.
+Why - Provides valuable community service and drives app usage.
+Prompt to give - Create lost and found board with categories like phones, wallets, keys, books. Include photo uploads, location found, and contact information. Auto-archive after 30 days.
+
+FEATURE TWENTY-FIVE - FREELANCE SERVICES MARKETPLACE
+Function - Allow students to offer services like tutoring, typing, and repairs.
+Why - Expands platform beyond physical goods to services.
+Prompt to give - Add services section where students can list skills they offer with hourly rates. Include categories like academic tutoring, tech repair, hair styling, and photography. Enable booking and review system.
+
+FEATURE TWENTY-SIX - TEXTBOOK RENTAL SYSTEM
+Function - Enable book rentals for semester periods instead of purchases.
+Why - More affordable option for expensive textbooks.
+Prompt to give - Add rental option for study materials with daily, weekly, or semester pricing. Include deposit requirement, return tracking, and condition verification.
+
+FEATURE TWENTY-SEVEN - CAMPUS EVENT TICKETS
+Function - Sell and transfer tickets for campus events.
+Why - Centralizes event management and reduces scalping.
+Prompt to give - Create event ticket marketplace where organizers can list events and sell tickets. Include QR code validation, transfer capability, and refund options.
+
+FEATURE TWENTY-EIGHT - STUDY GROUP FINDER
+Function - Help students find study partners for specific courses.
+Why - Improves academic performance through collaboration.
+Prompt to give - Build study group matching based on courses and availability. Show groups forming, members, meeting times and locations. Include group chat for coordination.
+
+FEATURE TWENTY-NINE - MEAL PLAN TRADING
+Function - Allow students to sell unused meal swipes or cafeteria credit.
+Why - Reduces waste and helps students who need extra meals.
+Prompt to give - Create meal plan exchange where students can list unused meal credits for sale. Include verification with student ID and safe transfer process.
+
+FEATURE THIRTY - MOVING SALE TEMPLATES
+Function - Help graduating students quickly list multiple items with templates.
+Why - Simplifies bulk listing for students leaving campus.
+Prompt to give - Add moving sale wizard that creates multiple listings at once with common categories like furniture, appliances, and clothing. Include bulk pricing discounts.
+
+FEATURE THIRTY-ONE - SELLER CERTIFICATION COURSES
+Function - Offer training modules on selling effectively and safely.
+Why - Improves seller quality and reduces disputes.
+Prompt to give - Create learning section with video courses on product photography, pricing strategy, and safe transactions. Award badges upon completion.
+
+FEATURE THIRTY-TWO - ANONYMOUS FEEDBACK TO SELLERS
+Function - Let buyers share improvement suggestions privately.
+Why - Helps sellers improve without public negative reviews.
+Prompt to give - Add private feedback option after purchase where buyers can share constructive criticism that only seller sees. No impact on public rating.
+
+FEATURE THIRTY-THREE - PRODUCT AUTHENTICATION SERVICE
+Function - Verify authenticity of branded items before listing.
+Why - Reduces counterfeit products and builds trust.
+Prompt to give - Offer authentication option for branded items where admin reviews photos and verifies authenticity. Display verified authentic badge on confirmed items.
+
+FEATURE THIRTY-FOUR - INSTALLMENT PAYMENT PLANS
+Function - Allow buyers to pay for expensive items in installments.
+Why - Makes high-value purchases accessible to students.
+Prompt to give - Implement buy now pay later with 2-4 installment payments over weeks. Include eligibility requirements based on purchase history and verification status.
+
+FEATURE THIRTY-FIVE - CARBON FOOTPRINT TRACKER
+Function - Show environmental impact of buying used vs new.
+Why - Appeals to environmentally conscious students.
+Prompt to give - Display estimated carbon savings when buying secondhand items. Show total environmental impact on user profile and create eco badges for active participants.
+
+FEATURE THIRTY-SIX - PRODUCT CONDITION SCANNER
+Function - Use camera AI to assess product condition from photos.
+Why - Standardizes condition ratings and builds trust.
+Prompt to give - Add condition assessment tool that analyzes uploaded photos and suggests condition rating with explanation. Help sellers accurately describe item state.
+
+FEATURE THIRTY-SEVEN - NIGHTTIME SAFETY FEATURES
+Function - Enhanced safety measures for late night transactions.
+Why - Reduces risks of evening meetups.
+Prompt to give - Add dark hours warning for meetups after 8pm. Suggest well-lit public spots and offer option to share live location with trusted contacts during transactions.
+
+FEATURE THIRTY-EIGHT - VIRTUAL PRODUCT TOUR
+Function - Allow 360 degree product viewing with multiple images.
+Why - Better representation reduces returns and disputes.
+Prompt to give - Enable sellers to upload multiple angles that create rotating view effect. Buyers can drag to see product from all sides.
+
+FEATURE THIRTY-NINE - SEASONAL SHOPPING GUIDES
+Function - Curated collections for back to school, exam prep, and graduation.
+Why - Helps buyers find relevant items and increases engagement.
+Prompt to give - Create seasonal landing pages with themed collections like back to school essentials, rainy season needs, and graduation outfit ideas. Update based on academic calendar.
+
+FEATURE FORTY - SELLER MENTOR MATCHING
+Function - Connect new sellers with experienced ones for guidance.
+Why - Improves new seller success and retention.
+Prompt to give - Match new sellers with high rated mentors who earn rewards for helping. Include chat channel for questions and tips sharing.
+
+FEATURE FORTY-ONE - PRODUCT WAITLIST
+Function - Let buyers request notification when sold out items are relisted.
+Why - Captures demand and helps sellers gauge interest.
+Prompt to give - Add waitlist button on sold items. Notify waiting users when similar item is listed. Show sellers how many are waiting for specific product types.
+
+FEATURE FORTY-TWO - SMART SEARCH WITH FILTERS MEMORY
+Function - Remember and restore previous search preferences.
+Why - Saves time for users who repeatedly search similar items.
+Prompt to give - Save filter preferences per user and offer to restore previous search settings. Include saved search feature with notifications for new matches.
+
+FEATURE FORTY-THREE - EMERGENCY SALE TAG
+Function - Special designation for sellers needing quick sales.
+Why - Helps sellers in urgent need connect with willing buyers.
+Prompt to give - Add urgent sale tag that highlights listings and pushes them higher in search. Limited to once per month per seller to prevent abuse.
+
+FEATURE FORTY-FOUR - CAMPUS MAP INTEGRATION
+Function - Show product locations on interactive campus map.
+Why - Helps buyers find nearby items and plan meetups.
+Prompt to give - Integrate campus map showing product location pins. Allow filtering by building and show distance from user location. Include walking directions to pickup spot.
+
+FEATURE FORTY-FIVE - BATCH MESSAGING FOR SELLERS
+Function - Let sellers message multiple interested buyers at once.
+Why - Saves time when many people inquire about popular items.
+Prompt to give - Add broadcast message feature for sellers to update all inquirers about availability, price changes, or sale status. Prevent spam with daily limits.
+
+FEATURE FORTY-SIX - PRODUCT RECOMMENDATION ENGINE
+Function - Suggest items based on browsing history and preferences.
+Why - Improves discovery and increases purchases.
+Prompt to give - Build recommendation system showing related products, items from viewed categories, and popular in your department. Display on home page and product pages.
+
+FEATURE FORTY-SEVEN - STUDENT DISCOUNT PARTNERSHIPS
+Function - Partner with local businesses for member discounts.
+Why - Adds value to platform membership beyond marketplace.
+Prompt to give - Create deals section with discounts from local restaurants, shops, and services for verified platform users. Track redemptions and show savings.
+
+FEATURE FORTY-EIGHT - QUICK RESPONSE TEMPLATES
+Function - Pre-written message templates for common buyer inquiries.
+Why - Speeds up seller responses and maintains professionalism.
+Prompt to give - Provide customizable response templates for availability, pricing, condition questions, and meetup arrangements. Include one tap reply feature.
+
+FEATURE FORTY-NINE - SELLER SCORE BREAKDOWN
+Function - Show detailed rating components instead of single number.
+Why - Gives better picture of seller strengths and areas to improve.
+Prompt to give - Break down ratings into communication, accuracy, shipping speed, and overall satisfaction. Display radar chart on seller profile with strengths highlighted.
+
+FEATURE FIFTY - TRUSTED BUYER VERIFICATION
+Function - Badge for buyers with history of completing purchases reliably.
+Why - Helps sellers identify serious buyers and reduce no-shows.
+Prompt to give - Award trusted buyer badge after 5 completed purchases with positive feedback. Display on buyer profile and in chat when contacting sellers.
+
+FEATURE FIFTY-ONE - PRODUCT TRENDING ALERTS
+Function - Notify sellers when their product category is trending.
+Why - Encourages timely listing of high demand items.
+Prompt to give - Send notifications to sellers when searches for their listed category spike. Show trending products dashboard with hot categories and price trends.
+
+FEATURE FIFTY-TWO - MULTI-LANGUAGE SUPPORT
+Function - Translate interface into local languages like Yoruba and Pidgin.
+Why - Makes platform accessible to all students regardless of English proficiency.
+Prompt to give - Add language switcher with English, Yoruba, Pidgin, and Igbo options. Translate all interface text and allow product descriptions in multiple languages.
+
+FEATURE FIFTY-THREE - ACCESSIBILITY MODE
+Function - Enhanced features for visually or hearing impaired users.
+Why - Ensures inclusive access for all students.
+Prompt to give - Add high contrast mode, larger text options, screen reader optimization, and audio descriptions for images. Include voice navigation support.
+
+FEATURE FIFTY-FOUR - SELLER STORE CUSTOMIZATION
+Function - Let sellers create branded store pages with custom banners.
+Why - Helps sellers stand out and build brand identity.
+Prompt to give - Enable store page customization with cover photo, color theme, featured products section, and about me description. Show store link for sharing.
+
+FEATURE FIFTY-FIVE - PRODUCT AUTHENTICITY QR CODES
+Function - Generate unique codes for verified products.
+Why - Prevents duplicate listings and confirms item authenticity.
+Prompt to give - Create QR code system that links to product listing and verification status. Buyers can scan to confirm item matches online listing.
+
+FEATURE FIFTY-SIX - SCHEDULED POSTS
+Function - Let sellers schedule listings to go live at optimal times.
+Why - Maximizes visibility during peak shopping hours.
+Prompt to give - Add scheduling feature showing best times to post based on category. Allow sellers to create listings and schedule publication for specific dates and times.
+
+FEATURE FIFTY-SEVEN - BUYBACK PROGRAM
+Function - Platform offers to buy items directly from sellers.
+Why - Provides guaranteed sales option for popular categories.
+Prompt to give - Create buyback option where platform offers instant cash for eligible items. Price based on condition and demand. Items resold through official store.
+
+FEATURE FIFTY-EIGHT - COMMUNITY CHALLENGES
+Function - Monthly competitions for sellers and buyers with prizes.
+Why - Increases engagement and creates excitement.
+Prompt to give - Run monthly challenges like top seller, most reviews given, or eco warrior for secondhand purchases. Display leaderboards and award badges and wallet credit.
+
+FEATURE FIFTY-NINE - PRODUCT GIFTING
+Function - Allow users to purchase items as gifts for others.
+Why - Perfect for birthdays and special occasions.
+Prompt to give - Add gift option at checkout where buyer enters recipient details. Include gift message and option to hide price. Notify recipient with unwrap animation.
+
+FEATURE SIXTY - SOCIAL PROOF NOTIFICATIONS
+Function - Show real time purchase activity from the community.
+Why - Creates urgency and validates platform activity.
+Prompt to give - Display discreet popup notifications showing recent purchases like someone just bought laptop in your area. Include settings to control notification frequency.
+
+FEATURE SIXTY-ONE - EXPERT BUYER GUIDES
+Function - Category specific guides helping buyers make informed choices.
+Why - Educates buyers and reduces post-purchase regrets.
+Prompt to give - Create buying guides for categories like laptops, phones, and textbooks. Include what to check, fair price ranges, and common scams to avoid.
+
+FEATURE SIXTY-TWO - SELLER BADGE LEVELS
+Function - Progressive achievements based on sales milestones.
+Why - Motivates sellers and signals trustworthiness.
+Prompt to give - Implement badge levels from newcomer to super seller based on completed sales, rating, and response time. Show progress to next level on dashboard.
+
+FEATURE SIXTY-THREE - PRICE HISTORY CHART
+Function - Show how prices for similar items have changed over time.
+Why - Helps buyers and sellers make pricing decisions.
+Prompt to give - Display price history graph on product pages showing average selling price for similar items over past months. Include high, low, and trend indicators.
+
+FEATURE SIXTY-FOUR - QUICK PHOTO EDITOR
+Function - Built in tools to enhance product photos before listing.
+Why - Improves listing quality without external apps.
+Prompt to give - Add photo editor with brightness, contrast, crop, and background blur options. Include auto-enhance button for one-tap improvement.
+
+FEATURE SIXTY-FIVE - BUYER PERSONA INSIGHTS
+Function - Show sellers who is viewing their listings demographically.
+Why - Helps sellers target their marketing and pricing.
+Prompt to give - Display anonymous insights about viewers including department trends, view times, and interaction rates. Help sellers understand their audience.
+
+FEATURE SIXTY-SIX - AUTOMATED REPRICING
+Function - Automatically adjust prices based on demand and competition.
+Why - Keeps listings competitive without manual monitoring.
+Prompt to give - Let sellers set minimum price and enable auto-repricing that adjusts based on similar listings and view-to-inquiry ratio. Include notification of price changes.
+
+FEATURE SIXTY-SEVEN - SELLER INSURANCE OPTION
+Function - Optional coverage for high value items during delivery.
+Why - Protects against loss or damage during handoff.
+Prompt to give - Offer optional insurance for items over certain value with small premium. Cover loss or damage with claims process and verification.
+
+FEATURE SIXTY-EIGHT - CAMPUS RADIO INTEGRATION
+Function - Audio ads for featured products on campus radio.
+Why - Cross-promotion to reach students not on the app.
+Prompt to give - Create partnership with campus radio for product spotlight segments. Sellers can opt-in for radio promotion at additional cost with performance tracking.
+
+FEATURE SIXTY-NINE - SMART CATEGORY SUGGESTIONS
+Function - AI suggests best category based on product title and description.
+Why - Improves listing accuracy and discoverability.
+Prompt to give - Analyze listing content and suggest most appropriate categories. Warn sellers if chosen category seems incorrect based on description.
+
+FEATURE SEVENTY - SEASONAL PRICING TIPS
+Function - Advise sellers on best times to sell specific items.
+Why - Maximizes seller success with timing insights.
+Prompt to give - Show tips like textbooks sell best start of semester, fans sell in dry season. Include calendar overlay with optimal selling windows per category.
+
+FEATURE SEVENTY-ONE - BUYER CLUBS
+Function - Interest based groups for collective buying power.
+Why - Creates community and enables group discounts.
+Prompt to give - Create clubs like tech enthusiasts, bookworms, and fashion lovers. Members get exclusive deals and early access to relevant listings.
+
+FEATURE SEVENTY-TWO - PRODUCT EXPIRY REMINDERS
+Function - Alert sellers when listings are about to expire or become stale.
+Why - Keeps marketplace fresh with active listings.
+Prompt to give - Send reminders when listings are 30 days old suggesting refresh, price drop, or renewal. Auto-archive very old listings.
+
+FEATURE SEVENTY-THREE - VOICE COMMAND NAVIGATION
+Function - Navigate app using voice commands.
+Why - Hands-free browsing convenience.
+Prompt to give - Enable voice commands for searching products, opening categories, and accessing features. Display voice command guide for users.
+
+FEATURE SEVENTY-FOUR - DARK WEB MONITORING ALERT
+Function - Warn sellers if their product photos appear on scam sites.
+Why - Protects against image theft for fraudulent listings.
+Prompt to give - Monitor for image reuse and alert sellers if their photos appear on external sites. Include takedown request assistance.
+
+FEATURE SEVENTY-FIVE - CARBON OFFSET OPTION
+Function - Let buyers add small donation for environmental offset.
+Why - Appeals to eco-conscious users and builds positive brand.
+Prompt to give - Add optional carbon offset contribution at checkout. Track total offset achieved by community and display impact dashboard.
+
+FEATURE SEVENTY-SIX - SELLER PORTFOLIO EXPORTS
+Function - Download sales history and reviews as PDF.
+Why - Useful for references and building reputation outside platform.
+Prompt to give - Enable export of seller profile including stats, reviews, and transaction history as shareable PDF document.
+
+FEATURE SEVENTY-SEVEN - PRODUCT REMIX SUGGESTIONS
+Function - Suggest related items to complete a look or set.
+Why - Cross-sells complementary products.
+Prompt to give - On product pages show complete the look or people also bought sections with related items from same or different sellers.
+
+FEATURE SEVENTY-EIGHT - CAMPUS SAFETY SCORE
+Function - Rate transaction safety based on location and time.
+Why - Guides users toward safer transaction choices.
+Prompt to give - Score meetup proposals based on location safety, time of day, and public visibility. Suggest safer alternatives for risky combinations.
+
+FEATURE SEVENTY-NINE - SELLER ABSENCE NOTIFICATIONS
+Function - Tell buyers when seller typically responds.
+Why - Sets expectations and reduces frustration.
+Prompt to give - Show typical response time on seller profile. Display away status when seller hasn't been online recently with expected return.
+
+FEATURE EIGHTY - MICRO-LISTINGS
+Function - Ultra-quick listing creation for simple items.
+Why - Reduces friction for small value items.
+Prompt to give - One-tap listing for items under certain value with just photo and price. Auto-categorize and use standard descriptions.
+
+FEATURE EIGHTY-ONE - COMMUNITY MODERATORS
+Function - Trusted users help moderate content and disputes.
+Why - Scales moderation and empowers community.
+Prompt to give - Recruit verified high-reputation users as volunteer moderators. Give them tools to flag, review, and resolve minor issues with rewards.
+
+FEATURE EIGHTY-TWO - PRODUCT DUPLICATION DETECTOR
+Function - Warn when listing appears to duplicate existing active listing.
+Why - Prevents scammers from copying legitimate listings.
+Prompt to give - Compare new listing photos and text against existing listings. Alert if high similarity detected and verify seller identity.
+
+FEATURE EIGHTY-THREE - INTERACTIVE TUTORIALS
+Function - Guided walkthroughs for new users.
+Why - Improves onboarding and feature discovery.
+Prompt to give - Create step-by-step interactive tutorials for first listing, first purchase, and key features. Track completion and reward participants.
+
+FEATURE EIGHTY-FOUR - DELIVERY TIME ESTIMATES
+Function - Predict how long delivery will take based on locations.
+Why - Sets proper expectations for buyers.
+Prompt to give - Calculate and display estimated delivery time based on seller and buyer locations. Factor in campus traffic patterns and typical seller speed.
+
+FEATURE EIGHTY-FIVE - BULK IMPORT FOR SELLERS
+Function - Upload multiple products via spreadsheet.
+Why - Saves time for sellers with many items.
+Prompt to give - Allow CSV upload with product details including title, description, price, and photo links. Validate and create listings in batch.
+
+FEATURE EIGHTY-SIX - VIRTUAL TRY-ON
+Function - AR preview for fashion and accessory items.
+Why - Reduces returns and increases purchase confidence.
+Prompt to give - Use camera to overlay clothing and accessories on user for virtual try-on. Works for hats, glasses, and simple clothing items.
+
+FEATURE EIGHTY-SEVEN - REPUTATION PORTABILITY
+Function - Allow verified transfer of reputation from other platforms.
+Why - Helps established sellers build trust quickly.
+Prompt to give - Link and verify accounts from other marketplaces to import reviews and ratings. Display verified external reputation on profile.
+
+FEATURE EIGHTY-EIGHT - DYNAMIC CATEGORY ICONS
+Function - Category icons that change based on trending items.
+Why - Makes browsing more engaging and current.
+Prompt to give - Update category thumbnails to show popular items currently listed. Rotate featured products within category icons.
+
+FEATURE EIGHTY-NINE - SELLER COLLABORATION
+Function - Multiple sellers can co-list bundled products.
+Why - Enables creative partnerships and larger deals.
+Prompt to give - Allow two or more sellers to create joint listings splitting the sale. Handle payment distribution and shared communication.
+
+FEATURE NINETY - PRICE NEGOTIATION BOT
+Function - AI handles initial price negotiations automatically.
+Why - Speeds up deals when sellers are unavailable.
+Prompt to give - Let sellers set negotiation rules and AI responds to offers within those parameters. Escalate to seller only for complex negotiations.
+
+FEATURE NINETY-ONE - BUYER CREDIT SCORE
+Function - Internal score based on transaction history.
+Why - Helps sellers assess buyer reliability.
+Prompt to give - Calculate buyer reliability score based on completed purchases, cancellations, and feedback. Display to sellers considering offers.
+
+FEATURE NINETY-TWO - SEASONAL THEMES
+Function - App appearance changes for holidays and events.
+Why - Creates festive atmosphere and engagement.
+Prompt to give - Apply themed colors and decorations for Christmas, Easter, Sallah, and school events. Include themed badges and promotions.
+
+FEATURE NINETY-THREE - PRODUCT EXPIRATION COUNTDOWN
+Function - Show time remaining for perishable or time-sensitive items.
+Why - Creates urgency for items like food or event tickets.
+Prompt to give - Add expiration date field for relevant categories. Display countdown prominently and auto-hide expired listings.
+
+FEATURE NINETY-FOUR - RETURN REQUEST SYSTEM
+Function - Structured process for return requests and resolutions.
+Why - Formalizes dispute resolution and protects both parties.
+Prompt to give - Create return request flow with reason selection, photo evidence, seller response, and mediation option. Track return shipping and refund processing.
+
+FEATURE NINETY-FIVE - SELLER PERFORMANCE ALERTS
+Function - Warn sellers when metrics are dropping.
+Why - Helps sellers maintain good standing.
+Prompt to give - Send alerts when response time increases, ratings drop, or cancellations rise. Include tips for improvement and consequences of poor performance.
+
+FEATURE NINETY-SIX - CAMPUS EMERGENCY ALERTS
+Function - Push urgent campus notifications through the app.
+Why - Positions app as essential campus utility.
+Prompt to give - Partner with campus security for emergency broadcast capability. Include safety tips, emergency contacts, and incident reporting.
+
+FEATURE NINETY-SEVEN - OFFLINE BROWSING
+Function - Cache listings for viewing without internet.
+Why - Useful in areas with poor campus connectivity.
+Prompt to give - Cache recently viewed and saved listings for offline access. Sync when connection restored and queue actions taken offline.
+
+FEATURE NINETY-EIGHT - SMART NOTIFICATION TIMING
+Function - Send notifications when users are most likely to engage.
+Why - Improves notification effectiveness.
+Prompt to give - Learn user activity patterns and deliver notifications during active periods. Reduce notifications during class times and late night.
+
+FEATURE NINETY-NINE - SELLER MILESTONE CELEBRATIONS
+Function - Celebrate seller achievements with animations and badges.
+Why - Motivates sellers and creates shareable moments.
+Prompt to give - Display celebration animation for first sale, tenth sale, and milestone achievements. Allow sellers to share accomplishments to social media.
+
+FEATURE ONE HUNDRED - PREDICTIVE RESTOCKING ALERTS
+Function - Alert sellers when demand increases for items they previously sold.
+Why - Helps sellers capitalize on repeat selling opportunities.
+Prompt to give - Track sold items and notify sellers when searches spike for similar products. Suggest optimal pricing based on current demand.
+
+PROMPT TO SEND TO YOUR AI AGENT FOR ALL FIXES
+
+Fix the following issues in the EKSU Campus Marketplace application. First, update the SendSecretPage component so that when guests click the Create your own link button, instead of redirecting to the homepage which requires authentication, redirect them to a guest-friendly version of the secret messages page where they can create anonymous message links without logging in. Create a new public route for guest secret link creation that does not require authentication. Second, fix the FilterPanel component for mobile view by adding overflow-y-auto and max-h-screen classes to the main container so users can scroll through all filter options on mobile devices. The current space-y-6 container is fixed and users cannot scroll. Third, in the SearchBar component, increase the spacing between the search input field and the voice button by changing the right positioning from right-1 to right-2 and updating the input padding from pr-12 to pr-14 to give more visual breathing room between elements. Fourth, enhance the voice search functionality to properly handle cases where speech recognition is not supported or microphone permission is denied. Add a visible toast notification explaining why voice search is not working when the browser does not support it or when permission is denied. Add a more prominent visual indicator when recording is active such as a pulsing red circle with Recording text overlay. Fifth, for removing payment as middleman, add an option in transaction settings for direct payment between buyers and sellers where the platform only facilitates the connection rather than handling the money. This removes escrow requirement and KYC liability since platform is not processing funds. Create a direct contact mode where verified users can exchange contact information after initial platform connection without mandatory payment through the platform. Update the terms to reflect that platform is not responsible for direct transactions conducted outside the escrow system.
