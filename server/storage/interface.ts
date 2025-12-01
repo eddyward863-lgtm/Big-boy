@@ -126,6 +126,12 @@ import type {
   InsertFlashSale,
   UpdateFlashSale,
   CampusPickupPoint,
+  StudentVerificationRequest,
+  SubmitStudentVerification,
+  UserBadge,
+  BadgeType,
+  ProductAuthentication,
+  SubmitProductAuthentication,
 } from "../../shared/schema";
 
 export interface IStorage {
@@ -777,4 +783,29 @@ export interface IStorage {
   deleteFlashSale(id: string): Promise<void>;
   incrementFlashSaleSold(id: string): Promise<FlashSale | undefined>;
   deactivateExpiredFlashSales(): Promise<void>;
+
+  // Trust & Verification operations
+  submitStudentVerification(userId: string, data: SubmitStudentVerification): Promise<StudentVerificationRequest>;
+  getStudentVerification(userId: string): Promise<StudentVerificationRequest | undefined>;
+  getStudentVerificationById(id: string): Promise<(StudentVerificationRequest & { user: User }) | undefined>;
+  getPendingStudentVerifications(): Promise<(StudentVerificationRequest & { user: User })[]>;
+  approveStudentVerification(id: string, adminId: string, note?: string): Promise<StudentVerificationRequest>;
+  rejectStudentVerification(id: string, adminId: string, reason: string): Promise<StudentVerificationRequest>;
+  
+  // User badges operations
+  getUserBadges(userId: string): Promise<UserBadge[]>;
+  awardBadge(userId: string, badgeType: BadgeType, expiresAt?: Date): Promise<UserBadge>;
+  revokeBadge(userId: string, badgeType: BadgeType): Promise<void>;
+  hasBadge(userId: string, badgeType: BadgeType): Promise<boolean>;
+  
+  // Tier calculation operations
+  recalculateSellerTier(userId: string): Promise<{ tier: string; badgeAwarded?: BadgeType }>;
+  recalculateBuyerTier(userId: string): Promise<{ tier: string; badgeAwarded?: BadgeType }>;
+  
+  // Product authentication operations
+  submitProductAuthentication(productId: string, requesterId: string, data?: SubmitProductAuthentication): Promise<ProductAuthentication>;
+  getProductAuthentication(productId: string): Promise<ProductAuthentication | undefined>;
+  getProductAuthenticationById(id: string): Promise<(ProductAuthentication & { product: Product; requester: User }) | undefined>;
+  getPendingProductAuthentications(): Promise<(ProductAuthentication & { product: Product; requester: User })[]>;
+  updateProductAuthentication(id: string, status: "pending" | "verified" | "rejected", verifierId: string, notes?: string): Promise<ProductAuthentication>;
 }

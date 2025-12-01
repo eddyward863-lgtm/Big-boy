@@ -13,6 +13,7 @@ import { SecretMessagesStorage } from "./social/secret-messages.storage";
 import { MiscStorage } from "./misc/misc.storage";
 import { AdminStorage } from "./admin/admin.storage";
 import { TokensStorage } from "./tokens/tokens.storage";
+import { TrustStorage } from "./trust/trust.storage";
 import { db } from "../db";
 import {
   users,
@@ -151,6 +152,13 @@ import {
   type FlashSale,
   type InsertFlashSale,
   type UpdateFlashSale,
+  type StudentVerificationRequest,
+  type SubmitStudentVerification,
+  type UserBadge,
+  type BadgeType,
+  type ProductAuthentication,
+  type SubmitProductAuthentication,
+  type Product,
 } from "../../shared/schema";
 import { flashSalesMethods } from "./products/flash-sales.storage";
 import { eq, and, desc, gt, lt, sql } from "drizzle-orm";
@@ -170,6 +178,7 @@ export class DatabaseStorage implements IStorage {
   private miscStorage = new MiscStorage();
   private adminStorage = new AdminStorage();
   private tokensStorage = new TokensStorage();
+  private trustStorage = new TrustStorage();
 
   // ==================== USER OPERATIONS ====================
   async getUser(id: string) { return this.usersStorage.getUser(id); }
@@ -1034,6 +1043,65 @@ export class DatabaseStorage implements IStorage {
   async resetPinAttempts(userId: string): Promise<void> { }
   async lockPin(userId: string, lockUntil: Date): Promise<void> { }
   async isUserPinLocked(userId: string): Promise<boolean> { return false; }
+
+  // ==================== TRUST & VERIFICATION OPERATIONS ====================
+  async submitStudentVerification(userId: string, data: SubmitStudentVerification): Promise<StudentVerificationRequest> {
+    return this.trustStorage.submitStudentVerification(userId, data);
+  }
+  async getStudentVerification(userId: string): Promise<StudentVerificationRequest | undefined> {
+    return this.trustStorage.getStudentVerification(userId);
+  }
+  async getStudentVerificationById(id: string): Promise<(StudentVerificationRequest & { user: User }) | undefined> {
+    return this.trustStorage.getStudentVerificationById(id);
+  }
+  async getPendingStudentVerifications(): Promise<(StudentVerificationRequest & { user: User })[]> {
+    return this.trustStorage.getPendingStudentVerifications();
+  }
+  async approveStudentVerification(id: string, adminId: string, note?: string): Promise<StudentVerificationRequest> {
+    return this.trustStorage.approveStudentVerification(id, adminId, note);
+  }
+  async rejectStudentVerification(id: string, adminId: string, reason: string): Promise<StudentVerificationRequest> {
+    return this.trustStorage.rejectStudentVerification(id, adminId, reason);
+  }
+
+  // User badges operations
+  async getUserBadges(userId: string): Promise<UserBadge[]> {
+    return this.trustStorage.getUserBadges(userId);
+  }
+  async awardBadge(userId: string, badgeType: BadgeType, expiresAt?: Date): Promise<UserBadge> {
+    return this.trustStorage.awardBadge(userId, badgeType, expiresAt);
+  }
+  async revokeBadge(userId: string, badgeType: BadgeType): Promise<void> {
+    return this.trustStorage.revokeBadge(userId, badgeType);
+  }
+  async hasBadge(userId: string, badgeType: BadgeType): Promise<boolean> {
+    return this.trustStorage.hasBadge(userId, badgeType);
+  }
+
+  // Tier calculation operations
+  async recalculateSellerTier(userId: string): Promise<{ tier: string; badgeAwarded?: BadgeType }> {
+    return this.trustStorage.recalculateSellerTier(userId);
+  }
+  async recalculateBuyerTier(userId: string): Promise<{ tier: string; badgeAwarded?: BadgeType }> {
+    return this.trustStorage.recalculateBuyerTier(userId);
+  }
+
+  // Product authentication operations
+  async submitProductAuthentication(productId: string, requesterId: string, data?: SubmitProductAuthentication): Promise<ProductAuthentication> {
+    return this.trustStorage.submitProductAuthentication(productId, requesterId, data);
+  }
+  async getProductAuthentication(productId: string): Promise<ProductAuthentication | undefined> {
+    return this.trustStorage.getProductAuthentication(productId);
+  }
+  async getProductAuthenticationById(id: string): Promise<(ProductAuthentication & { product: Product; requester: User }) | undefined> {
+    return this.trustStorage.getProductAuthenticationById(id);
+  }
+  async getPendingProductAuthentications(): Promise<(ProductAuthentication & { product: Product; requester: User })[]> {
+    return this.trustStorage.getPendingProductAuthentications();
+  }
+  async updateProductAuthentication(id: string, status: "pending" | "verified" | "rejected", verifierId: string, notes?: string): Promise<ProductAuthentication> {
+    return this.trustStorage.updateProductAuthentication(id, status, verifierId, notes);
+  }
 }
 
 export const storage = new DatabaseStorage();

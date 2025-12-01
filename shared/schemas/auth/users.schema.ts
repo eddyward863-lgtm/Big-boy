@@ -68,6 +68,11 @@ export const users = pgTable("users", {
   vacationMode: boolean("vacation_mode").default(false),
   vacationEndDate: timestamp("vacation_end_date"),
   vacationMessage: text("vacation_message"),
+  sellerTier: varchar("seller_tier", { length: 20 }).default("none"),
+  buyerTier: varchar("buyer_tier", { length: 20 }).default("none"),
+  lifetimeSalesValue: decimal("lifetime_sales_value", { precision: 15, scale: 2 }).default("0"),
+  completedOrdersCount: integer("completed_orders_count").default(0),
+  isStudentVerified: boolean("is_student_verified").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

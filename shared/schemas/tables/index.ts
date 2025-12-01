@@ -63,3 +63,6 @@ export * from '../rewards';
 
 // Tokens domain - depends on auth/users (Campus Tokens for games/gifting)
 export * from '../tokens';
+
+// Trust domain - depends on auth/users, products
+export * from '../trust';
