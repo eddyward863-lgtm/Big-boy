@@ -85,6 +85,9 @@ export class SocialStorage {
   }
 
   async createSocialPost(post: { authorId: string; content: string; images?: string[]; videos?: string[] }): Promise<SocialPost> {
+    const hashtags = this.extractHashtags(post.content);
+    const mentionedUserIds = this.extractMentions(post.content);
+    
     const [created] = await db
       .insert(socialPosts)
       .values({
@@ -92,9 +95,25 @@ export class SocialStorage {
         content: post.content,
         images: post.images || [],
         videos: post.videos || [],
+        hashtags,
+        mentionedUserIds,
       })
       .returning();
     return created;
+  }
+
+  private extractHashtags(content: string): string[] {
+    if (!content) return [];
+    const matches = content.match(/#(\w+)/g);
+    if (!matches) return [];
+    return [...new Set(matches.map(tag => tag.slice(1).toLowerCase()))];
+  }
+
+  private extractMentions(content: string): string[] {
+    if (!content) return [];
+    const matches = content.match(/@(\w+)/g);
+    if (!matches) return [];
+    return [...new Set(matches.map(mention => mention.slice(1)))];
   }
 
   async getSocialPost(id: string): Promise<(SocialPost & { author: User }) | undefined> {
@@ -326,7 +345,7 @@ export class SocialStorage {
       }));
   }
 
-  async getSocialPostsWithAlgorithm(options?: { userId?: string; feedType?: 'for_you' | 'following'; userLat?: number; userLng?: number }): Promise<(SocialPost & { author: User; isLiked?: boolean; isFollowingAuthor?: boolean; isReposted?: boolean; engagementScore?: string; authorDistance?: number | null })[]> {
+  async getSocialPostsWithAlgorithm(options?: { userId?: string; feedType?: 'for_you' | 'following'; userLat?: number; userLng?: number; hashtag?: string }): Promise<(SocialPost & { author: User; isLiked?: boolean; isFollowingAuthor?: boolean; isReposted?: boolean; engagementScore?: string; authorDistance?: number | null })[]> {
     const feedType = options?.feedType || 'for_you';
     
     const EKSU_LAT = 7.6451;
@@ -350,6 +369,24 @@ export class SocialStorage {
     }
     
     const results = await query.orderBy(desc(socialPosts.createdAt)).limit(100);
+    
+    let filteredResults = results;
+    if (options?.hashtag) {
+      const hashtagLower = options.hashtag.toLowerCase();
+      filteredResults = results.filter(r => {
+        if (!r.social_posts) return false;
+        if (r.social_posts.hashtags && Array.isArray(r.social_posts.hashtags)) {
+          return r.social_posts.hashtags.some(tag => tag.toLowerCase() === hashtagLower);
+        }
+        if (r.social_posts.content) {
+          const contentHashtags = r.social_posts.content.match(/#(\w+)/g);
+          if (contentHashtags) {
+            return contentHashtags.some(tag => tag.slice(1).toLowerCase() === hashtagLower);
+          }
+        }
+        return false;
+      });
+    }
 
     let likedPostIds: string[] = [];
     let repostedPostIds: string[] = [];
@@ -379,7 +416,7 @@ export class SocialStorage {
       return R * c;
     };
 
-    const postsWithDistance = results
+    const postsWithDistance = filteredResults
       .filter(r => r.social_posts && r.users)
       .filter(r => {
         if (feedType === 'following' && options?.userId) {

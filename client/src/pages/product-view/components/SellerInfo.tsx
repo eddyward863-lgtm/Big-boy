@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { 
   Star, Shield, UserPlus, UserCheck, CheckCircle, 
-  Clock, ShoppingBag, Calendar, CircleDot 
+  Clock, ShoppingBag, Calendar, CircleDot, ExternalLink 
 } from "lucide-react";
 import { formatJoinDate, formatOnlineStatus, formatResponseTime, getSellerInitials, getSellerDisplayName } from "../utils";
 import type { SellerInfoProps } from "../types";
@@ -30,10 +30,11 @@ export function SellerInfo({
         <div className="flex items-start gap-4">
           <button
             onClick={onNavigateToProfile}
-            className="relative group hover-elevate active-elevate-2 rounded-full transition-all"
+            className="relative group hover-elevate active-elevate-2 rounded-full transition-all cursor-pointer"
             data-testid="button-seller-avatar"
+            type="button"
           >
-            <Avatar className="h-16 w-16 border-2 border-background">
+            <Avatar className="h-16 w-16 border-2 border-background ring-2 ring-transparent group-hover:ring-primary/20 transition-all">
               <AvatarImage src={product.seller?.profileImageUrl || undefined} />
               <AvatarFallback className="text-lg">{sellerInitials}</AvatarFallback>
             </Avatar>
@@ -49,8 +50,9 @@ export function SellerInfo({
             <div className="flex items-center gap-2 flex-wrap">
               <button 
                 onClick={onNavigateToProfile}
-                className="font-semibold text-lg truncate hover:underline"
+                className="font-semibold text-lg truncate hover:underline cursor-pointer text-left"
                 data-testid="text-seller-name"
+                type="button"
               >
                 {sellerDisplayName}
               </button>
@@ -163,10 +165,20 @@ export function SellerInfo({
           </div>
         </div>
 
-        <div className="mt-4 text-center">
+        <div className="mt-4 flex items-center justify-between gap-4">
           <span className="text-sm text-muted-foreground" data-testid="text-seller-follower-count">
             <span className="font-semibold text-foreground">{followStats?.followerCount || 0}</span> followers
           </span>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={onNavigateToProfile}
+            className="cursor-pointer"
+            data-testid="button-view-seller-profile"
+          >
+            <ExternalLink className="h-4 w-4 mr-1" />
+            View Profile
+          </Button>
         </div>
       </CardContent>
     </Card>

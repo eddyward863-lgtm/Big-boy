@@ -1,3 +1,5 @@
+import { X, Hash } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   SearchHeader,
   EnhancedTrendingSection,
@@ -69,6 +71,8 @@ export default function ThePlugPage() {
     isOverLimit,
     charCountColor,
     deletePostMutation,
+    hashtagFilter,
+    clearHashtagFilter,
   } = usePlugFeed();
 
   return (
@@ -76,7 +80,26 @@ export default function ThePlugPage() {
       <div className="container mx-auto px-0 sm:px-4 max-w-xl">
         <SearchHeader />
         <EnhancedTrendingSection />
-        <CategoryTabs activeTab={activeTab} onTabChange={handleTabChange} />
+        
+        {hashtagFilter ? (
+          <div className="px-4 py-3 bg-card border-b flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Hash className="h-5 w-5 text-primary" />
+              <span className="font-semibold text-lg">#{hashtagFilter}</span>
+            </div>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              onClick={clearHashtagFilter}
+              data-testid="button-clear-hashtag-filter"
+            >
+              <X className="h-4 w-4 mr-1" />
+              Clear
+            </Button>
+          </div>
+        ) : (
+          <CategoryTabs activeTab={activeTab} onTabChange={handleTabChange} />
+        )}
 
         <FeedList
           posts={posts}

@@ -448,6 +448,7 @@ export function registerSocialRoutes(app: Express) {
       const feedTypeParam = req.query.type as string;
       const userLat = req.query.lat ? parseFloat(req.query.lat as string) : undefined;
       const userLng = req.query.lng ? parseFloat(req.query.lng as string) : undefined;
+      const hashtag = req.query.hashtag as string | undefined;
       
       if (feedTypeParam === 'bookmarks') {
         if (!userId) {
@@ -483,7 +484,8 @@ export function registerSocialRoutes(app: Express) {
         userId: userId || undefined,
         feedType: feedType as 'for_you' | 'following',
         userLat: userLat && !isNaN(userLat) ? userLat : undefined,
-        userLng: userLng && !isNaN(userLng) ? userLng : undefined
+        userLng: userLng && !isNaN(userLng) ? userLng : undefined,
+        hashtag: hashtag || undefined
       });
       
       if (userId) {

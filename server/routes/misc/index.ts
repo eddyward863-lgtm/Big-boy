@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { z } from "zod";
+import { WebSocket } from "ws";
 import { storage } from "../../storage";
 import { isAuthenticated } from "../../auth";
 import { getChatbotResponseWithHandoff, checkForPaymentScam, type ChatMessage } from "../../chatbot";
@@ -20,7 +21,73 @@ import {
 import {
   getUserId,
   isAdminUser,
+  createAndBroadcastNotification,
+  getWsConnections,
 } from "../common";
+
+async function broadcastAnnouncementAsDM(announcementTitle: string, announcementContent: string): Promise<number> {
+  const systemUserId = process.env.SYSTEM_USER_ID;
+  if (!systemUserId) {
+    console.error("SYSTEM_USER_ID not configured - cannot broadcast announcement DMs");
+    return 0;
+  }
+
+  try {
+    const allUsers = await storage.getAllUsers();
+    const activeUsers = allUsers.filter(user => 
+      user.id !== systemUserId && 
+      !user.isBanned && 
+      user.isActive !== false
+    );
+
+    const dmContent = `📢 **Campus Update**\n\n**${announcementTitle}**\n\n${announcementContent}\n\n---\n_This is an official announcement from Campus Hub. You can view all announcements in the Announcements section._`;
+
+    let sentCount = 0;
+    const wsConnections = getWsConnections();
+
+    for (const user of activeUsers) {
+      try {
+        const message = await storage.createMessage({
+          senderId: systemUserId,
+          receiverId: user.id,
+          content: dmContent,
+        });
+
+        const userConnections = wsConnections.get(user.id);
+        if (userConnections) {
+          const wsMessage = JSON.stringify({
+            type: "new_message",
+            message,
+          });
+          userConnections.forEach(ws => {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(wsMessage);
+            }
+          });
+        }
+
+        await createAndBroadcastNotification({
+          userId: user.id,
+          type: "message",
+          title: "New Announcement from Campus Hub",
+          message: announcementTitle.substring(0, 80) + (announcementTitle.length > 80 ? "..." : ""),
+          link: `/messages?user=${systemUserId}`,
+          relatedUserId: systemUserId,
+        });
+
+        sentCount++;
+      } catch (userError) {
+        console.error(`Failed to send announcement DM to user ${user.id}:`, userError);
+      }
+    }
+
+    console.log(`Announcement broadcast complete: sent ${sentCount}/${activeUsers.length} DMs`);
+    return sentCount;
+  } catch (error) {
+    console.error("Error broadcasting announcement DMs:", error);
+    return 0;
+  }
+}
 
 const chatbotRequestSchema = z.object({
   message: z.string().min(1).max(2000),
@@ -729,6 +796,21 @@ export function registerMiscRoutes(app: Express) {
         ...validationResult.data,
         authorId: userId,
       });
+
+      const shouldBroadcast = req.body.broadcastToDm !== false;
+      if (shouldBroadcast && announcement.isActive) {
+        setImmediate(async () => {
+          try {
+            const sentCount = await broadcastAnnouncementAsDM(
+              announcement.title,
+              announcement.content
+            );
+            console.log(`Announcement "${announcement.title}" broadcast to ${sentCount} users`);
+          } catch (broadcastError) {
+            console.error("Error broadcasting announcement:", broadcastError);
+          }
+        });
+      }
 
       res.status(201).json(announcement);
     } catch (error) {

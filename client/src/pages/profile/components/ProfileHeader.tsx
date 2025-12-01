@@ -236,7 +236,7 @@ export function ProfileHeader({
             )}
           </div>
           
-          <ProfileStats followStats={followStats} shouldHide={shouldHideFollowStats} />
+          <ProfileStats followStats={followStats} userId={user.id} shouldHide={shouldHideFollowStats} />
         </motion.div>
       </div>
     </div>

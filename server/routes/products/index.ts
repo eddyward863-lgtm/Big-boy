@@ -138,27 +138,40 @@ router.get("/products/:id", async (req: any, res) => {
       viewerId = `guest_${crypto.createHash('sha256').update(combined).digest('hex').substring(0, 32)}`;
     }
     
-    try {
-      await storage.recordUniqueProductView(req.params.id, viewerId);
-    } catch (viewError) {
+    const [sellerSettings, followStats] = await Promise.all([
+      storage.getOrCreateUserSettings(product.sellerId).then(settings => {
+        const s = settings as any;
+        if (s.locationVisible) {
+          return {
+            latitude: s.latitude,
+            longitude: s.longitude,
+            locationVisible: s.locationVisible,
+          };
+        }
+        return null;
+      }).catch(err => {
+        console.error("Error fetching seller settings:", err);
+        return null;
+      }),
+      Promise.all([
+        storage.getFollowerCount(product.sellerId),
+        storage.getFollowingCount(product.sellerId),
+        userId ? storage.isFollowing(userId, product.sellerId) : Promise.resolve(false),
+      ]).then(([followerCount, followingCount, isFollowing]) => ({
+        followerCount,
+        followingCount,
+        isFollowing,
+      })).catch(err => {
+        console.error("Error fetching follow stats:", err);
+        return { followerCount: 0, followingCount: 0, isFollowing: false };
+      }),
+    ]);
+    
+    storage.recordUniqueProductView(req.params.id, viewerId).catch(viewError => {
       console.error("Error recording product view:", viewError);
-    }
+    });
     
-    let sellerSettings = null;
-    try {
-      const settings = await storage.getOrCreateUserSettings(product.sellerId) as any;
-      if (settings.locationVisible) {
-        sellerSettings = {
-          latitude: settings.latitude,
-          longitude: settings.longitude,
-          locationVisible: settings.locationVisible,
-        };
-      }
-    } catch (err) {
-      console.error("Error fetching seller settings:", err);
-    }
-    
-    res.json({ ...product, sellerSettings });
+    res.json({ ...product, sellerSettings, followStats });
   } catch (error) {
     console.error("Error fetching product:", error);
     res.status(500).json({ message: "Failed to fetch product" });

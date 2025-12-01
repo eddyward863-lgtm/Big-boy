@@ -7,14 +7,21 @@ import { getDistanceDisplay } from "@/lib/distance";
 import type { Watchlist, UserSettings } from "@shared/schema";
 import type { ProductWithSellerSettings, FollowStats } from "../types";
 
+type ProductResponse = ProductWithSellerSettings & {
+  followStats?: FollowStats;
+};
+
 export function useProductData(productId: string) {
   const { user, isAuthenticated } = useAuth();
   const { addToCart, isAddingToCart, cartItems } = useCart();
   const { toast } = useToast();
 
-  const { data: product, isLoading } = useQuery<ProductWithSellerSettings>({
+  const { data: productData, isLoading } = useQuery<ProductResponse>({
     queryKey: ["/api/products", productId],
   });
+
+  const product = productData ? { ...productData } : undefined;
+  const followStatsFromProduct = productData?.followStats;
 
   const { data: wishlistItems = [] } = useQuery<Watchlist[]>({
     queryKey: ["/api/watchlist"],
@@ -26,10 +33,7 @@ export function useProductData(productId: string) {
     enabled: isAuthenticated,
   });
 
-  const { data: followStats } = useQuery<FollowStats>({
-    queryKey: ["/api/users", product?.sellerId, "follow-stats"],
-    enabled: !!product?.sellerId,
-  });
+  const followStats = followStatsFromProduct;
 
   const distanceDisplay = isAuthenticated && 
     (userSettings as any)?.locationVisible && 

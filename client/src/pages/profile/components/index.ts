@@ -4,6 +4,7 @@ export { ProfileStats } from "./ProfileStats";
 export { ProfileActionButtons } from "./ProfileActionButtons";
 export { EditProfileForm } from "./EditProfileForm";
 export { FollowButton } from "./FollowButton";
+export { FollowersDialog } from "./FollowersDialog";
 export { BlockUserDialog } from "./BlockUserDialog";
 export { ReportUserDialog } from "./ReportUserDialog";
 export { RoleSwitcher } from "./RoleSwitcher";

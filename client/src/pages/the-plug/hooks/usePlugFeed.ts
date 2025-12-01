@@ -14,12 +14,19 @@ export function usePlugFeed() {
   const [, setLocation] = useLocation();
   const searchString = useSearch();
 
-  const initialTab = useMemo(() => {
+  const { initialTab, hashtagFilter } = useMemo(() => {
     const params = new URLSearchParams(searchString);
     const tab = params.get("tab");
-    if (tab === "bookmarks") return "bookmarks" as FeedTab;
-    if (tab === "following") return "following" as FeedTab;
-    return "for_you" as FeedTab;
+    const hashtag = params.get("hashtag");
+    
+    let feedTab: FeedTab = "for_you";
+    if (tab === "bookmarks") feedTab = "bookmarks";
+    else if (tab === "following") feedTab = "following";
+    
+    return { 
+      initialTab: feedTab, 
+      hashtagFilter: hashtag || null 
+    };
   }, [searchString]);
 
   const [activeTab, setActiveTab] = useState<FeedTab>(initialTab);
@@ -78,8 +85,14 @@ export function usePlugFeed() {
   }, [setLocation]);
 
   const { data: posts, isLoading } = useQuery<PostWithAuthor[]>({
-    queryKey: ["/api/feed", { type: activeTab }],
+    queryKey: hashtagFilter 
+      ? ["/api/feed", { type: activeTab, hashtag: hashtagFilter }]
+      : ["/api/feed", { type: activeTab }],
   });
+
+  const clearHashtagFilter = useCallback(() => {
+    setLocation("/the-plug");
+  }, [setLocation]);
 
   const { data: sponsoredAds = [] } = useQuery<SponsoredAd[]>({
     queryKey: ["/api/ads/active", { type: "plug" }],
@@ -265,6 +278,6 @@ export function usePlugFeed() {
     fileInputRef, viewedPostsRef, createPostMutation, likeMutation, repostMutation, commentMutation, deletePostMutation,
     followMutation, bookmarkMutation, handleMediaUpload, removeMedia, handleCreatePost, handleSaveDraft, handleLoadDraft,
     handleDeleteDraft, handleShare, copyPostLink, isPostLiked, isPostReposted, isPostBookmarked, trackPostView, isUserFollowed,
-    charCount, isOverLimit, charCountColor,
+    charCount, isOverLimit, charCountColor, hashtagFilter, clearHashtagFilter,
   };
 }
