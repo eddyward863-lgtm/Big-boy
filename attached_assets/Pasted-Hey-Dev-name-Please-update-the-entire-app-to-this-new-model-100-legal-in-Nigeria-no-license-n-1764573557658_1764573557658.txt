@@ -1,0 +1,48 @@
+Hey [Dev name],
+
+Please update the entire app to this new model (100% legal in Nigeria, no license needed):
+
+1. Remove ALL real-money betting completely  
+   → Delete every page/screen that lets users bet Naira against each other on our games  
+   → No more “stake ₦500 to play” or “winner takes pot”
+
+2. Replace with Token System (like TikTok Coins)  
+   → Rename wallet to “Plug Tokens” or “Campus Tokens”  
+   → Users deposit real ₦ via Squad/Paystack → instantly convert to tokens  
+   → Example: ₦100 = 1,000 tokens (you decide rate)  
+   → All multiplayer games now cost tokens to join (e.g., 200 tokens per game)  
+   → Winners win tokens only (no real ₦ payout during game)
+
+3. Add Gifting Feature (this is the new money maker)  
+   → Users can buy gift icons (rose, lion, car, etc.) with tokens  
+   → Send gifts to streamers, top players, or sellers  
+   → You take 30% platform fee, creator gets 70% of the tokens  
+   → Example: 1,000-token gift → creator gets 700 tokens, we keep 300
+
+4. Monthly Creator Cashout  
+   → Creators with 50,000+ tokens can request cashout  
+   → Every 1st–5th of the month, pay them manually to bank account  
+   → Convert their tokens → ₦ at the same rate (₦100 = 1,000 tokens)  
+   → Pay after deducting our 30% fee
+
+5. Marketplace = Jiji Style (no checkout)  
+   → Remove “Buy Now” or any payment button  
+   → Only show item + price + seller WhatsApp/phone  
+   → Buyers and sellers chat outside the app and settle cash/meet-up themselves  
+   → We just connect them (zero payment processing = zero license needed)
+
+6. Airtime & Data Sales (keep this!)  
+   → Users spend tokens to buy airtime/data  
+   → Use Inlomax API (already funded wallet) → deliver instantly  
+   → We keep markup as profit
+
+7. Tax & Compliance (add these pages)  
+   → Add Terms of Service page with this exact text:  
+     “Tokens are digital items with no cash value except when redeemed monthly by verified creators. All cashouts are subject to 7.5% VAT and 5% WHT where applicable. Platform acts only as a facilitator for marketplace connections.”
+
+That’s it.  
+This exact model is used by 2025 campus apps making ₦1M–₦5M/month with zero regulatory issues.
+
+Launch this version first — we add real-money payouts later only after CAC and proper licenses.
+
+Let me know when you finish so we can test with 10 users. Thanks!
