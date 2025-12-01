@@ -141,7 +141,7 @@ export default function Profile() {
   }, [displayUser?.coverImageUrl]);
 
   useEffect(() => {
-    if (!authLoading && !currentUser) {
+    if (!authLoading && !currentUser && !urlUserId) {
       toast({
         title: "Unauthorized",
         description: "You are logged out. Logging in again...",
@@ -151,7 +151,7 @@ export default function Profile() {
         window.location.href = "/api/login";
       }, 500);
     }
-  }, [authLoading, currentUser, toast]);
+  }, [authLoading, currentUser, urlUserId, toast]);
 
   useEffect(() => {
     return () => {

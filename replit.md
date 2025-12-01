@@ -14,6 +14,16 @@ Do not make changes to the file `Y`.
 
 ## Recent Changes (December 2025)
 
+- **Critical Bug Fixes (Dec 1)**:
+  - Fixed "failed to create comment" error by removing email verification requirement from social post comments endpoint
+  - Fixed profile loading for viewing other users' profiles (query enabled condition corrected)
+  - Fixed unauthorized redirect to not trigger when viewing other users' profiles
+  - Added Home button to library index page for easier navigation back to main page
+  - Expanded EKSU campus locations: Added Satellite, Faculty of Engineering, Faculty of Science, Faculty of Arts, Faculty of Management Sciences
+  - Improved ChatBot mobile positioning to stay above bottom navigation bar
+  - Confessions are now auto-approved by default (status set to "approved" on creation)
+  - 70+ product categories already seeded in database
+
 - **Novel Library "My Novels" Feature (Dec 1)**:
   - Added My Novels page at /library/my-novels for authors to manage their created stories
   - Backend API endpoints: GET /api/library/my-novels, POST /api/library/novels, PUT /api/library/novels/:id, DELETE /api/library/novels/:id

@@ -22,6 +22,7 @@ import {
   BookMarked,
   Library,
   PenLine,
+  Home,
 } from "lucide-react";
 import {
   useFeaturedNovels,
@@ -69,6 +70,11 @@ export default function LibraryPage() {
       <div className="container max-w-7xl mx-auto px-4 py-6">
         <div className="flex items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3">
+            <Link href="/">
+              <Button variant="ghost" size="icon" data-testid="button-back-home">
+                <Home className="h-5 w-5" />
+              </Button>
+            </Link>
             <Library className="h-8 w-8 text-primary" />
             <div>
               <h1 className="text-2xl font-bold">Novel Library</h1>

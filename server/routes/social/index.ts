@@ -178,7 +178,7 @@ export function registerSocialRoutes(app: Express) {
   });
 
   // Add a comment to a post
-  app.post("/api/social-posts/:id/comments", isAuthenticated, requireEmailVerified, async (req: any, res) => {
+  app.post("/api/social-posts/:id/comments", isAuthenticated, async (req: any, res) => {
     try {
       const userId = getUserId(req);
       if (!userId) {

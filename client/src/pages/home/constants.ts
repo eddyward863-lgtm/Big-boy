@@ -4,11 +4,16 @@ import type { LocationOption, SortOption, RatingOption } from "./types";
 export const EKSU_LOCATIONS: LocationOption[] = [
   { value: "all", label: "All Locations" },
   { value: "school_gate", label: "School Gate" },
-  { value: "town", label: "Town" },
-  { value: "yemkem", label: "Yemkem" },
-  { value: "iworoko", label: "Iworoko" },
-  { value: "phase2", label: "Phase2" },
   { value: "osekita", label: "Osekita" },
+  { value: "yemkem", label: "Yemkem" },
+  { value: "satellite", label: "Satellite" },
+  { value: "phase2", label: "Phase 2" },
+  { value: "iworoko", label: "Iworoko" },
+  { value: "town", label: "Town (Ado-Ekiti)" },
+  { value: "engineering", label: "Faculty of Engineering" },
+  { value: "science", label: "Faculty of Science" },
+  { value: "arts", label: "Faculty of Arts" },
+  { value: "management", label: "Faculty of Management Sciences" },
 ];
 
 export const BROKE_STUDENT_MAX_PRICE = 10000;
