@@ -147,7 +147,11 @@ import {
   type ResellerWithdrawal,
   type RewardPoints,
   type RewardTransaction,
+  type FlashSale,
+  type InsertFlashSale,
+  type UpdateFlashSale,
 } from "../../shared/schema";
+import { flashSalesMethods } from "./products/flash-sales.storage";
 import { eq, and, desc, gt, lt, sql } from "drizzle-orm";
 
 export class DatabaseStorage implements IStorage {
@@ -758,6 +762,9 @@ export class DatabaseStorage implements IStorage {
   async markPasswordResetTokenUsed(token: string) { return this.miscStorage.markPasswordResetTokenUsed(token); }
   async deleteExpiredPasswordResetTokens(): Promise<void> { }
   async getWishlistWithProducts(userId: string): Promise<(Watchlist & { product: Product & { seller: User } })[]> { return []; }
+  async getSellerReviews(sellerId: string) { return this.miscStorage.getSellerReviews(sellerId); }
+  async getSellerProductInquiries(sellerId: string, limit?: number) { return this.messagesStorage.getSellerProductInquiries(sellerId, limit); }
+  async getSellerOrders(sellerId: string) { return this.walletStorage.getSellerOrders(sellerId); }
 
   // ==================== ADMIN OPERATIONS ====================
   async getAllPlatformSettings() { return this.adminStorage.getAllPlatformSettings(); }
@@ -901,6 +908,35 @@ export class DatabaseStorage implements IStorage {
   }
   async bonusTokens(userId: string, amount: number, reason: string) {
     return this.tokensStorage.bonusTokens(userId, amount, reason);
+  }
+
+  // ==================== FLASH SALES OPERATIONS ====================
+  async createFlashSale(data: InsertFlashSale): Promise<FlashSale> {
+    return flashSalesMethods.createFlashSale(data);
+  }
+  async getFlashSale(id: string) {
+    return flashSalesMethods.getFlashSale(id);
+  }
+  async getActiveFlashSales() {
+    return flashSalesMethods.getActiveFlashSales();
+  }
+  async getUpcomingFlashSales() {
+    return flashSalesMethods.getUpcomingFlashSales();
+  }
+  async getAllFlashSales() {
+    return flashSalesMethods.getAllFlashSales();
+  }
+  async updateFlashSale(id: string, data: UpdateFlashSale) {
+    return flashSalesMethods.updateFlashSale(id, data);
+  }
+  async deleteFlashSale(id: string): Promise<void> {
+    return flashSalesMethods.deleteFlashSale(id);
+  }
+  async incrementFlashSaleSold(id: string) {
+    return flashSalesMethods.incrementFlashSaleSold(id);
+  }
+  async deactivateExpiredFlashSales(): Promise<void> {
+    return flashSalesMethods.deactivateExpiredFlashSales();
   }
 }
 

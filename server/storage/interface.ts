@@ -122,6 +122,9 @@ import type {
   ResellerWithdrawal,
   RewardPoints,
   RewardTransaction,
+  FlashSale,
+  InsertFlashSale,
+  UpdateFlashSale,
 } from "../../shared/schema";
 
 export interface IStorage {
@@ -742,4 +745,15 @@ export interface IStorage {
   resetPinAttempts(userId: string): Promise<void>;
   lockPin(userId: string, lockUntil: Date): Promise<void>;
   isUserPinLocked(userId: string): Promise<boolean>;
+
+  // Flash Sales operations
+  createFlashSale(data: InsertFlashSale): Promise<FlashSale>;
+  getFlashSale(id: string): Promise<(FlashSale & { product: Product & { seller: User } }) | undefined>;
+  getActiveFlashSales(): Promise<(FlashSale & { product: Product & { seller: User } })[]>;
+  getUpcomingFlashSales(): Promise<(FlashSale & { product: Product & { seller: User } })[]>;
+  getAllFlashSales(): Promise<(FlashSale & { product: Product & { seller: User } })[]>;
+  updateFlashSale(id: string, data: UpdateFlashSale): Promise<FlashSale | undefined>;
+  deleteFlashSale(id: string): Promise<void>;
+  incrementFlashSaleSold(id: string): Promise<FlashSale | undefined>;
+  deactivateExpiredFlashSales(): Promise<void>;
 }

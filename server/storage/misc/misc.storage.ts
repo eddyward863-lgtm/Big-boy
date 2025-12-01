@@ -516,4 +516,42 @@ export class MiscStorage {
       .set({ isUsed: true })
       .where(eq(passwordResetTokens.token, token));
   }
+
+  async getSellerReviews(sellerId: string): Promise<Review[]> {
+    const sellerProducts = await db
+      .select({ id: products.id })
+      .from(products)
+      .where(eq(products.sellerId, sellerId));
+    
+    if (sellerProducts.length === 0) return [];
+    
+    const productIds = sellerProducts.map(p => p.id);
+    
+    const allReviews: Review[] = [];
+    for (const productId of productIds) {
+      const productReviews = await db
+        .select()
+        .from(reviews)
+        .where(eq(reviews.productId, productId))
+        .orderBy(desc(reviews.createdAt));
+      allReviews.push(...productReviews);
+    }
+    
+    const userReviews = await db
+      .select()
+      .from(reviews)
+      .where(eq(reviews.reviewedUserId, sellerId))
+      .orderBy(desc(reviews.createdAt));
+    
+    allReviews.push(...userReviews);
+    
+    const uniqueReviews = allReviews.reduce((acc, review) => {
+      if (!acc.find(r => r.id === review.id)) {
+        acc.push(review);
+      }
+      return acc;
+    }, [] as Review[]);
+    
+    return uniqueReviews;
+  }
 }

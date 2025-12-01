@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, Eye, ShoppingCart, Loader2, User, Heart, ImageOff } from "lucide-react";
+import { MapPin, Eye, ShoppingCart, Loader2, User, Heart, ImageOff, School } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -14,6 +14,7 @@ import { useState } from "react";
 import { SellerLocationBadge, DistanceBadge } from "@/components/features/LocationBadge";
 import { getSellerLocationName } from "@/lib/geolocation";
 import { VerificationBadge, getUserBadgeType } from "@/components/features/VerificationBadge";
+import { getDistanceInKm, EKSU_CAMPUS, isNearCampus } from "@/lib/distance";
 
 interface SellerSettings {
   latitude: string | null;
@@ -71,6 +72,18 @@ export function ProductCard({ product }: ProductCardProps) {
   const sellerLocationName = product.sellerSettings?.locationVisible && product.sellerSettings?.latitude && product.sellerSettings?.longitude
     ? getSellerLocationName(product.sellerSettings.latitude, product.sellerSettings.longitude)
     : null;
+
+  // Check if seller is near campus (within 2km)
+  const distanceFromCampus = product.sellerSettings?.locationVisible && product.sellerSettings?.latitude && product.sellerSettings?.longitude
+    ? getDistanceInKm(
+        EKSU_CAMPUS.latitude,
+        EKSU_CAMPUS.longitude,
+        product.sellerSettings.latitude,
+        product.sellerSettings.longitude
+      )
+    : null;
+  
+  const isSellerNearCampus = distanceFromCampus !== null && isNearCampus(distanceFromCampus);
 
   const isInWishlist = wishlistItems.some(item => item.productId === product?.id);
 
@@ -246,6 +259,16 @@ export function ProductCard({ product }: ProductCardProps) {
           {product.condition && !product.isBoosted && !isOnSale && (
             <Badge variant="secondary" className="absolute top-2 left-2 z-10">
               {product.condition}
+            </Badge>
+          )}
+          {isSellerNearCampus && (
+            <Badge 
+              variant="secondary" 
+              className="absolute bottom-2 left-2 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 z-10 gap-0.5"
+              data-testid={`badge-near-campus-${product.id}`}
+            >
+              <School className="h-3 w-3" />
+              Near Campus
             </Badge>
           )}
         </div>

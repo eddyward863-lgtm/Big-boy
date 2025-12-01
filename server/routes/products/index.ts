@@ -2,21 +2,34 @@ import { Router, type Express } from "express";
 import crypto from "crypto";
 import { storage } from "../../storage";
 import { isAuthenticated } from "../../auth";
-import { insertProductSchema } from "../../../shared/schema";
+import { insertProductSchema, insertFlashSaleSchema, updateFlashSaleSchema } from "../../../shared/schema";
 import { uploadMultipleToObjectStorage } from "../../object-storage";
 import {
   getUserId,
   isSuperAdmin,
   MAX_LISTINGS_UNVERIFIED,
   upload,
-  requireEmailVerified
+  requireEmailVerified,
+  requireAdmin
 } from "../common";
 
 const router = Router();
 
+function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371;
+  const toRad = (deg: number) => deg * (Math.PI / 180);
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
 router.get("/products", async (req, res) => {
   try {
-    const { search, category, condition, location, sellerId } = req.query;
+    const { search, category, condition, location, sellerId, lat, lng, sortByDistance, maxDistance } = req.query;
     const products = await storage.getProducts({
       search: search as string,
       categoryId: category as string,
@@ -25,10 +38,22 @@ router.get("/products", async (req, res) => {
       sellerId: sellerId as string,
     });
     
-    const productsWithSellerSettings = await Promise.all(
+    const userLat = lat ? parseFloat(lat as string) : null;
+    const userLng = lng ? parseFloat(lng as string) : null;
+    const maxDistanceKm = maxDistance ? parseFloat(maxDistance as string) : null;
+    
+    let productsWithSellerSettings = await Promise.all(
       products.map(async (product) => {
         try {
           const sellerSettings = await storage.getOrCreateUserSettings(product.sellerId) as any;
+          const sellerLat = sellerSettings.latitude ? parseFloat(sellerSettings.latitude) : null;
+          const sellerLng = sellerSettings.longitude ? parseFloat(sellerSettings.longitude) : null;
+          
+          let distance: number | null = null;
+          if (userLat && userLng && sellerLat && sellerLng && sellerSettings.locationVisible) {
+            distance = calculateHaversineDistance(userLat, userLng, sellerLat, sellerLng);
+          }
+          
           return {
             ...product,
             sellerSettings: sellerSettings.locationVisible ? {
@@ -36,12 +61,28 @@ router.get("/products", async (req, res) => {
               longitude: sellerSettings.longitude,
               locationVisible: sellerSettings.locationVisible,
             } : null,
+            distance,
           };
         } catch (err) {
-          return { ...product, sellerSettings: null };
+          return { ...product, sellerSettings: null, distance: null };
         }
       })
     );
+    
+    if (maxDistanceKm && userLat && userLng) {
+      productsWithSellerSettings = productsWithSellerSettings.filter(
+        (p: any) => p.distance !== null && p.distance <= maxDistanceKm
+      );
+    }
+    
+    if (sortByDistance === "true" && userLat && userLng) {
+      productsWithSellerSettings.sort((a: any, b: any) => {
+        if (a.distance === null && b.distance === null) return 0;
+        if (a.distance === null) return 1;
+        if (b.distance === null) return -1;
+        return a.distance - b.distance;
+      });
+    }
     
     res.json(productsWithSellerSettings);
   } catch (error) {
@@ -321,6 +362,118 @@ router.get("/seller/products", isAuthenticated, async (req: any, res) => {
   } catch (error) {
     console.error("Error fetching seller products:", error);
     res.status(500).json({ message: "Failed to fetch products" });
+  }
+});
+
+router.get("/flash-sales", async (req, res) => {
+  try {
+    const flashSales = await storage.getActiveFlashSales();
+    res.json(flashSales);
+  } catch (error) {
+    console.error("Error fetching active flash sales:", error);
+    res.status(500).json({ message: "Failed to fetch flash sales" });
+  }
+});
+
+router.get("/flash-sales/upcoming", async (req, res) => {
+  try {
+    const flashSales = await storage.getUpcomingFlashSales();
+    res.json(flashSales);
+  } catch (error) {
+    console.error("Error fetching upcoming flash sales:", error);
+    res.status(500).json({ message: "Failed to fetch upcoming flash sales" });
+  }
+});
+
+router.get("/flash-sales/all", isAuthenticated, requireAdmin, async (req, res) => {
+  try {
+    const flashSales = await storage.getAllFlashSales();
+    res.json(flashSales);
+  } catch (error) {
+    console.error("Error fetching all flash sales:", error);
+    res.status(500).json({ message: "Failed to fetch all flash sales" });
+  }
+});
+
+router.get("/flash-sales/:id", async (req, res) => {
+  try {
+    const flashSale = await storage.getFlashSale(req.params.id);
+    if (!flashSale) {
+      return res.status(404).json({ message: "Flash sale not found" });
+    }
+    res.json(flashSale);
+  } catch (error) {
+    console.error("Error fetching flash sale:", error);
+    res.status(500).json({ message: "Failed to fetch flash sale" });
+  }
+});
+
+router.post("/flash-sales", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const validationResult = insertFlashSaleSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      const errors = validationResult.error.flatten();
+      const errorMessages = Object.entries(errors.fieldErrors)
+        .map(([field, msgs]) => `${field}: ${(msgs as string[]).join(", ")}`)
+        .join("; ");
+      return res.status(400).json({ 
+        message: errorMessages || "Validation failed",
+        errors: errors.fieldErrors
+      });
+    }
+
+    const product = await storage.getProduct(validationResult.data.productId);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    const flashSale = await storage.createFlashSale(validationResult.data);
+    res.json(flashSale);
+  } catch (error: any) {
+    console.error("Error creating flash sale:", error);
+    res.status(500).json({ message: error.message || "Failed to create flash sale" });
+  }
+});
+
+router.patch("/flash-sales/:id", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const existing = await storage.getFlashSale(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ message: "Flash sale not found" });
+    }
+
+    const validationResult = updateFlashSaleSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      const errors = validationResult.error.flatten();
+      const errorMessages = Object.entries(errors.fieldErrors)
+        .map(([field, msgs]) => `${field}: ${(msgs as string[]).join(", ")}`)
+        .join("; ");
+      return res.status(400).json({ 
+        message: errorMessages || "Validation failed",
+        errors: errors.fieldErrors
+      });
+    }
+
+    const updated = await storage.updateFlashSale(req.params.id, validationResult.data);
+    res.json(updated);
+  } catch (error: any) {
+    console.error("Error updating flash sale:", error);
+    res.status(500).json({ message: error.message || "Failed to update flash sale" });
+  }
+});
+
+router.delete("/flash-sales/:id", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const existing = await storage.getFlashSale(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ message: "Flash sale not found" });
+    }
+
+    await storage.deleteFlashSale(req.params.id);
+    res.json({ message: "Flash sale deleted" });
+  } catch (error) {
+    console.error("Error deleting flash sale:", error);
+    res.status(500).json({ message: "Failed to delete flash sale" });
   }
 });
 

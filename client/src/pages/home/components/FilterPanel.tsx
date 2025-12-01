@@ -7,8 +7,8 @@ import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
-import { MapPin, Wallet, Search, Tag, X, Star, ShieldCheck, ArrowUpDown } from "lucide-react";
-import { EKSU_LOCATIONS, CONDITIONS, DEFAULT_MAX_PRICE, SORT_OPTIONS, RATING_OPTIONS } from "../constants";
+import { MapPin, Wallet, Search, Tag, X, Star, ShieldCheck, ArrowUpDown, Navigation } from "lucide-react";
+import { EKSU_LOCATIONS, CONDITIONS, DEFAULT_MAX_PRICE, SORT_OPTIONS, RATING_OPTIONS, DISTANCE_OPTIONS } from "../constants";
 import type { Category } from "@shared/schema";
 import type { SortValue } from "../types";
 
@@ -17,14 +17,18 @@ interface FilterPanelProps {
   selectedCategory: string;
   condition: string;
   locationFilter: string;
+  distanceFilter: string;
   priceRange: [number, number];
   isBrokeStudentMode: boolean;
   sortBy: SortValue;
   minRating: number;
   verifiedSellerOnly: boolean;
+  userLatitude: number | null;
+  userLongitude: number | null;
   setSelectedCategory: (category: string) => void;
   setCondition: (condition: string) => void;
   setLocationFilter: (location: string) => void;
+  setDistanceFilter: (distance: string) => void;
   setPriceRange: (range: [number, number]) => void;
   toggleBrokeStudentMode: () => void;
   setSortBy: (sort: SortValue) => void;
@@ -39,14 +43,18 @@ export function FilterPanel({
   selectedCategory,
   condition,
   locationFilter,
+  distanceFilter,
   priceRange,
   isBrokeStudentMode,
   sortBy,
   minRating,
   verifiedSellerOnly,
+  userLatitude,
+  userLongitude,
   setSelectedCategory,
   setCondition,
   setLocationFilter,
+  setDistanceFilter,
   setPriceRange,
   toggleBrokeStudentMode,
   setSortBy,
@@ -150,6 +158,40 @@ export function FilterPanel({
             ))}
           </SelectContent>
         </Select>
+      </div>
+
+      <div className="p-3 rounded-md bg-muted/50 border">
+        <div className="flex items-center gap-2 mb-2">
+          <Navigation className="h-4 w-4 text-muted-foreground" />
+          <Label className="font-semibold">Distance</Label>
+          {!userLatitude && !userLongitude && (
+            <Badge variant="outline" className="text-xs">GPS Required</Badge>
+          )}
+        </div>
+        <Select 
+          value={distanceFilter} 
+          onValueChange={setDistanceFilter}
+          disabled={!userLatitude || !userLongitude}
+        >
+          <SelectTrigger 
+            data-testid="select-distance" 
+            className={distanceFilter !== "all" ? "ring-2 ring-primary/50" : ""}
+          >
+            <SelectValue placeholder="Any Distance" />
+          </SelectTrigger>
+          <SelectContent>
+            {DISTANCE_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {!userLatitude && !userLongitude && (
+          <p className="text-xs text-muted-foreground mt-2">
+            Enable location access to filter by distance
+          </p>
+        )}
       </div>
 
       <div className="p-3 rounded-md bg-muted/50 border">

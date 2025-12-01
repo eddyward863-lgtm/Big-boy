@@ -270,4 +270,40 @@ export class MessagesStorage {
     
     return result.map(row => ({ ...row.message_read_receipts, reader: row.users }));
   }
+
+  async getSellerProductInquiries(sellerId: string, limit: number = 10): Promise<any[]> {
+    const result = await db
+      .select()
+      .from(messages)
+      .innerJoin(users, eq(messages.senderId, users.id))
+      .where(eq(messages.receiverId, sellerId))
+      .orderBy(desc(messages.createdAt))
+      .limit(limit);
+    
+    const inquiriesWithProducts = await Promise.all(
+      result.map(async (row) => {
+        let product = null;
+        if (row.messages.productId) {
+          const { products } = await import("../../../shared/schema");
+          const [p] = await db.select().from(products).where(eq(products.id, row.messages.productId));
+          product = p ? { id: p.id, title: p.title, images: p.images, price: p.price } : null;
+        }
+        return {
+          id: row.messages.id,
+          content: row.messages.content,
+          createdAt: row.messages.createdAt,
+          isRead: row.messages.isRead,
+          product,
+          sender: {
+            id: row.users.id,
+            firstName: row.users.firstName,
+            lastName: row.users.lastName,
+            profileImageUrl: row.users.profileImageUrl,
+          },
+        };
+      })
+    );
+    
+    return inquiriesWithProducts.filter(i => i.product !== null);
+  }
 }

@@ -5,3 +5,4 @@ export * from './cart.schema';
 export * from './watchlist.schema';
 export * from './boost.schema';
 export * from './drafts.schema';
+export * from './flash-sales.schema';

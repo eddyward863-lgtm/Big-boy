@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useHomeFilters, useHomeData } from "./hooks";
-import { filterProductsByPrice, sortProducts, filterByRating, filterByVerifiedSeller } from "./utils";
+import { filterProductsByPrice, sortProducts, filterByRating, filterByVerifiedSeller, filterByDistance } from "./utils";
 import {
   QuickServices,
+  FlashSalesSection,
   FilterSidebar,
   PageHeader,
   SearchBar,
@@ -23,10 +24,13 @@ export default function Home() {
     priceRange,
     condition,
     locationFilter,
+    distanceFilter,
     isBrokeStudentMode,
     sortBy,
     minRating,
     verifiedSellerOnly,
+    userLatitude,
+    userLongitude,
     activeFilterCount,
     searchHistory,
     setSearchQuery,
@@ -34,6 +38,7 @@ export default function Home() {
     setPriceRange,
     setCondition,
     setLocationFilter,
+    setDistanceFilter,
     toggleBrokeStudentMode,
     setSortBy,
     setMinRating,
@@ -55,23 +60,28 @@ export default function Home() {
     let result = filterProductsByPrice(products, priceRange);
     result = filterByRating(result, minRating);
     result = filterByVerifiedSeller(result, verifiedSellerOnly);
-    result = sortProducts(result, sortBy);
+    result = filterByDistance(result, distanceFilter, userLatitude, userLongitude);
+    result = sortProducts(result, sortBy, userLatitude, userLongitude);
     return result;
-  }, [products, priceRange, minRating, verifiedSellerOnly, sortBy]);
+  }, [products, priceRange, minRating, verifiedSellerOnly, distanceFilter, sortBy, userLatitude, userLongitude]);
 
   const filterProps = {
     categories,
     selectedCategory,
     condition,
     locationFilter,
+    distanceFilter,
     priceRange,
     isBrokeStudentMode,
     sortBy,
     minRating,
     verifiedSellerOnly,
+    userLatitude,
+    userLongitude,
     setSelectedCategory,
     setCondition,
     setLocationFilter,
+    setDistanceFilter,
     setPriceRange,
     toggleBrokeStudentMode,
     setSortBy,
@@ -85,6 +95,7 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
         <QuickServices />
+        <FlashSalesSection />
 
         <div className="flex flex-col gap-6 lg:flex-row">
           <FilterSidebar activeFilterCount={activeFilterCount} {...filterProps} />

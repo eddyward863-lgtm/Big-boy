@@ -1,6 +1,7 @@
 export { FilterPanel } from "./FilterPanel";
 export { FilterSidebar } from "./FilterSidebar";
 export { QuickServices } from "./QuickServices";
+export { FlashSalesSection } from "./FlashSalesSection";
 export { SearchBar } from "./SearchBar";
 export { ActiveFilters } from "./ActiveFilters";
 export { ProductGrid } from "./ProductGrid";

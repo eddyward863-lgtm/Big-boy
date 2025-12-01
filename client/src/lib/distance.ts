@@ -37,21 +37,82 @@ export function calculateDistance(
  */
 export function formatDistance(distanceInKm: number): string {
   if (distanceInKm < 0.1) {
-    // Less than 100m, show in meters
     const meters = Math.round(distanceInKm * 1000);
     return `${meters}m`;
   } else if (distanceInKm < 1) {
-    // Less than 1km, show in meters
     const meters = Math.round(distanceInKm * 1000);
     return `${meters}m`;
   } else if (distanceInKm < 10) {
-    // Less than 10km, show with 1 decimal
     return `${distanceInKm.toFixed(1)}km`;
   } else {
-    // 10+ km, show whole number
     return `${Math.round(distanceInKm)}km`;
   }
 }
+
+/**
+ * Format distance with "away" suffix for display
+ * @param distanceInKm - Distance in kilometers
+ * @returns Formatted string (e.g., "2.3km away" or "500m away")
+ */
+export function formatDistanceAway(distanceInKm: number): string {
+  return `${formatDistance(distanceInKm)} away`;
+}
+
+/**
+ * Check if a location is near campus (within specified radius)
+ * @param distanceInKm - Distance in kilometers
+ * @param radiusKm - Radius threshold in kilometers (default: 2km)
+ * @returns true if within radius
+ */
+export function isNearCampus(distanceInKm: number, radiusKm: number = 2): boolean {
+  return distanceInKm <= radiusKm;
+}
+
+/**
+ * Calculate distance in km between two coordinates (returns raw number)
+ */
+export function getDistanceInKm(
+  lat1: number | string | null | undefined,
+  lon1: number | string | null | undefined,
+  lat2: number | string | null | undefined,
+  lon2: number | string | null | undefined
+): number | null {
+  const parsedLat1 = typeof lat1 === 'string' ? parseFloat(lat1) : lat1;
+  const parsedLon1 = typeof lon1 === 'string' ? parseFloat(lon1) : lon1;
+  const parsedLat2 = typeof lat2 === 'string' ? parseFloat(lat2) : lat2;
+  const parsedLon2 = typeof lon2 === 'string' ? parseFloat(lon2) : lon2;
+
+  if (
+    parsedLat1 == null || isNaN(parsedLat1) ||
+    parsedLon1 == null || isNaN(parsedLon1) ||
+    parsedLat2 == null || isNaN(parsedLat2) ||
+    parsedLon2 == null || isNaN(parsedLon2)
+  ) {
+    return null;
+  }
+
+  return calculateDistance(parsedLat1, parsedLon1, parsedLat2, parsedLon2);
+}
+
+/**
+ * Distance filter options in kilometers
+ */
+export const DISTANCE_FILTER_OPTIONS = [
+  { value: "all", label: "Any Distance", km: Infinity },
+  { value: "1", label: "Within 1km", km: 1 },
+  { value: "5", label: "Within 5km", km: 5 },
+  { value: "10", label: "Within 10km", km: 10 },
+] as const;
+
+export type DistanceFilterValue = typeof DISTANCE_FILTER_OPTIONS[number]["value"];
+
+/**
+ * EKSU Campus coordinates
+ */
+export const EKSU_CAMPUS = {
+  latitude: 7.6556,
+  longitude: 5.2247,
+} as const;
 
 /**
  * Calculate and format distance between two coordinates

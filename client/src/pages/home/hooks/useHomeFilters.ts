@@ -15,6 +15,7 @@ import {
   addToSearchHistory as addToHistory,
   clearSearchHistory as clearHistory
 } from "../utils";
+import { useGeolocation } from "@/hooks/useGeolocation";
 import type { HomeFilters, FilterActions, SortValue, SearchHistoryState } from "../types";
 
 export function useHomeFilters(): HomeFilters & FilterActions & SearchHistoryState & { activeFilterCount: number } {
@@ -23,6 +24,7 @@ export function useHomeFilters(): HomeFilters & FilterActions & SearchHistorySta
   const searchParams = new URLSearchParams(search);
 
   const savedPrefs = getFilterPreferences();
+  const { location: userLocation } = useGeolocation();
 
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
@@ -30,6 +32,7 @@ export function useHomeFilters(): HomeFilters & FilterActions & SearchHistorySta
   const [priceRange, setPriceRange] = useState<[number, number]>([0, DEFAULT_MAX_PRICE]);
   const [condition, setCondition] = useState(searchParams.get("condition") || "all");
   const [locationFilter, setLocationFilter] = useState(searchParams.get("location") || "all");
+  const [distanceFilter, setDistanceFilter] = useState(searchParams.get("distance") || "all");
   const [isBrokeStudentMode, setIsBrokeStudentMode] = useState(false);
   
   const [sortBy, setSortByState] = useState<SortValue>(savedPrefs.sortBy);
@@ -83,6 +86,9 @@ export function useHomeFilters(): HomeFilters & FilterActions & SearchHistorySta
     setSearchHistory([]);
   }, []);
 
+  const userLatitude = userLocation.latitude;
+  const userLongitude = userLocation.longitude;
+
   const filters: HomeFilters = useMemo(() => ({
     searchQuery,
     debouncedSearch,
@@ -90,11 +96,14 @@ export function useHomeFilters(): HomeFilters & FilterActions & SearchHistorySta
     priceRange,
     condition,
     locationFilter,
+    distanceFilter,
     isBrokeStudentMode,
     sortBy,
     minRating,
     verifiedSellerOnly,
-  }), [searchQuery, debouncedSearch, selectedCategory, priceRange, condition, locationFilter, isBrokeStudentMode, sortBy, minRating, verifiedSellerOnly]);
+    userLatitude,
+    userLongitude,
+  }), [searchQuery, debouncedSearch, selectedCategory, priceRange, condition, locationFilter, distanceFilter, isBrokeStudentMode, sortBy, minRating, verifiedSellerOnly, userLatitude, userLongitude]);
 
   const activeFilterCount = useMemo(() => countActiveFilters(filters), [filters]);
 
@@ -112,6 +121,7 @@ export function useHomeFilters(): HomeFilters & FilterActions & SearchHistorySta
     setSelectedCategory("all");
     setCondition("all");
     setLocationFilter("all");
+    setDistanceFilter("all");
     setPriceRange([0, DEFAULT_MAX_PRICE]);
     setIsBrokeStudentMode(false);
     setSortByState("newest");
@@ -137,6 +147,7 @@ export function useHomeFilters(): HomeFilters & FilterActions & SearchHistorySta
     setPriceRange: handlePriceRangeChange,
     setCondition,
     setLocationFilter,
+    setDistanceFilter,
     toggleBrokeStudentMode,
     setSortBy,
     setMinRating,

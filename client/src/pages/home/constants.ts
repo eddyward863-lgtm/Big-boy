@@ -24,10 +24,18 @@ export const STORAGE_KEYS = {
 
 export const SORT_OPTIONS: SortOption[] = [
   { value: "newest", label: "Newest First" },
+  { value: "nearest", label: "Nearest First" },
   { value: "price_low", label: "Price: Low to High" },
   { value: "price_high", label: "Price: High to Low" },
   { value: "most_popular", label: "Most Popular" },
   { value: "best_rated", label: "Best Rated" },
+];
+
+export const DISTANCE_OPTIONS = [
+  { value: "all", label: "Any Distance" },
+  { value: "1", label: "Within 1km" },
+  { value: "5", label: "Within 5km" },
+  { value: "10", label: "Within 10km" },
 ];
 
 export const RATING_OPTIONS: RatingOption[] = [

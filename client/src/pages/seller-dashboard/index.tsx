@@ -1,12 +1,14 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
   TableBody,
@@ -15,8 +17,30 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Plus, Edit, Trash2, Eye, TrendingUp, ShoppingBag, MessageSquare } from "lucide-react";
-import { Link } from "wouter";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart, Bar } from "recharts";
+import {
+  Plus,
+  Edit,
+  Trash2,
+  Eye,
+  TrendingUp,
+  ShoppingBag,
+  MessageSquare,
+  DollarSign,
+  Star,
+  Package,
+  Wallet,
+  ArrowUpRight,
+  Clock,
+  ArrowRight,
+  ListOrdered,
+} from "lucide-react";
+import { Link, useLocation } from "wouter";
 import type { Product } from "@shared/schema";
 import {
   AlertDialog,
@@ -29,12 +53,406 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { formatDistanceToNow } from "date-fns";
+
+interface SellerStats {
+  totalListings: number;
+  activeListings: number;
+  totalViews: number;
+  totalInquiries: number;
+  totalSales: number;
+  totalRevenue: number;
+  averageRating: number;
+  totalReviews: number;
+  pendingOrders: number;
+  walletBalance: number;
+  escrowBalance: number;
+}
+
+interface SalesData {
+  date: string;
+  sales: number;
+  revenue: number;
+}
+
+interface TopProduct {
+  id: string;
+  title: string;
+  images?: string[];
+  price: string;
+  views: number;
+  inquiryCount?: number;
+  salesCount: number;
+  score: number;
+}
+
+interface Inquiry {
+  id: string;
+  content: string;
+  createdAt: string;
+  isRead: boolean;
+  product: {
+    id: string;
+    title: string;
+    images?: string[];
+    price: string;
+  } | null;
+  sender: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    profileImageUrl: string | null;
+  };
+}
+
+interface RecentOrder {
+  id: string;
+  orderNumber: string;
+  status: string;
+  totalAmount: string;
+  sellerEarnings: string;
+  createdAt: string;
+  product: {
+    id: string;
+    title: string;
+    images?: string[];
+  } | null;
+  buyer: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    profileImageUrl: string | null;
+  } | null;
+}
+
+function StatsCard({
+  title,
+  value,
+  description,
+  icon: Icon,
+  trend,
+  testId,
+}: {
+  title: string;
+  value: string | number;
+  description?: string;
+  icon: any;
+  trend?: { value: number; positive: boolean };
+  testId: string;
+}) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <Icon className="h-4 w-4 text-muted-foreground" />
+      </CardHeader>
+      <CardContent>
+        <div className="text-2xl font-bold" data-testid={testId}>
+          {value}
+        </div>
+        {description && (
+          <p className="text-xs text-muted-foreground">{description}</p>
+        )}
+        {trend && (
+          <div className={`flex items-center text-xs mt-1 ${trend.positive ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}>
+            <ArrowUpRight className={`h-3 w-3 mr-1 ${!trend.positive ? "rotate-180" : ""}`} />
+            {trend.value}% from last period
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function SalesChart({ data, period }: { data: SalesData[]; period: string }) {
+  const chartConfig = {
+    sales: { label: "Sales", color: "hsl(var(--chart-1))" },
+    revenue: { label: "Revenue", color: "hsl(var(--chart-2))" },
+  };
+
+  if (!data || data.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-[200px] text-muted-foreground">
+        No sales data available for this period
+      </div>
+    );
+  }
+
+  const formattedData = data.map((item) => ({
+    ...item,
+    dateLabel: new Date(item.date).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+  }));
+
+  return (
+    <ChartContainer config={chartConfig} className="h-[200px] w-full">
+      <AreaChart data={formattedData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+        <defs>
+          <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.3} />
+            <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0} />
+          </linearGradient>
+          <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="5%" stopColor="hsl(var(--chart-2))" stopOpacity={0.3} />
+            <stop offset="95%" stopColor="hsl(var(--chart-2))" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <CartesianGrid strokeDasharray="3 3" className="stroke-muted" vertical={false} />
+        <XAxis
+          dataKey="dateLabel"
+          axisLine={false}
+          tickLine={false}
+          tick={{ fontSize: 11 }}
+          interval="preserveStartEnd"
+        />
+        <YAxis
+          axisLine={false}
+          tickLine={false}
+          tick={{ fontSize: 11 }}
+          tickFormatter={(value) => `₦${value >= 1000 ? `${(value / 1000).toFixed(0)}k` : value}`}
+        />
+        <ChartTooltip
+          content={
+            <ChartTooltipContent
+              labelFormatter={(value) => `Date: ${value}`}
+              formatter={(value, name) =>
+                name === "revenue" ? `₦${Number(value).toLocaleString()}` : value
+              }
+            />
+          }
+        />
+        <Area
+          type="monotone"
+          dataKey="revenue"
+          stroke="hsl(var(--chart-2))"
+          fillOpacity={1}
+          fill="url(#colorRevenue)"
+          strokeWidth={2}
+        />
+        <Area
+          type="monotone"
+          dataKey="sales"
+          stroke="hsl(var(--chart-1))"
+          fillOpacity={1}
+          fill="url(#colorSales)"
+          strokeWidth={2}
+        />
+      </AreaChart>
+    </ChartContainer>
+  );
+}
+
+function TopProductsList({ products }: { products: TopProduct[] }) {
+  if (!products || products.length === 0) {
+    return (
+      <div className="text-center py-8 text-muted-foreground">
+        <Package className="h-8 w-8 mx-auto mb-2 opacity-50" />
+        <p>No products to display</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {products.map((product, index) => (
+        <Link
+          key={product.id}
+          href={`/products/${product.id}`}
+          className="flex items-center gap-4 p-2 rounded-md hover-elevate"
+          data-testid={`link-top-product-${product.id}`}
+        >
+          <div className="flex items-center justify-center h-6 w-6 rounded-full bg-muted text-xs font-medium">
+            {index + 1}
+          </div>
+          <img
+            src={product.images?.[0] || "/placeholder-product.png"}
+            alt={product.title}
+            className="h-10 w-10 rounded object-cover"
+            loading="lazy"
+          />
+          <div className="flex-1 min-w-0">
+            <p className="font-medium text-sm truncate">{product.title}</p>
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1">
+                <Eye className="h-3 w-3" />
+                {product.views || 0}
+              </span>
+              <span className="flex items-center gap-1">
+                <MessageSquare className="h-3 w-3" />
+                {product.inquiryCount || 0}
+              </span>
+              <span className="flex items-center gap-1">
+                <ShoppingBag className="h-3 w-3" />
+                {product.salesCount || 0}
+              </span>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="font-medium text-sm">₦{parseFloat(product.price).toLocaleString()}</p>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function RecentInquiriesList({ inquiries }: { inquiries: Inquiry[] }) {
+  const [, navigate] = useLocation();
+
+  if (!inquiries || inquiries.length === 0) {
+    return (
+      <div className="text-center py-8 text-muted-foreground">
+        <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-50" />
+        <p>No recent inquiries</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {inquiries.map((inquiry) => (
+        <div
+          key={inquiry.id}
+          className="flex items-start gap-3 p-2 rounded-md hover-elevate cursor-pointer"
+          onClick={() => navigate(`/messages?userId=${inquiry.sender.id}`)}
+          data-testid={`link-inquiry-${inquiry.id}`}
+        >
+          <Avatar className="h-8 w-8">
+            <AvatarImage src={inquiry.sender.profileImageUrl || undefined} />
+            <AvatarFallback>
+              {inquiry.sender.firstName?.[0] || "U"}
+              {inquiry.sender.lastName?.[0] || ""}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <p className="font-medium text-sm">
+                {inquiry.sender.firstName} {inquiry.sender.lastName}
+              </p>
+              {!inquiry.isRead && (
+                <Badge variant="default" className="text-xs px-1 py-0">New</Badge>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground line-clamp-1">
+              {inquiry.content}
+            </p>
+            {inquiry.product && (
+              <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                <Package className="h-3 w-3" />
+                <span className="truncate">{inquiry.product.title}</span>
+              </p>
+            )}
+          </div>
+          <div className="text-xs text-muted-foreground flex items-center gap-1">
+            <Clock className="h-3 w-3" />
+            {formatDistanceToNow(new Date(inquiry.createdAt), { addSuffix: true })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RecentOrdersList({ orders }: { orders: RecentOrder[] }) {
+  if (!orders || orders.length === 0) {
+    return (
+      <div className="text-center py-8 text-muted-foreground">
+        <ListOrdered className="h-8 w-8 mx-auto mb-2 opacity-50" />
+        <p>No recent orders</p>
+      </div>
+    );
+  }
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "completed":
+      case "delivered":
+      case "buyer_confirmed":
+        return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400";
+      case "cancelled":
+      case "refunded":
+        return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400";
+      case "pending":
+      case "paid":
+        return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400";
+      default:
+        return "bg-muted text-muted-foreground";
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      {orders.map((order) => (
+        <Link
+          key={order.id}
+          href={`/orders/${order.id}`}
+          className="flex items-center gap-3 p-2 rounded-md hover-elevate"
+          data-testid={`link-order-${order.id}`}
+        >
+          {order.product ? (
+            <img
+              src={order.product.images?.[0] || "/placeholder-product.png"}
+              alt={order.product.title}
+              className="h-10 w-10 rounded object-cover"
+              loading="lazy"
+            />
+          ) : (
+            <div className="h-10 w-10 rounded bg-muted flex items-center justify-center">
+              <Package className="h-5 w-5 text-muted-foreground" />
+            </div>
+          )}
+          <div className="flex-1 min-w-0">
+            <p className="font-medium text-sm truncate">
+              {order.product?.title || `Order #${order.orderNumber}`}
+            </p>
+            <div className="flex items-center gap-2">
+              <span className={`text-xs px-1.5 py-0.5 rounded ${getStatusColor(order.status)}`}>
+                {order.status.replace("_", " ")}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {formatDistanceToNow(new Date(order.createdAt), { addSuffix: true })}
+              </span>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="font-medium text-sm">₦{parseFloat(order.sellerEarnings).toLocaleString()}</p>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function StatsSkeleton() {
+  return (
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+      {[...Array(5)].map((_, i) => (
+        <Card key={i}>
+          <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-4 w-4" />
+          </CardHeader>
+          <CardContent>
+            <Skeleton className="h-8 w-20 mb-1" />
+            <Skeleton className="h-3 w-32" />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
 
 export default function SellerDashboard() {
   const { user, isLoading: authLoading, isSeller } = useAuth();
   const { toast } = useToast();
+  const [salesPeriod, setSalesPeriod] = useState("7");
 
-  // Redirect if not seller
   useEffect(() => {
     if (!authLoading && !isSeller) {
       toast({
@@ -46,8 +464,34 @@ export default function SellerDashboard() {
     }
   }, [authLoading, isSeller, toast]);
 
-  const { data: products, isLoading } = useQuery<Product[]>({
+  const { data: stats, isLoading: statsLoading } = useQuery<SellerStats>({
+    queryKey: ["/api/seller/stats"],
+    enabled: isSeller,
+  });
+
+  const { data: salesData, isLoading: salesLoading } = useQuery<SalesData[]>({
+    queryKey: ["/api/seller/sales", salesPeriod],
+    enabled: isSeller,
+  });
+
+  const { data: topProducts, isLoading: topProductsLoading } = useQuery<TopProduct[]>({
+    queryKey: ["/api/seller/top-products"],
+    enabled: isSeller,
+  });
+
+  const { data: inquiries, isLoading: inquiriesLoading } = useQuery<Inquiry[]>({
+    queryKey: ["/api/seller/recent-inquiries"],
+    enabled: isSeller,
+  });
+
+  const { data: recentOrders, isLoading: ordersLoading } = useQuery<RecentOrder[]>({
+    queryKey: ["/api/seller/recent-orders"],
+    enabled: isSeller,
+  });
+
+  const { data: products, isLoading: productsLoading } = useQuery<Product[]>({
     queryKey: ["/api/products/my-listings"],
+    enabled: isSeller,
   });
 
   const deleteMutation = useMutation({
@@ -56,6 +500,8 @@ export default function SellerDashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products/my-listings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/seller/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/seller/top-products"] });
       toast({
         title: "Success",
         description: "Product deleted successfully",
@@ -72,79 +518,299 @@ export default function SellerDashboard() {
 
   if (authLoading || !user) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <Skeleton className="h-64" />
+      <div className="container mx-auto px-4 py-8 space-y-8">
+        <Skeleton className="h-10 w-64" />
+        <StatsSkeleton />
+        <div className="grid gap-6 md:grid-cols-2">
+          <Skeleton className="h-80" />
+          <Skeleton className="h-80" />
+        </div>
       </div>
     );
   }
 
-  const totalProducts = products?.length || 0;
-  const activeProducts = products?.filter((p) => p.isAvailable).length || 0;
-  const totalViews = products?.reduce((sum, p) => sum + (p.views || 0), 0) || 0;
-
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">Seller Dashboard</h1>
-        <Button asChild data-testid="button-create-listing">
-          <Link href="/products/new">
-            <Plus className="mr-2 h-4 w-4" />
-            New Listing
-          </Link>
-        </Button>
+    <div className="container mx-auto px-4 py-8 space-y-8">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold" data-testid="text-dashboard-title">Seller Dashboard</h1>
+          <p className="text-muted-foreground">
+            Welcome back, {user.firstName}! Here&apos;s how your store is performing.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild data-testid="button-view-products">
+            <Link href="/products">
+              <Package className="mr-2 h-4 w-4" />
+              View Products
+            </Link>
+          </Button>
+          <Button asChild data-testid="button-create-listing">
+            <Link href="/products/new">
+              <Plus className="mr-2 h-4 w-4" />
+              New Listing
+            </Link>
+          </Button>
+        </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-6 md:grid-cols-3 mb-8">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Listings</CardTitle>
-            <ShoppingBag className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold" data-testid="text-total-listings">{totalProducts}</div>
-            <p className="text-xs text-muted-foreground">
-              {activeProducts} active
-            </p>
-          </CardContent>
-        </Card>
+      {statsLoading ? (
+        <StatsSkeleton />
+      ) : stats ? (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
+          <StatsCard
+            title="Total Revenue"
+            value={`₦${stats.totalRevenue.toLocaleString()}`}
+            description={`From ${stats.totalSales} completed sales`}
+            icon={DollarSign}
+            testId="stat-total-revenue"
+          />
+          <StatsCard
+            title="Active Listings"
+            value={stats.activeListings}
+            description={`of ${stats.totalListings} total listings`}
+            icon={Package}
+            testId="stat-active-listings"
+          />
+          <StatsCard
+            title="Total Views"
+            value={stats.totalViews.toLocaleString()}
+            description="Across all products"
+            icon={Eye}
+            testId="stat-total-views"
+          />
+          <StatsCard
+            title="Average Rating"
+            value={stats.averageRating > 0 ? `${stats.averageRating}/5` : "N/A"}
+            description={`From ${stats.totalReviews} reviews`}
+            icon={Star}
+            testId="stat-average-rating"
+          />
+          <StatsCard
+            title="Wallet Balance"
+            value={`₦${stats.walletBalance.toLocaleString()}`}
+            description={stats.escrowBalance > 0 ? `₦${stats.escrowBalance.toLocaleString()} in escrow` : "Available for withdrawal"}
+            icon={Wallet}
+            testId="stat-wallet-balance"
+          />
+        </div>
+      ) : null}
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Views</CardTitle>
-            <Eye className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold" data-testid="text-total-views">{totalViews}</div>
-            <p className="text-xs text-muted-foreground">
-              Across all listings
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Sales</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold" data-testid="text-total-sales">
-              {user.totalSales || 0}
+      {stats && stats.pendingOrders > 0 && (
+        <Card className="border-yellow-500/50 bg-yellow-50/50 dark:bg-yellow-900/10">
+          <CardContent className="py-4">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center">
+                  <Clock className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
+                </div>
+                <div>
+                  <p className="font-medium">
+                    You have {stats.pendingOrders} pending order{stats.pendingOrders > 1 ? "s" : ""}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Orders waiting for your action
+                  </p>
+                </div>
+              </div>
+              <Button variant="outline" size="sm" asChild data-testid="button-view-pending-orders">
+                <Link href="/orders?status=pending">
+                  View Orders
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
             </div>
-            <p className="text-xs text-muted-foreground">
-              All time sales
-            </p>
           </CardContent>
+        </Card>
+      )}
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle className="text-lg">Sales Overview</CardTitle>
+              <CardDescription>
+                Your sales and revenue for the last {salesPeriod} days
+              </CardDescription>
+            </div>
+            <Select value={salesPeriod} onValueChange={setSalesPeriod}>
+              <SelectTrigger className="w-[100px]" data-testid="select-sales-period">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="7">7 days</SelectItem>
+                <SelectItem value="14">14 days</SelectItem>
+                <SelectItem value="30">30 days</SelectItem>
+              </SelectContent>
+            </Select>
+          </CardHeader>
+          <CardContent>
+            {salesLoading ? (
+              <Skeleton className="h-[200px]" />
+            ) : (
+              <SalesChart data={salesData || []} period={salesPeriod} />
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Top Performing Products</CardTitle>
+            <CardDescription>
+              Your best products by views, inquiries, and sales
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {topProductsLoading ? (
+              <div className="space-y-4">
+                {[...Array(5)].map((_, i) => (
+                  <div key={i} className="flex items-center gap-4">
+                    <Skeleton className="h-6 w-6 rounded-full" />
+                    <Skeleton className="h-10 w-10 rounded" />
+                    <div className="flex-1">
+                      <Skeleton className="h-4 w-32 mb-1" />
+                      <Skeleton className="h-3 w-24" />
+                    </div>
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <TopProductsList products={topProducts || []} />
+            )}
+          </CardContent>
+          <CardFooter>
+            <Button variant="ghost" size="sm" className="w-full" asChild data-testid="button-view-all-products">
+              <Link href="/seller-dashboard/products">
+                View All Products
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </CardFooter>
         </Card>
       </div>
 
-      {/* Listings Table */}
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Recent Inquiries</CardTitle>
+            <CardDescription>
+              Messages from potential buyers about your products
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {inquiriesLoading ? (
+              <div className="space-y-4">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="flex items-start gap-3">
+                    <Skeleton className="h-8 w-8 rounded-full" />
+                    <div className="flex-1">
+                      <Skeleton className="h-4 w-24 mb-1" />
+                      <Skeleton className="h-3 w-full" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <RecentInquiriesList inquiries={inquiries || []} />
+            )}
+          </CardContent>
+          <CardFooter>
+            <Button variant="ghost" size="sm" className="w-full" asChild data-testid="button-view-all-messages">
+              <Link href="/messages">
+                View All Messages
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </CardFooter>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Recent Orders</CardTitle>
+            <CardDescription>
+              Latest orders and their status
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {ordersLoading ? (
+              <div className="space-y-3">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="flex items-center gap-3">
+                    <Skeleton className="h-10 w-10 rounded" />
+                    <div className="flex-1">
+                      <Skeleton className="h-4 w-32 mb-1" />
+                      <Skeleton className="h-3 w-24" />
+                    </div>
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <RecentOrdersList orders={recentOrders || []} />
+            )}
+          </CardContent>
+          <CardFooter>
+            <Button variant="ghost" size="sm" className="w-full" asChild data-testid="button-view-all-orders">
+              <Link href="/orders">
+                View All Orders
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-4">
+          <div>
+            <CardTitle>Quick Actions</CardTitle>
+            <CardDescription>Common tasks to manage your store</CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2" asChild data-testid="button-quick-add-product">
+              <Link href="/products/new">
+                <Plus className="h-5 w-5" />
+                <span>Add Product</span>
+              </Link>
+            </Button>
+            <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2" asChild data-testid="button-quick-view-products">
+              <Link href="/products">
+                <Package className="h-5 w-5" />
+                <span>View Products</span>
+              </Link>
+            </Button>
+            <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2" asChild data-testid="button-quick-orders">
+              <Link href="/orders">
+                <ShoppingBag className="h-5 w-5" />
+                <span>Manage Orders</span>
+              </Link>
+            </Button>
+            <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2" asChild data-testid="button-quick-messages">
+              <Link href="/messages">
+                <MessageSquare className="h-5 w-5" />
+                <span>Messages</span>
+              </Link>
+            </Button>
+            <Button variant="outline" className="h-auto py-4 flex flex-col items-center gap-2" asChild data-testid="button-quick-withdraw">
+              <Link href="/wallet">
+                <Wallet className="h-5 w-5" />
+                <span>Withdraw Earnings</span>
+              </Link>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>My Listings</CardTitle>
+          <CardDescription>Manage all your product listings</CardDescription>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
+          {productsLoading ? (
             <div className="space-y-4">
               {[...Array(5)].map((_, i) => (
                 <Skeleton key={i} className="h-16" />
@@ -163,7 +829,7 @@ export default function SellerDashboard() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {products.map((product) => (
+                  {products.slice(0, 10).map((product) => (
                     <TableRow key={product.id}>
                       <TableCell>
                         <div className="flex items-center gap-3">
@@ -264,6 +930,16 @@ export default function SellerDashboard() {
             </div>
           )}
         </CardContent>
+        {products && products.length > 10 && (
+          <CardFooter>
+            <Button variant="ghost" size="sm" className="w-full" asChild>
+              <Link href="/seller-dashboard/products">
+                View All {products.length} Products
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </CardFooter>
+        )}
       </Card>
     </div>
   );

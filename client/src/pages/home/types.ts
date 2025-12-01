@@ -1,6 +1,6 @@
 import type { Product, Category, SponsoredAd } from "@shared/schema";
 
-export type SortValue = "newest" | "price_low" | "price_high" | "most_popular" | "best_rated";
+export type SortValue = "newest" | "price_low" | "price_high" | "most_popular" | "best_rated" | "nearest";
 
 export interface SortOption {
   value: SortValue;
@@ -19,10 +19,13 @@ export interface HomeFilters {
   priceRange: [number, number];
   condition: string;
   locationFilter: string;
+  distanceFilter: string;
   isBrokeStudentMode: boolean;
   sortBy: SortValue;
   minRating: number;
   verifiedSellerOnly: boolean;
+  userLatitude: number | null;
+  userLongitude: number | null;
 }
 
 export interface LocationOption {
@@ -48,6 +51,12 @@ export interface ProductWithSeller extends Product {
     isVerified?: boolean;
     rating?: number;
   };
+  sellerSettings?: {
+    latitude: string | null;
+    longitude: string | null;
+    locationVisible: boolean | null;
+  } | null;
+  distance?: number | null;
 }
 
 export interface HomeDataResult {
@@ -63,6 +72,7 @@ export interface FilterActions {
   setPriceRange: (range: [number, number]) => void;
   setCondition: (condition: string) => void;
   setLocationFilter: (location: string) => void;
+  setDistanceFilter: (distance: string) => void;
   toggleBrokeStudentMode: () => void;
   setSortBy: (sort: SortValue) => void;
   setMinRating: (rating: number) => void;
