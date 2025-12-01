@@ -4,6 +4,7 @@ export { QuickServices } from "./QuickServices";
 export { FlashSalesSection } from "./FlashSalesSection";
 export { SearchBar } from "./SearchBar";
 export { ActiveFilters } from "./ActiveFilters";
+export { CategoryPills } from "./CategoryPills";
 export { ProductGrid } from "./ProductGrid";
 export { ProductSkeleton } from "./ProductSkeleton";
 export { EmptyState } from "./EmptyState";

@@ -1,3 +1,4 @@
+import { useState, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -23,11 +24,16 @@ import {
   Droplet,
   Brain,
   HandMetal,
+  Users,
+  ShieldAlert,
+  Hash,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { MaskedAvatar } from "./MaskedAvatar";
 import { CategoryBadge } from "./CategoryBadge";
-import { REACTIONS, REACTION_COLORS, MOODS, MOOD_COLORS } from "../constants";
+import { REACTIONS, REACTION_COLORS, MOODS, MOOD_COLORS, CARD_GRADIENTS } from "../constants";
 import type { ConfessionWithMeta, ReactionType } from "../types";
 
 interface ConfessionCardProps {
@@ -37,6 +43,7 @@ interface ConfessionCardProps {
   onDelete: (id: string) => void;
   onReport: (id: string) => void;
   onReact?: (id: string, reactionType: ReactionType) => void;
+  onMeToo?: (id: string) => void;
   currentUserId?: string;
 }
 
@@ -56,8 +63,11 @@ export function ConfessionCard({
   onDelete, 
   onReport,
   onReact,
+  onMeToo,
   currentUserId 
 }: ConfessionCardProps) {
+  const [showContent, setShowContent] = useState(!confession.hasContentWarning);
+  
   const isOwner = confession.authorId === currentUserId;
   const displayName = confession.isAnonymous ? "Anonymous Confessor" : 
     (confession.author ? `${confession.author.firstName} ${confession.author.lastName}` : "Anonymous Confessor");
@@ -67,6 +77,11 @@ export function ConfessionCard({
   const userReactions = confession.userReactions || [];
   const reactions = confession.reactions || { heart: 0, fire: 0, laugh: 0, cry: 0, mindblown: 0, clap: 0 };
   const totalReactions = Object.values(reactions).reduce((sum, count) => sum + count, 0);
+  
+  const cardGradient = useMemo(() => {
+    const index = confession.id ? confession.id.charCodeAt(0) % CARD_GRADIENTS.length : 0;
+    return CARD_GRADIENTS[index];
+  }, [confession.id]);
 
   return (
     <motion.div
@@ -74,8 +89,9 @@ export function ConfessionCard({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.3 }}
+      data-testid={`confession-card-${confession.id}`}
     >
-      <Card className="bg-zinc-900/50 dark:bg-zinc-900/50 border-zinc-800/50 dark:border-zinc-800/50 overflow-visible">
+      <Card className={`overflow-visible border-zinc-800/50 dark:border-zinc-800/50 bg-gradient-to-br ${cardGradient}`}>
         <CardContent className="p-4">
           <div className="flex items-start gap-3">
             {confession.isAnonymous ? (
@@ -90,6 +106,16 @@ export function ConfessionCard({
             )}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
+                {confession.confessionNumber && (
+                  <Badge 
+                    variant="outline" 
+                    className="text-xs bg-zinc-800/50 border-zinc-700/50 text-muted-foreground font-mono"
+                    data-testid={`confession-number-${confession.id}`}
+                  >
+                    <Hash className="h-3 w-3 mr-0.5" />
+                    {confession.confessionNumber}
+                  </Badge>
+                )}
                 <span className="font-semibold text-foreground text-sm">
                   {displayName}
                 </span>
@@ -105,12 +131,54 @@ export function ConfessionCard({
                 )}
               </div>
               
-              <p className="mt-2 text-foreground whitespace-pre-wrap break-words text-sm leading-relaxed">
-                {confession.content}
-              </p>
+              {confession.hasContentWarning && !showContent ? (
+                <div className="mt-3">
+                  <div 
+                    className="flex items-center gap-2 p-3 rounded-md bg-orange-500/10 border border-orange-500/20 cursor-pointer"
+                    onClick={() => setShowContent(true)}
+                    data-testid={`content-warning-${confession.id}`}
+                  >
+                    <ShieldAlert className="h-5 w-5 text-orange-500 flex-shrink-0" />
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-orange-500">Content Warning</p>
+                      <p className="text-xs text-orange-400/80">This confession may contain sensitive content</p>
+                    </div>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="text-orange-500"
+                      onClick={(e) => { e.stopPropagation(); setShowContent(true); }}
+                      data-testid={`button-show-content-${confession.id}`}
+                    >
+                      Show <ChevronDown className="h-4 w-4 ml-1" />
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {confession.hasContentWarning && (
+                    <div className="flex items-center gap-1.5 mt-2">
+                      <ShieldAlert className="h-3.5 w-3.5 text-orange-500" />
+                      <span className="text-xs text-orange-500">Content Warning</span>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="h-5 px-1 text-xs text-orange-500"
+                        onClick={() => setShowContent(false)}
+                        data-testid={`button-hide-content-${confession.id}`}
+                      >
+                        <ChevronUp className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  )}
+                  <p className="mt-2 text-foreground whitespace-pre-wrap break-words text-sm leading-relaxed">
+                    {confession.content}
+                  </p>
+                </>
+              )}
               
-              {MoodIcon && (
-                <div className="flex items-center gap-1.5 mt-2">
+              {MoodIcon && showContent && (
+                <div className="flex items-center gap-1.5 mt-2" data-testid={`mood-display-${confession.id}`}>
                   <MoodIcon className={`h-4 w-4 ${MOOD_COLORS[confession.mood!] || "text-muted-foreground"}`} />
                   <span className={`text-xs ${MOOD_COLORS[confession.mood!] || "text-muted-foreground"}`}>
                     Feeling {moodItem?.label}
@@ -150,6 +218,29 @@ export function ConfessionCard({
                 </div>
                 
                 <div className="flex items-center gap-1">
+                  <motion.div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => onMeToo?.(confession.id)}
+                      className={`gap-1 px-2 ${
+                        confession.userMeToo ? "text-cyan-500" : "text-muted-foreground"
+                      }`}
+                      data-testid={`button-metoo-${confession.id}`}
+                    >
+                      <motion.div
+                        whileTap={{ scale: 1.3 }}
+                        animate={confession.userMeToo ? { scale: [1, 1.2, 1] } : {}}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <Users className={`h-4 w-4 ${confession.userMeToo ? "fill-current" : ""}`} />
+                      </motion.div>
+                      <span className="text-xs font-medium">Me too</span>
+                      {(confession.meTooCount || 0) > 0 && (
+                        <span className="text-xs">{confession.meTooCount}</span>
+                      )}
+                    </Button>
+                  </motion.div>
                   <Button
                     variant="ghost"
                     size="sm"

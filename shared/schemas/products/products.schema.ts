@@ -29,6 +29,9 @@ export const products = pgTable("products", {
   isOnSale: boolean("is_on_sale").default(false),
   condition: productConditionEnum("condition").notNull().default("good"),
   location: varchar("location"),
+  latitude: decimal("latitude", { precision: 10, scale: 7 }),
+  longitude: decimal("longitude", { precision: 10, scale: 7 }),
+  locationName: varchar("location_name"),
   images: text("images").array().default(sql`ARRAY[]::text[]`),
   isAvailable: boolean("is_available").default(true),
   isSold: boolean("is_sold").default(false),
@@ -77,6 +80,15 @@ export const insertProductSchema = createInsertSchema(products, {
   isOnSale: z.boolean().optional().default(false),
   condition: z.enum(["new", "like_new", "good", "fair"]).default("good"),
   location: z.string().optional().nullable(),
+  latitude: z.string().optional().nullable().refine(
+    (val) => !val || (!isNaN(parseFloat(val)) && parseFloat(val) >= -90 && parseFloat(val) <= 90),
+    "Please enter a valid latitude (-90 to 90)"
+  ),
+  longitude: z.string().optional().nullable().refine(
+    (val) => !val || (!isNaN(parseFloat(val)) && parseFloat(val) >= -180 && parseFloat(val) <= 180),
+    "Please enter a valid longitude (-180 to 180)"
+  ),
+  locationName: z.string().optional().nullable(),
   images: z.array(z.string()).optional().default([]),
   isAvailable: z.boolean().optional().default(true),
   isSold: z.boolean().optional().default(false),

@@ -24,6 +24,14 @@ interface SearchBarProps {
 
 const DEFAULT_TRENDING = ["iPhone", "Laptop", "Textbooks", "Room Decor", "Shoes", "Chargers", "Headphones", "Mattress"];
 
+const NATURAL_LANGUAGE_EXAMPLES = [
+  "cheap phones under 10k",
+  "laptop for coding",
+  "used textbooks near me",
+  "affordable furniture",
+  "electronics in good condition",
+];
+
 export function SearchBar({ 
   searchQuery, 
   setSearchQuery, 
@@ -212,6 +220,27 @@ export function SearchBar({
                     >
                       {query}
                     </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {searchHistory.length === 0 && (
+              <div className="p-2 border-t">
+                <div className="flex items-center gap-1 text-xs text-muted-foreground mb-2">
+                  <Search className="h-3 w-3" />
+                  <span>Try natural language searches</span>
+                </div>
+                <div className="space-y-1">
+                  {NATURAL_LANGUAGE_EXAMPLES.slice(0, 3).map((query, index) => (
+                    <button
+                      key={`example-${index}`}
+                      className="w-full text-left px-2 py-1.5 text-sm rounded hover-elevate active-elevate-2 flex items-center gap-2 text-muted-foreground italic"
+                      onClick={() => handleTrendingClick(query)}
+                      data-testid={`search-example-${index}`}
+                    >
+                      "{query}"
+                    </button>
                   ))}
                 </div>
               </div>

@@ -596,4 +596,80 @@ export function registerSocialRoutes(app: Express) {
       res.status(500).json({ message: "Failed to create post with poll" });
     }
   });
+
+  // Get trending topics/hashtags
+  app.get("/api/social/trending-topics", async (req, res) => {
+    try {
+      const posts = await storage.getSocialPosts({});
+      
+      const hashtagCounts: Record<string, number> = {};
+      const now = new Date();
+      const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      
+      for (const post of posts) {
+        if (!post.content) continue;
+        
+        const hashtags = post.content.match(/#(\w+)/g);
+        if (hashtags) {
+          const postDate = new Date(post.createdAt);
+          const weight = postDate > oneDayAgo ? 2 : 1;
+          
+          for (const tag of hashtags) {
+            const cleanTag = tag.slice(1);
+            hashtagCounts[cleanTag] = (hashtagCounts[cleanTag] || 0) + weight;
+          }
+        }
+      }
+      
+      const topics = Object.entries(hashtagCounts)
+        .map(([hashtag, count]) => ({
+          id: hashtag.toLowerCase(),
+          hashtag,
+          postCount: count * 10 + Math.floor(Math.random() * 50),
+          isHot: count >= 3,
+          category: getCategoryForHashtag(hashtag),
+        }))
+        .sort((a, b) => b.postCount - a.postCount)
+        .slice(0, 10);
+      
+      if (topics.length === 0) {
+        const defaultTopics = [
+          { id: "1", hashtag: "EKSUGist", postCount: 1247, isHot: true, category: "Campus" },
+          { id: "2", hashtag: "ExamPrep", postCount: 892, isHot: true, category: "Academic" },
+          { id: "3", hashtag: "CampusLife", postCount: 743, isHot: false, category: "Campus" },
+          { id: "4", hashtag: "StudyGroup", postCount: 521, isHot: false, category: "Academic" },
+          { id: "5", hashtag: "HostelVibes", postCount: 489, isHot: false, category: "Campus" },
+          { id: "6", hashtag: "EKSU2024", postCount: 412, isHot: true, category: "Campus" },
+        ];
+        return res.json(defaultTopics);
+      }
+      
+      res.json(topics);
+    } catch (error) {
+      console.error("Error fetching trending topics:", error);
+      res.status(500).json({ message: "Failed to fetch trending topics" });
+    }
+  });
+}
+
+function getCategoryForHashtag(hashtag: string): string {
+  const lowered = hashtag.toLowerCase();
+  
+  if (["exam", "study", "lecture", "class", "assignment", "project", "quiz", "test"].some(k => lowered.includes(k))) {
+    return "Academic";
+  }
+  if (["campus", "eksu", "hostel", "cafe", "library", "school"].some(k => lowered.includes(k))) {
+    return "Campus";
+  }
+  if (["market", "sell", "buy", "deal", "price", "shop"].some(k => lowered.includes(k))) {
+    return "Marketplace";
+  }
+  if (["sports", "game", "football", "basketball", "match"].some(k => lowered.includes(k))) {
+    return "Sports";
+  }
+  if (["event", "party", "concert", "show", "festival"].some(k => lowered.includes(k))) {
+    return "Events";
+  }
+  
+  return "General";
 }

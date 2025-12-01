@@ -18,10 +18,11 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { ChevronDown, BadgeCheck, MapPin } from "lucide-react";
+import { ChevronDown, BadgeCheck, MapPin, Home } from "lucide-react";
 import { 
   LOCATIONS, 
-  BEDROOMS, 
+  BEDROOMS,
+  ROOM_TYPES,
   MAX_PRICE, 
   PRICE_STEP, 
   DISTANCE_OPTIONS,
@@ -105,6 +106,28 @@ export function FiltersPanel({
               {BEDROOMS.map(room => (
                 <SelectItem key={room.value} value={room.value}>
                   {room.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label className="flex items-center gap-1">
+            <Home className="h-3 w-3" />
+            Room Type
+          </Label>
+          <Select
+            value={filters.roomType}
+            onValueChange={(value) => onFilterChange("roomType", value)}
+          >
+            <SelectTrigger data-testid="filter-room-type">
+              <SelectValue placeholder="Select room type" />
+            </SelectTrigger>
+            <SelectContent>
+              {ROOM_TYPES.map(type => (
+                <SelectItem key={type.value} value={type.value}>
+                  {type.label}
                 </SelectItem>
               ))}
             </SelectContent>

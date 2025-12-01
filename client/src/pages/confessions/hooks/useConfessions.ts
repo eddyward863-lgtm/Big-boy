@@ -229,6 +229,53 @@ export function useReactConfession(selectedCategory: string, page: number) {
   });
 }
 
+export function useMeTooConfession(selectedCategory: string, page: number) {
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async ({ id }: { id: string }) => {
+      return apiRequest("POST", `/api/confessions/${id}/me-too`);
+    },
+    onMutate: async ({ id }) => {
+      await queryClient.cancelQueries({ queryKey: ["/api/confessions"] });
+      const previousData = queryClient.getQueryData(["/api/confessions", selectedCategory, page]);
+      
+      queryClient.setQueryData(["/api/confessions", selectedCategory, page], (old: any) => {
+        if (!old?.confessions) return old;
+        return {
+          ...old,
+          confessions: old.confessions.map((c: ConfessionWithMeta) => {
+            if (c.id !== id) return c;
+            const wasActive = c.userMeToo;
+            return {
+              ...c,
+              userMeToo: !wasActive,
+              meTooCount: wasActive 
+                ? Math.max(0, (c.meTooCount || 0) - 1) 
+                : (c.meTooCount || 0) + 1,
+            };
+          }),
+        };
+      });
+      
+      return { previousData };
+    },
+    onError: (error: any, variables, context) => {
+      if (context?.previousData) {
+        queryClient.setQueryData(["/api/confessions", selectedCategory, page], context.previousData);
+      }
+      if (error?.message?.includes("401") || error?.message?.includes("Unauthorized")) {
+        toast({ title: "Login Required", description: "Please login to relate to confessions", variant: "destructive" });
+      } else {
+        toast({ title: "Error", description: "Failed to update", variant: "destructive" });
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/confessions"] });
+    },
+  });
+}
+
 export function useConfessionActions(selectedCategory: string, page: number) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -236,6 +283,7 @@ export function useConfessionActions(selectedCategory: string, page: number) {
   const voteMutation = useVoteConfession(selectedCategory, page);
   const deleteMutation = useDeleteConfession();
   const reactMutation = useReactConfession(selectedCategory, page);
+  const meTooMutation = useMeTooConfession(selectedCategory, page);
 
   const handleVote = useCallback((id: string, type: "like" | "dislike") => {
     if (!user) {
@@ -259,12 +307,22 @@ export function useConfessionActions(selectedCategory: string, page: number) {
     reactMutation.mutate({ id, reactionType });
   }, [reactMutation, user, toast]);
 
+  const handleMeToo = useCallback((id: string) => {
+    if (!user) {
+      toast({ title: "Login Required", description: "Please login to relate to confessions", variant: "destructive" });
+      return;
+    }
+    meTooMutation.mutate({ id });
+  }, [meTooMutation, user, toast]);
+
   return {
     handleVote,
     handleDelete,
     handleReact,
+    handleMeToo,
     voteMutation,
     deleteMutation,
     reactMutation,
+    meTooMutation,
   };
 }

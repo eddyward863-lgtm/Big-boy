@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -19,9 +19,12 @@ import {
   HostelCardSkeleton, 
   CreateHostelDialog, 
   HostelDetailDialog, 
-  FiltersPanel 
+  FiltersPanel,
+  CompareDrawer
 } from "./components";
 import { useHostels, useMyHostels, filterHostels, useHostelFilters } from "./hooks";
+
+const MAX_COMPARE_HOSTELS = 3;
 
 export default function HostelsPage() {
   const { user, isEmailVerified } = useAuth();
@@ -30,6 +33,8 @@ export default function HostelsPage() {
   const [selectedHostel, setSelectedHostel] = useState<Hostel | null>(null);
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
   const [showMyListings, setShowMyListings] = useState(false);
+  const [compareHostels, setCompareHostels] = useState<Hostel[]>([]);
+  const [compareDrawerOpen, setCompareDrawerOpen] = useState(false);
 
   const { 
     filters, 
@@ -75,6 +80,35 @@ export default function HostelsPage() {
   const handleViewSimilar = (hostel: Hostel) => {
     setSelectedHostel(hostel);
   };
+
+  const handleToggleCompare = useCallback((hostel: Hostel) => {
+    setCompareHostels((prev) => {
+      const isSelected = prev.some((h) => h.id === hostel.id);
+      if (isSelected) {
+        return prev.filter((h) => h.id !== hostel.id);
+      }
+      if (prev.length >= MAX_COMPARE_HOSTELS) {
+        toast({
+          title: "Maximum reached",
+          description: `You can only compare up to ${MAX_COMPARE_HOSTELS} hostels at a time.`,
+          variant: "destructive",
+        });
+        return prev;
+      }
+      return [...prev, hostel];
+    });
+  }, [toast]);
+
+  const handleRemoveFromCompare = useCallback((hostelId: number) => {
+    setCompareHostels((prev) => prev.filter((h) => h.id !== hostelId));
+  }, []);
+
+  const handleClearCompare = useCallback(() => {
+    setCompareHostels([]);
+    setCompareDrawerOpen(false);
+  }, []);
+
+  const canCompare = compareHostels.length < MAX_COMPARE_HOSTELS;
 
   return (
     <div className="min-h-screen bg-background">
@@ -181,6 +215,9 @@ export default function HostelsPage() {
                         key={hostel.id}
                         hostel={hostel}
                         onView={handleViewHostel}
+                        isSelected={compareHostels.some((h) => h.id === hostel.id)}
+                        onToggleCompare={handleToggleCompare}
+                        canCompare={canCompare}
                       />
                     ))}
                   </AnimatePresence>
@@ -220,6 +257,14 @@ export default function HostelsPage() {
         open={detailDialogOpen}
         onOpenChange={setDetailDialogOpen}
         onViewSimilar={handleViewSimilar}
+      />
+
+      <CompareDrawer
+        selectedHostels={compareHostels}
+        onRemove={handleRemoveFromCompare}
+        onClear={handleClearCompare}
+        open={compareDrawerOpen}
+        onOpenChange={setCompareDrawerOpen}
       />
     </div>
   );

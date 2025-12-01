@@ -32,13 +32,16 @@ export function calculateDistance(
 
 /**
  * Format distance for display
+ * - < 1km: shows meters (e.g., "500m")
+ * - 1-10km: shows 1 decimal (e.g., "2.3km")
+ * - > 10km: shows whole km (e.g., "15km")
  * @param distanceInKm - Distance in kilometers
  * @returns Formatted string (e.g., "2.3km" or "500m")
  */
 export function formatDistance(distanceInKm: number): string {
   if (distanceInKm < 0.1) {
     const meters = Math.round(distanceInKm * 1000);
-    return `${meters}m`;
+    return meters < 50 ? "< 50m" : `${meters}m`;
   } else if (distanceInKm < 1) {
     const meters = Math.round(distanceInKm * 1000);
     return `${meters}m`;
@@ -100,6 +103,7 @@ export function getDistanceInKm(
 export const DISTANCE_FILTER_OPTIONS = [
   { value: "all", label: "Any Distance", km: Infinity },
   { value: "1", label: "Within 1km", km: 1 },
+  { value: "2", label: "Within 2km", km: 2 },
   { value: "5", label: "Within 5km", km: 5 },
   { value: "10", label: "Within 10km", km: 10 },
 ] as const;
@@ -107,11 +111,12 @@ export const DISTANCE_FILTER_OPTIONS = [
 export type DistanceFilterValue = typeof DISTANCE_FILTER_OPTIONS[number]["value"];
 
 /**
- * EKSU Campus coordinates
+ * EKSU Campus coordinates (main campus center)
  */
 export const EKSU_CAMPUS = {
-  latitude: 7.6556,
-  longitude: 5.2247,
+  latitude: 7.7185,
+  longitude: 5.2548,
+  name: "EKSU Campus",
 } as const;
 
 /**

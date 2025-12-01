@@ -122,3 +122,16 @@ export const REPORT_REASONS: ReportReason[] = [
 export const BOOKMARKS_STORAGE_KEY = "confession_bookmarks";
 export const REACTIONS_STORAGE_KEY = "confession_reactions";
 export const ME_TOO_STORAGE_KEY = "confession_me_too";
+
+export const CARD_GRADIENTS = [
+  "from-purple-900/30 via-zinc-900/50 to-zinc-900/50",
+  "from-blue-900/30 via-zinc-900/50 to-zinc-900/50",
+  "from-pink-900/30 via-zinc-900/50 to-zinc-900/50",
+  "from-cyan-900/30 via-zinc-900/50 to-zinc-900/50",
+  "from-emerald-900/30 via-zinc-900/50 to-zinc-900/50",
+  "from-orange-900/30 via-zinc-900/50 to-zinc-900/50",
+  "from-rose-900/30 via-zinc-900/50 to-zinc-900/50",
+  "from-indigo-900/30 via-zinc-900/50 to-zinc-900/50",
+  "from-teal-900/30 via-zinc-900/50 to-zinc-900/50",
+  "from-violet-900/30 via-zinc-900/50 to-zinc-900/50",
+];

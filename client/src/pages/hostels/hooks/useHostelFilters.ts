@@ -7,6 +7,7 @@ export function useHostelFilters() {
   const [filters, setFilters] = useState<HostelFilters>({
     location: DEFAULT_FILTERS.location,
     bedrooms: DEFAULT_FILTERS.bedrooms,
+    roomType: DEFAULT_FILTERS.roomType,
     priceRange: [...DEFAULT_FILTERS.priceRange],
     maxDistance: DEFAULT_FILTERS.maxDistance,
     selectedAmenities: [...DEFAULT_FILTERS.selectedAmenities],
@@ -31,6 +32,7 @@ export function useHostelFilters() {
     setFilters({
       location: DEFAULT_FILTERS.location,
       bedrooms: DEFAULT_FILTERS.bedrooms,
+      roomType: DEFAULT_FILTERS.roomType,
       priceRange: [...DEFAULT_FILTERS.priceRange],
       maxDistance: DEFAULT_FILTERS.maxDistance,
       selectedAmenities: [...DEFAULT_FILTERS.selectedAmenities],
@@ -42,6 +44,7 @@ export function useHostelFilters() {
   const hasActiveFilters = useMemo(() => 
     filters.location !== "all" || 
     filters.bedrooms !== "all" || 
+    filters.roomType !== "all" ||
     filters.priceRange[0] !== DEFAULT_FILTERS.priceRange[0] || 
     filters.priceRange[1] !== DEFAULT_FILTERS.priceRange[1] ||
     filters.maxDistance !== DEFAULT_FILTERS.maxDistance ||
@@ -54,6 +57,7 @@ export function useHostelFilters() {
     let count = 0;
     if (filters.location !== "all") count++;
     if (filters.bedrooms !== "all") count++;
+    if (filters.roomType !== "all") count++;
     if (filters.priceRange[0] !== DEFAULT_FILTERS.priceRange[0] || 
         filters.priceRange[1] !== DEFAULT_FILTERS.priceRange[1]) count++;
     if (filters.maxDistance !== DEFAULT_FILTERS.maxDistance) count++;
@@ -86,6 +90,12 @@ export function filterHostels(hostels: Hostel[] | undefined, filters: HostelFilt
     if (filters.maxDistance < 10) {
       const distance = hostel.distanceFromCampus ? parseFloat(hostel.distanceFromCampus) : null;
       if (distance === null || distance > filters.maxDistance) {
+        return false;
+      }
+    }
+
+    if (filters.roomType !== "all") {
+      if (hostel.type !== filters.roomType) {
         return false;
       }
     }

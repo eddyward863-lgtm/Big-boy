@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { 
   MapPin, 
   Bed, 
@@ -11,7 +12,8 @@ import {
   ChevronLeft, 
   ChevronRight, 
   ImageIcon,
-  BadgeCheck
+  BadgeCheck,
+  Navigation
 } from "lucide-react";
 import type { Hostel } from "@shared/schema";
 import { AMENITIES } from "../constants";
@@ -19,13 +21,30 @@ import { AMENITIES } from "../constants";
 interface HostelCardProps {
   hostel: Hostel;
   onView: (hostel: Hostel) => void;
+  isSelected?: boolean;
+  onToggleCompare?: (hostel: Hostel) => void;
+  canCompare?: boolean;
 }
 
-export function HostelCard({ hostel, onView }: HostelCardProps) {
+export function HostelCard({ 
+  hostel, 
+  onView, 
+  isSelected = false,
+  onToggleCompare,
+  canCompare = true 
+}: HostelCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const images = hostel.images || [];
   const hasImages = images.length > 0;
   const price = parseFloat(hostel.price || "0");
+  const distance = hostel.distanceFromCampus ? parseFloat(hostel.distanceFromCampus) : null;
+  
+  const handleCompareClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onToggleCompare) {
+      onToggleCompare(hostel);
+    }
+  };
 
   const nextImage = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -91,6 +110,14 @@ export function HostelCard({ hostel, onView }: HostelCardProps) {
               <ImageIcon className="h-12 w-12 text-muted-foreground/50" />
             </div>
           )}
+          <div className="absolute top-2 left-2 flex flex-col gap-1 items-start">
+            {distance !== null && (
+              <Badge className="bg-blue-500/90 text-white gap-1" data-testid={`badge-distance-${hostel.id}`}>
+                <Navigation className="h-3 w-3" />
+                {distance}km
+              </Badge>
+            )}
+          </div>
           <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
             <Badge className="bg-background/90 text-foreground">
               {"\u20A6"}{price.toLocaleString()}/yr
@@ -143,6 +170,26 @@ export function HostelCard({ hostel, onView }: HostelCardProps) {
                   +{hostel.amenities.length - 3} more
                 </Badge>
               )}
+            </div>
+          )}
+
+          {onToggleCompare && (
+            <div 
+              className="flex items-center gap-2 mt-3 pt-3 border-t"
+              onClick={handleCompareClick}
+            >
+              <Checkbox
+                id={`compare-${hostel.id}`}
+                checked={isSelected}
+                disabled={!canCompare && !isSelected}
+                data-testid={`checkbox-compare-${hostel.id}`}
+              />
+              <label 
+                htmlFor={`compare-${hostel.id}`}
+                className={`text-xs cursor-pointer ${!canCompare && !isSelected ? 'text-muted-foreground' : ''}`}
+              >
+                {isSelected ? 'Selected for comparison' : canCompare ? 'Compare' : 'Max 3 selected'}
+              </label>
             </div>
           )}
         </CardContent>

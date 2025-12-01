@@ -32,7 +32,7 @@ export default function ConfessionsPage() {
 
   const { data: confessionsData, isLoading } = useConfessions(selectedCategory, page);
   const { data: trendingData } = useTrendingConfessions();
-  const { handleVote, handleDelete } = useConfessionActions(selectedCategory, page);
+  const { handleVote, handleDelete, handleReact, handleMeToo } = useConfessionActions(selectedCategory, page);
 
   const handleComment = useCallback((id: string) => {
     if (!user) {
@@ -85,6 +85,8 @@ export default function ConfessionsPage() {
                   onComment={handleComment}
                   onDelete={handleDelete}
                   onReport={handleReport}
+                  onReact={handleReact}
+                  onMeToo={handleMeToo}
                   currentUserId={user?.id}
                 />
               ))}

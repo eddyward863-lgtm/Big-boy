@@ -10,6 +10,7 @@ export type HostelWithReviews = Hostel & {
 export interface HostelFilters {
   location: string;
   bedrooms: string;
+  roomType: string;
   priceRange: number[];
   maxDistance: number;
   selectedAmenities: string[];
@@ -22,6 +23,11 @@ export interface LocationOption {
 }
 
 export interface BedroomOption {
+  value: string;
+  label: string;
+}
+
+export interface RoomTypeOption {
   value: string;
   label: string;
 }

@@ -7,5 +7,7 @@ export {
   useAddComment,
   useDeleteConfession,
   useReportConfession,
+  useReactConfession,
+  useMeTooConfession,
   useConfessionActions
 } from "./useConfessions";

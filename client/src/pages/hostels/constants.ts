@@ -16,7 +16,7 @@ import {
   Home,
   type LucideIcon
 } from "lucide-react";
-import type { LocationOption, BedroomOption, AmenityOption, AmenityCategory } from "./types";
+import type { LocationOption, BedroomOption, AmenityOption, AmenityCategory, RoomTypeOption } from "./types";
 
 export const LOCATIONS: LocationOption[] = [
   { value: "all", label: "All Locations" },
@@ -40,6 +40,14 @@ export const BEDROOMS: BedroomOption[] = [
   { value: "2", label: "2 Bedrooms" },
   { value: "3", label: "3 Bedrooms" },
   { value: "4", label: "4+ Bedrooms" },
+];
+
+export const ROOM_TYPES: RoomTypeOption[] = [
+  { value: "all", label: "All Room Types" },
+  { value: "self_contain", label: "Self-contain" },
+  { value: "1_in_a_room", label: "1-in-a-room" },
+  { value: "2_in_a_room", label: "2-in-a-room" },
+  { value: "3_in_a_room", label: "3-in-a-room" },
 ];
 
 export const DISTANCE_OPTIONS = [
@@ -86,6 +94,7 @@ export const AMENITY_CATEGORIES: AmenityCategory[] = [
 export const DEFAULT_FILTERS = {
   location: "all",
   bedrooms: "all",
+  roomType: "all",
   priceRange: [0, 500000] as number[],
   maxDistance: 10,
   selectedAmenities: [] as string[],

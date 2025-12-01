@@ -127,7 +127,7 @@ export class MessagesStorage {
     const [created] = await db.insert(messageReactions).values({
       messageId,
       userId,
-      reaction,
+      emoji: reaction,
     }).returning();
     
     return created;

@@ -30,6 +30,7 @@ export const users = pgTable("users", {
   location: varchar("location"),
   latitude: decimal("latitude", { precision: 10, scale: 7 }),
   longitude: decimal("longitude", { precision: 10, scale: 7 }),
+  locationName: varchar("location_name"),
   lastLocationUpdate: timestamp("last_location_update"),
   bio: text("bio"),
   gender: varchar("gender", { length: 20 }),

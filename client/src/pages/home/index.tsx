@@ -8,6 +8,7 @@ import {
   FilterSidebar,
   PageHeader,
   SearchBar,
+  CategoryPills,
   ActiveFilters,
   ProductGrid,
   ProductSkeleton,
@@ -115,6 +116,12 @@ export default function Home() {
               addToSearchHistory={addToSearchHistory}
               clearSearchHistory={clearSearchHistory}
               trendingSearches={trendingSearches}
+            />
+
+            <CategoryPills
+              categories={categories}
+              selectedCategory={selectedCategory}
+              setSelectedCategory={setSelectedCategory}
             />
 
             <ActiveFilters

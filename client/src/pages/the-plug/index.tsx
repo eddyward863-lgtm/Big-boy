@@ -1,6 +1,6 @@
 import {
   SearchHeader,
-  TrendingSection,
+  EnhancedTrendingSection,
   CategoryTabs,
   FeedList,
   CreatePostButton,
@@ -75,7 +75,7 @@ export default function ThePlugPage() {
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-0 sm:px-4 max-w-xl">
         <SearchHeader />
-        <TrendingSection />
+        <EnhancedTrendingSection />
         <CategoryTabs activeTab={activeTab} onTabChange={handleTabChange} />
 
         <FeedList

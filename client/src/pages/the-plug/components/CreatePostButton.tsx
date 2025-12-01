@@ -1,7 +1,12 @@
+import { useState, useRef, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +18,8 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -34,12 +41,16 @@ import {
   Link2,
   Play,
   BarChart3,
+  Radio,
+  AtSign,
+  Hash,
 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 import type { User } from "@shared/schema";
 import type { Draft, MediaPreview, PostWithAuthor, PollOption } from "../types";
 import { MAX_CHAR_COUNT, MAX_IMAGES, MAX_POLL_OPTIONS, MIN_POLL_OPTIONS } from "../constants";
-import { getInitials } from "../hooks/utils";
+import { getInitials, getUsername as getUsernameUtil } from "../hooks/utils";
 
 interface CreatePostButtonProps {
   user: User | null | undefined;
@@ -101,6 +112,82 @@ function renderHighlightedText(text: string) {
   });
 }
 
+function MentionsDropdown({ 
+  query, 
+  onSelect 
+}: { 
+  query: string | null; 
+  onSelect: (username: string) => void;
+}) {
+  const { data: users, isLoading } = useQuery<User[]>({
+    queryKey: ["/api/users/search", { q: query }],
+    enabled: query !== null && query.length >= 1,
+  });
+
+  if (query === null || (users?.length === 0 && !isLoading)) {
+    return null;
+  }
+
+  return (
+    <AnimatePresence>
+      {(isLoading || (users && users.length > 0)) && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.15 }}
+          className="absolute left-0 right-0 z-50 mt-1 max-h-48 overflow-y-auto rounded-lg border bg-popover shadow-lg"
+          data-testid="mentions-autocomplete-dropdown"
+        >
+          {isLoading ? (
+            <div className="p-2 space-y-2">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="flex items-center gap-2 p-2">
+                  <Skeleton className="h-8 w-8 rounded-full" />
+                  <div className="space-y-1">
+                    <Skeleton className="h-3 w-24" />
+                    <Skeleton className="h-2 w-16" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="p-1">
+              {users?.map((u) => (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => onSelect(getUsernameUtil(u))}
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent transition-colors text-left"
+                  data-testid={`mention-suggestion-${u.id}`}
+                >
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={u.profileImageUrl || undefined} />
+                    <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                      {getInitials(u.firstName, u.lastName)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">
+                      {u.firstName} {u.lastName}
+                    </p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      @{getUsernameUtil(u)}
+                    </p>
+                  </div>
+                  {u.isVerified && (
+                    <span className="text-primary text-xs">Verified</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function CreatePostButton({
   user,
   showComposeModal,
@@ -132,6 +219,47 @@ export function CreatePostButton({
   removeMedia,
   createPostPending,
 }: CreatePostButtonProps) {
+  const [showLivestreamDialog, setShowLivestreamDialog] = useState(false);
+  const [cursorPosition, setCursorPosition] = useState(0);
+  const [mentionQuery, setMentionQuery] = useState<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const handleTextChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    const pos = e.target.selectionStart;
+    setNewPostContent(value);
+    setCursorPosition(pos);
+
+    const textBeforeCursor = value.slice(0, pos);
+    const match = textBeforeCursor.match(/@(\w*)$/);
+    
+    if (match) {
+      setMentionQuery(match[1]);
+    } else {
+      setMentionQuery(null);
+    }
+  }, [setNewPostContent]);
+
+  const handleMentionSelect = useCallback((username: string) => {
+    const textBeforeCursor = newPostContent.slice(0, cursorPosition);
+    const textAfterCursor = newPostContent.slice(cursorPosition);
+    const mentionStart = textBeforeCursor.lastIndexOf("@");
+    
+    if (mentionStart !== -1) {
+      const newText = textBeforeCursor.slice(0, mentionStart) + `@${username} ` + textAfterCursor;
+      setNewPostContent(newText);
+      setMentionQuery(null);
+      
+      setTimeout(() => {
+        if (textareaRef.current) {
+          const newPos = mentionStart + username.length + 2;
+          textareaRef.current.focus();
+          textareaRef.current.setSelectionRange(newPos, newPos);
+        }
+      }, 0);
+    }
+  }, [newPostContent, cursorPosition, setNewPostContent]);
+
   return (
     <>
       <motion.button
@@ -254,9 +382,11 @@ export function CreatePostButton({
                   <div className="flex-1">
                     <div className="relative">
                       <Textarea
+                        ref={textareaRef}
                         placeholder="What's happening?"
                         value={newPostContent}
-                        onChange={(e) => setNewPostContent(e.target.value)}
+                        onChange={handleTextChange}
+                        onSelect={(e) => setCursorPosition(e.currentTarget.selectionStart)}
                         className="resize-none border-0 bg-transparent focus-visible:ring-0 text-xl min-h-[150px] placeholder:text-muted-foreground/50"
                         autoFocus
                         data-testid="input-post-content"
@@ -266,6 +396,10 @@ export function CreatePostButton({
                           {renderHighlightedText(newPostContent)}
                         </div>
                       )}
+                      <MentionsDropdown 
+                        query={mentionQuery} 
+                        onSelect={handleMentionSelect} 
+                      />
                     </div>
 
                     <AnimatePresence>
@@ -442,6 +576,15 @@ export function CreatePostButton({
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="rounded-full text-primary"
+                      onClick={() => setShowLivestreamDialog(true)}
+                      data-testid="button-go-live"
+                    >
+                      <Radio className="h-5 w-5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       className={`rounded-full ${showPollCreator ? 'text-primary bg-primary/10' : 'text-primary'}`}
                       onClick={() => setShowPollCreator(!showPollCreator)}
                       disabled={mediaPreviews.length > 0}
@@ -499,6 +642,11 @@ export function CreatePostButton({
           </motion.div>
         )}
       </AnimatePresence>
+
+      <LivestreamDialog
+        open={showLivestreamDialog}
+        onOpenChange={setShowLivestreamDialog}
+      />
     </>
   );
 }
@@ -525,6 +673,98 @@ export function ShareDialog({ open, onOpenChange, sharePost, onCopyLink }: Share
             </div>
           </Button>
         </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+interface LivestreamDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function LivestreamDialog({ open, onOpenChange }: LivestreamDialogProps) {
+  const { toast } = useToast();
+  const [streamTitle, setStreamTitle] = useState("");
+  const [notifyFollowers, setNotifyFollowers] = useState(true);
+
+  const handleStartStream = () => {
+    toast({
+      title: "Livestream feature coming soon",
+      description: "We're working on bringing livestreams to The Plug. Stay tuned!",
+    });
+    onOpenChange(false);
+    setStreamTitle("");
+    setNotifyFollowers(true);
+  };
+
+  const handleClose = () => {
+    onOpenChange(false);
+    setStreamTitle("");
+    setNotifyFollowers(true);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="sm:max-w-[425px]" data-testid="dialog-livestream">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2" data-testid="text-livestream-title">
+            <Radio className="h-5 w-5 text-destructive" />
+            Go Live
+          </DialogTitle>
+          <DialogDescription data-testid="text-livestream-description">
+            Start a livestream to connect with your followers in real-time.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="stream-title" data-testid="label-stream-title">Stream Title</Label>
+            <Input
+              id="stream-title"
+              placeholder="What are you streaming about?"
+              value={streamTitle}
+              onChange={(e) => setStreamTitle(e.target.value)}
+              maxLength={100}
+              data-testid="input-stream-title"
+            />
+            <p className="text-xs text-muted-foreground" data-testid="text-stream-title-hint">
+              Give your stream a catchy title to attract viewers
+            </p>
+          </div>
+          <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
+            <div className="space-y-0.5">
+              <Label htmlFor="notify-followers" className="text-sm font-medium" data-testid="label-notify-followers">
+                Notify Followers
+              </Label>
+              <p className="text-xs text-muted-foreground" data-testid="text-notify-followers-hint">
+                Send a notification to your followers when you go live
+              </p>
+            </div>
+            <Switch
+              id="notify-followers"
+              checked={notifyFollowers}
+              onCheckedChange={setNotifyFollowers}
+              data-testid="switch-notify-followers"
+            />
+          </div>
+        </div>
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button
+            variant="outline"
+            onClick={handleClose}
+            data-testid="button-cancel-livestream"
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleStartStream}
+            className="gap-2"
+            data-testid="button-start-livestream"
+          >
+            <Radio className="h-4 w-4" />
+            Start Livestream
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
