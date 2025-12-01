@@ -1,11 +1,16 @@
 # Dependencies
 node_modules/
 
-# Build outputs
+# Build outputs - NEVER commit these
 dist/
 build/
 .next/
 out/
+.turbo/
+.parcel-cache/
+.vite/
+tsconfig.tsbuildinfo
+*.tsbuildinfo
 
 # Vite
 vite.config.ts.*
@@ -65,9 +70,10 @@ replit.nix
 *.tar.gz
 *.zip
 
-# Testing
+# Testing & Coverage - NEVER commit these
 coverage/
 .nyc_output/
+*.lcov
 
 # Misc
 *.pem
