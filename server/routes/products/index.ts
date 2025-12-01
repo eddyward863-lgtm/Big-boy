@@ -27,6 +27,16 @@ function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lo
   return R * c;
 }
 
+router.get("/categories", async (req, res) => {
+  try {
+    const categories = await storage.getCategories();
+    res.json(categories);
+  } catch (error) {
+    console.error("Error fetching categories:", error);
+    res.status(500).json({ message: "Failed to fetch categories" });
+  }
+});
+
 router.get("/products", async (req, res) => {
   try {
     const { search, category, condition, location, sellerId, lat, lng, sortByDistance, maxDistance } = req.query;

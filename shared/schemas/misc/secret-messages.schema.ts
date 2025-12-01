@@ -18,7 +18,7 @@ export type SecretMessageMood = typeof SECRET_MESSAGE_MOODS[number];
 export const secretMessageLinks = pgTable("secret_message_links", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  slug: varchar("slug", { length: 50 }).unique().notNull(),
+  linkCode: varchar("link_code", { length: 50 }).unique().notNull(),
   prompt: text("prompt"),
   title: varchar("title", { length: 200 }),
   backgroundColor: varchar("background_color", { length: 10 }),
@@ -29,7 +29,7 @@ export const secretMessageLinks = pgTable("secret_message_links", {
   expiresAt: timestamp("expires_at"),
 }, (table) => [
   index("idx_secret_message_links_user").on(table.userId),
-  index("idx_secret_message_links_slug").on(table.slug),
+  index("idx_secret_message_links_code").on(table.linkCode),
 ]);
 
 export const secretMessages = pgTable("secret_messages", {

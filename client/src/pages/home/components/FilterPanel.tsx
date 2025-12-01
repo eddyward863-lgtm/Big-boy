@@ -7,13 +7,25 @@ import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
-import { MapPin, Wallet, Search, Tag, X, Star, ShieldCheck, ArrowUpDown, Navigation } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { MapPin, Wallet, Search, Tag, X, Star, ShieldCheck, ArrowUpDown, Navigation, Loader2 } from "lucide-react";
 import { EKSU_LOCATIONS, CONDITIONS, DEFAULT_MAX_PRICE, SORT_OPTIONS, RATING_OPTIONS, DISTANCE_OPTIONS } from "../constants";
 import type { Category } from "@shared/schema";
 import type { SortValue } from "../types";
 
+function CategorySkeleton() {
+  return (
+    <div className="p-2 space-y-1">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <Skeleton key={i} className="h-8 w-full rounded-md" />
+      ))}
+    </div>
+  );
+}
+
 interface FilterPanelProps {
   categories: Category[] | undefined;
+  isCategoriesLoading?: boolean;
   selectedCategory: string;
   condition: string;
   locationFilter: string;

@@ -12,6 +12,7 @@ interface UseHomeDataParams {
 
 interface ExtendedHomeDataResult extends HomeDataResult {
   trendingSearches: string[];
+  isCategoriesLoading: boolean;
 }
 
 export function useHomeData({
@@ -20,7 +21,7 @@ export function useHomeData({
   condition,
   locationFilter,
 }: UseHomeDataParams): ExtendedHomeDataResult {
-  const { data: categories } = useQuery<Category[]>({
+  const { data: categories, isLoading: isCategoriesLoading } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
   });
 
@@ -51,6 +52,7 @@ export function useHomeData({
     products,
     sponsoredAds,
     isLoading,
+    isCategoriesLoading,
     trendingSearches,
   };
 }

@@ -9,30 +9,30 @@ import {
 } from "../../../shared/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
 
-function generateSlug(): string {
+function generateLinkCode(): string {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  let slug = '';
+  let code = '';
   for (let i = 0; i < 8; i++) {
-    slug += chars.charAt(Math.floor(Math.random() * chars.length));
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
   }
-  return slug;
+  return code;
 }
 
 export class SecretMessagesStorage {
   async createSecretMessageLink(userId: string, data: { title?: string; backgroundColor?: string; prompt?: string }): Promise<SecretMessageLink> {
-    let slug = generateSlug();
+    let linkCode = generateLinkCode();
     let attempts = 0;
     
     while (attempts < 10) {
-      const existing = await this.getSecretMessageLinkByCode(slug);
+      const existing = await this.getSecretMessageLinkByCode(linkCode);
       if (!existing) break;
-      slug = generateSlug();
+      linkCode = generateLinkCode();
       attempts++;
     }
     
     const [link] = await db.insert(secretMessageLinks).values({
       userId,
-      slug,
+      linkCode,
       title: data.title || null,
       backgroundColor: data.backgroundColor || "#8B5CF6",
       prompt: data.prompt || "Send me an anonymous message!",
@@ -55,7 +55,7 @@ export class SecretMessagesStorage {
       .select()
       .from(secretMessageLinks)
       .leftJoin(users, eq(secretMessageLinks.userId, users.id))
-      .where(eq(secretMessageLinks.slug, code));
+      .where(eq(secretMessageLinks.linkCode, code));
     
     if (!result[0]) return undefined;
     
