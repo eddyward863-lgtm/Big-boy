@@ -1,0 +1,111 @@
+34 PM [express] GET /api/notifications 304 in 936ms :: [{"id":"2836eecd-8610-429e-bc0d-288d771c…
+Error fetching user stories: error: column stories.duration does not exist
+    at file:///opt/render/project/src/node_modules/@neondatabase/serverless/index.mjs:1345:74
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async NeonPreparedQuery.execute (file:///opt/render/project/src/node_modules/drizzle-orm/neon-serverless/session.js:76:20)
+    at async StoriesStorage.getUserActiveStories (file:///opt/render/project/src/dist/index.js:8886:31)
+    at async file:///opt/render/project/src/dist/index.js:26553:27 {
+  length: 115,
+  severity: 'ERROR',
+  code: '42703',
+  detail: undefined,
+  hint: undefined,
+  position: '195',
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'parse_relation.c',
+  line: '3722',
+  routine: 'errorMissingColumn'
+}
+Error fetching user: error: column "reason" does not exist
+    at file:///opt/render/project/src/node_modules/@neondatabase/serverless/index.mjs:1345:74
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async NeonPreparedQuery.execute (file:///opt/render/project/src/node_modules/drizzle-orm/neon-serverless/session.js:76:20)
+    at async DatabaseStorage.isUserBlocked (file:///opt/render/project/src/dist/index.js:12412:25)
+    at async file:///opt/render/project/src/dist/index.js:21385:33 {
+  length: 106,
+  severity: 'ERROR',
+  code: '42703',
+  detail: undefined,
+  hint: undefined,
+  position: '42',
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'parse_relation.c',
+  line: '3722',
+  routine: 'errorMissingColumn'
+}
+4:48:35 PM [express] GET /api/users/c0107279-7055-4f96-80b8-2ca60f4649c1/pinned-posts 304 in 573ms :…
+4:48:35 PM [express] GET /api/stories/user/c0107279-7055-4f96-80b8-2ca60f4649c1 500 in 578ms :: {"me…
+4:48:35 PM [express] GET /api/users/c0107279-7055-4f96-80b8-2ca60f4649c1/follow-stats 304 in 587ms :…
+4:48:35 PM [express] GET /api/users/c0107279-7055-4f96-80b8-2ca60f4649c1 500 in 724ms :: {"message":…
+4:48:35 PM [express] GET /api/social-posts 304 in 1016ms :: [{"id":"14a4c377-ed36-4a06-b2ff-152ee89d…
+WebSocket authenticated for user: e461e9f4-6a83-413f-a2e9-ab346d268f44 (connection added)
+User e461e9f4-6a83-413f-a2e9-ab346d268f44 is now online - status broadcast sent
+Error fetching user stories: error: column stories.duration does not exist
+    at file:///opt/render/project/src/node_modules/@neondatabase/serverless/index.mjs:1345:74
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async NeonPreparedQuery.execute (file:///opt/render/project/src/node_modules/drizzle-orm/neon-serverless/session.js:76:20)
+    at async StoriesStorage.getUserActiveStories (file:///opt/render/project/src/dist/index.js:8886:31)
+    at async file:///opt/render/project/src/dist/index.js:26553:27 {
+  length: 115,
+  severity: 'ERROR',
+  code: '42703',
+  detail: undefined,
+  hint: undefined,
+  position: '195',
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'parse_relation.c',
+  line: '3722',
+  routine: 'errorMissingColumn'
+}
+Error fetching user: error: column "reason" does not exist
+    at file:///opt/render/project/src/node_modules/@neondatabase/serverless/index.mjs:1345:74
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async NeonPreparedQuery.execute (file:///opt/render/project/src/node_modules/drizzle-orm/neon-serverless/session.js:76:20)
+    at async DatabaseStorage.isUserBlocked (file:///opt/render/project/src/dist/index.js:12412:25)
+    at async file:///opt/render/project/src/dist/index.js:21385:33 {
+  length: 106,
+  severity: 'ERROR',
+  code: '42703',
+  detail: undefined,
+4:48:37 PM [express] GET /api/stories/user/c0107279-7055-4f96-80b8-2ca60f4649c1 500 in 583ms :: {"me…
+  hint: undefined,
+  position: '42',
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'parse_relation.c',
+  line: '3722',
+  routine: 'errorMissingColumn'
+}
+4:48:37 PM [express] GET /api/users/c0107279-7055-4f96-80b8-2ca60f4649c1 500 in 728ms :: {"message":…
+4:48:42 PM [express] GET /api/ads/active 200 in 436ms
+4:48:42 PM [express] GET /api/categories 200 in 428ms
+4:48:42 PM [express] GET /api/flash-sales 304 in 579ms :: []
+4:48:42 PM [express] GET /api/trending-searches 304 in 567ms :: [{"id":"9e2d08c7-f480-41c6-956e-25e6…
+4:48:43 PM [express] GET /api/products 200 in 866ms

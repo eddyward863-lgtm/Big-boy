@@ -1,0 +1,239 @@
+I see the error logs - there are many missing database columns causing 500 errors. Let me create a comprehensive prompt that covers all these issues:
+
+CRITICAL BUG FIXES & PERFORMANCE - COMPREHENSIVE PROMPT
+SECTION 1: CRITICAL DATABASE COLUMN FIXES (DO THESE FIRST!)
+The production database is missing columns that the code expects. Run these ALTER TABLE statements immediately:
+
+-- Fix stories table (causing 500 on /api/stories)
+ALTER TABLE stories ADD COLUMN IF NOT EXISTS duration INTEGER DEFAULT 15;
+ALTER TABLE stories ADD COLUMN IF NOT EXISTS thumbnail_url TEXT;
+-- Fix user_settings table (causing 500 on /api/settings)
+ALTER TABLE user_settings ADD COLUMN IF NOT EXISTS marketing_emails BOOLEAN DEFAULT true;
+ALTER TABLE user_settings ADD COLUMN IF NOT EXISTS sms_notifications BOOLEAN DEFAULT false;
+-- Fix user_blocks table (causing 500 on user profile fetch)
+ALTER TABLE user_blocks ADD COLUMN IF NOT EXISTS reason TEXT;
+-- Fix product_views table (causing error on product view)
+ALTER TABLE product_views ADD COLUMN IF NOT EXISTS viewed_at TIMESTAMP DEFAULT NOW();
+-- Fix feed_engagement_scores table
+ALTER TABLE feed_engagement_scores ADD COLUMN IF NOT EXISTS recency_score DECIMAL(10,4) DEFAULT 0.0000;
+ALTER TABLE feed_engagement_scores ADD COLUMN IF NOT EXISTS relevance_score DECIMAL(10,4) DEFAULT 0.0000;
+ALTER TABLE feed_engagement_scores ADD COLUMN IF NOT EXISTS total_score DECIMAL(10,4) DEFAULT 0.0000;
+ALTER TABLE feed_engagement_scores ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
+Verify all tables exist - check and create if missing:
+
+token_wallets, gift_items, gift_transactions
+secret_message_links, secret_messages
+game_scores, game_rooms
+communities, community_members, community_posts
+hostel_reviews, events
+conversations, messages (for messaging system)
+SECTION 2: EMAIL & AUTHENTICATION ISSUES
+Problem 1: Users not receiving emails
+Fix:
+
+Check email service configuration (Resend/Nodemailer)
+Verify RESEND_API_KEY or SMTP credentials are set correctly
+Check email templates are rendering properly
+Add error logging for failed email sends
+Test email delivery with logs
+Ensure sender domain is verified
+Problem 2: Sign up/Sign in errors
+Fix:
+
+Check all auth endpoints for proper error handling
+Verify database connection is stable
+Add better error messages that explain what went wrong
+Check session/JWT configuration
+Problem 3: Verification code UI not showing
+Fix:
+
+In auth pages, ensure the verification code input modal/page renders
+Check the route /verify-email or verification modal component exists
+After signup, redirect to verification page or show inline verification input
+Add clear "Enter the 6-digit code sent to your email" interface
+Add "Resend code" button that works
+Problem 4: Verification links not working
+Fix:
+
+Check email template includes correct verification URL
+Ensure verification token is saved to database
+Verify the /api/auth/verify-email endpoint processes tokens correctly
+Add expiry check (tokens should work for at least 24 hours)
+SECTION 3: PRODUCT & CATEGORY ISSUES
+Problem 1: Not enough product categories
+Fix:
+
+Add more categories to the database. Suggested categories:
+Electronics (Phones, Laptops, Tablets, Accessories)
+Fashion (Men's Clothing, Women's Clothing, Shoes, Bags)
+Books & Stationery (Textbooks, Novels, Study Materials)
+Food & Groceries
+Health & Beauty
+Home & Living (Furniture, Appliances)
+Sports & Fitness
+Services (Tutoring, Repairs, Hair/Beauty)
+Tickets & Events
+Vehicles (Bicycles, Motorcycles)
+Others
+Problem 2: Product page very slow to load
+Fix:
+
+Add database indexes:
+CREATE INDEX IF NOT EXISTS idx_products_id ON products(id);
+CREATE INDEX IF NOT EXISTS idx_products_seller ON products(seller_id);
+CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id);
+CREATE INDEX IF NOT EXISTS idx_products_created ON products(created_at DESC);
+Reduce the amount of data fetched (don't fetch all related data at once)
+Add loading skeleton while fetching
+Implement caching for product data
+Lazy load images
+Problem 3: Can't click seller profile from product page
+Fix:
+
+Check the seller profile link/button in product detail page
+Ensure it navigates to /profile/[sellerId] or /users/[sellerId]
+Verify the onClick handler is properly attached
+Check if the link is being blocked by overlapping elements
+Add proper cursor-pointer styling
+SECTION 4: SOCIAL FEATURES (FOLLOWERS/FOLLOWING)
+Problem 1: Can't view followers/following list
+Fix:
+
+Check the /api/users/[id]/followers and /api/users/[id]/following endpoints
+Ensure the modal or page that displays the list is implemented
+Add loading state while fetching
+Display user cards with: avatar, username, name, follow/unfollow button
+Problem 2: Following/Followed buttons don't look like X (Twitter)
+Fix:
+
+Update the follow button styling to match X:
+"Follow" button: Black background, white text, rounded-full
+"Following" button: White/transparent background, black border, shows "Unfollow" on hover
+Add hover state that changes "Following" to "Unfollow" with red styling
+Followers/Following list should show profile cards in a clean list format
+SECTION 5: MESSAGING SYSTEM
+Problem 1: Can't send messages - "Messages failed" error
+Fix:
+
+Check /api/messages POST endpoint
+Verify the messages and conversations tables exist with correct columns
+Check WebSocket connection for real-time messaging
+Add proper error handling and retry logic
+Verify user authentication is passed correctly
+Problem 2: Can't get previous messages
+Fix:
+
+Check /api/conversations/[id]/messages GET endpoint
+Verify messages are being saved to database
+Add pagination for message history
+Ensure correct user ID matching for conversations
+Problem 3: Messages from official account not working
+Fix:
+
+Verify the official account exists in database
+Check the admin dashboard broadcast functionality
+Ensure messages are being created and saved
+Add notification triggers when official messages are sent
+Problem 4: Notification badge not showing on messages tab
+Fix:
+
+Check /api/notifications or /api/messages/unread-count endpoint
+Add unread message count query
+Display badge on bottom navigation Messages icon
+Update count when new messages arrive (via WebSocket)
+SECTION 6: ADMIN DASHBOARD ISSUES
+Problem: Campus announcements not working
+Fix:
+
+Check admin broadcast/announcement endpoint
+Verify admin can create announcements
+Ensure announcements are sent to all users or targeted groups
+Add proper notification creation for each user
+Test the full flow: create → save → notify users
+SECTION 7: PERFORMANCE OPTIMIZATION
+Problem 1: Site is too slow
+Fix:
+
+Reduce excessive API calls: The logs show repeated PATCH /api/users/me/location calls - debounce this to once every 30 seconds minimum
+Add database indexes on all frequently queried columns
+Implement caching for:
+Categories (cache for 1 hour)
+User settings (cache for 5 minutes)
+Product listings (cache for 1 minute)
+Lazy load heavy components and images
+Code split routes with React.lazy()
+Add skeleton loaders instead of blank screens
+Optimize images - use WebP format, compress, use srcset
+Problem 2: Deployment is very slow
+Fix:
+
+Check build configuration
+Remove unused dependencies from package.json
+Optimize bundle size with code splitting
+Consider using incremental builds
+Check if deployment is timing out and why
+SECTION 8: THE PLUG (SOCIAL POSTS) MEDIA UPLOAD
+Problem: No media icon in post creation
+Fix:
+
+Add image and video upload buttons to post creation form
+Support up to 4 images OR 1 video per post
+Use Cloudinary for media upload (or existing upload service)
+Show media previews before posting
+Store media URLs in social_posts.images and social_posts.videos columns
+Display media in feed posts with proper grid layout
+SECTION 9: CLOUDINARY & FILE UPLOADS
+Problem: Cloudinary integration issues
+Fix:
+
+Verify Cloudinary credentials are set:
+CLOUDINARY_CLOUD_NAME
+CLOUDINARY_API_KEY
+CLOUDINARY_API_SECRET
+Check upload endpoint is working
+Add proper error handling for failed uploads
+Test image and video uploads
+Add upload progress indicator
+Set reasonable file size limits (10MB images, 100MB videos)
+SECTION 10: SELLER CATALOGUE PUBLIC LINK
+New Feature: Public seller catalogue
+Implement:
+
+Create public route /shop/[username] or /seller/[username]
+This page should be accessible WITHOUT login
+Display:
+Seller profile (name, avatar, rating, verified badges)
+All their active products in a grid
+Contact/Message button (prompts login if not logged in)
+When user clicks a product:
+If logged in: go to product detail
+If not logged in: show "Sign up to view details" → redirect to signup → then back to product
+Add shareable link that sellers can copy and share on WhatsApp/social media
+SECTION 11: DATABASE & CODE CLEANUP
+Problem: Unused tables/variables not connected
+Fix:
+
+Audit all schema files in shared/schemas/ and verify tables exist in database
+Run migrations if needed: npm run db:push or similar
+Check all storage methods are properly implemented
+Remove dead code and unused imports
+Verify all API routes have corresponding storage methods
+Test each major feature end-to-end
+VERIFICATION CHECKLIST
+After all fixes, verify:
+
+ /api/settings returns 200 (not 500)
+ /api/stories/user/[id] returns 200 (not 500)
+ /api/users/[id] returns 200 (not 500)
+ Users receive verification emails
+ Verification code input UI appears after signup
+ Products load quickly (under 2 seconds)
+ Seller profile is clickable on product page
+ Followers/Following list opens and displays users
+ Messages can be sent and received
+ Message notification badge shows unread count
+ Admin can send campus announcements
+ Media can be uploaded in posts
+ Seller catalogue public link works without login
+ Location updates are debounced (not spamming API)
+ Site loads under 3 seconds on first visit
