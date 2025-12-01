@@ -1,0 +1,404 @@
+/library                    → Main library homepage
+/library/browse             → Browse all novels with filters
+/library/genres             → Genre categories page
+/library/rankings           → Top novels by views/ratings
+/library/novel/[id]         → Novel detail page
+/library/novel/[id]/chapters → Full chapter list
+/library/novel/[id]/read/[chapter] → Reader view
+/library/author/[id]        → Author profile + their works
+/library/my-library         → User's saved/purchased novels
+/library/history            → Reading history
+/library/write              → Author dashboard to create novels
+/library/write/[id]         → Edit novel + manage chapters
+
+Homepage Features (/library)
+Hero Banner - Featured/promoted novels carousel
+Continue Reading - Cards showing user's in-progress novels with progress bar and "Resume" button
+Trending Now - Top 10 novels this week by views
+New Releases - Latest uploaded novels
+Staff Picks - Curated recommendations
+Genre Quick Access - Horizontal scroll of genre cards (Romance, Fantasy, Action, Thriller, Horror, Mystery, Sci-Fi, Comedy, Drama, Historical)
+Top Authors - Featured writers with follower counts
+Completed Novels - Finished stories for binge readers
+Novel Card Display
+Cover image (portrait ratio)
+Title (max 2 lines)
+Author name (clickable to profile)
+Genre badges (max 2 visible)
+Chapter count
+View count / Rating stars
+Status badge (Ongoing/Completed/Hiatus)
+FREE or PREMIUM indicator
+Reading progress bar (if user started it)
+Novel Detail Page (/library/novel/[id])
+Large cover image with blur background
+Title, author (with follow button)
+Status, total chapters, total views, rating (out of 5)
+Genre tags (all clickable for filtering)
+Full synopsis/description
+Chapter List Section:
+Chapters displayed in order (newest or oldest first toggle)
+Each chapter shows: number, title, word count, date posted
+Lock icon for paid chapters with price
+Checkmark for read chapters
+"Unlock All" button for bulk purchase
+Reviews Section:
+Overall rating breakdown (5-star chart)
+User reviews with rating, text, date
+Helpful/unhelpful voting on reviews
+Report inappropriate reviews
+Similar Novels - Recommendations based on genre
+Author's Other Works - More from same author
+Action buttons: Add to Library, Start Reading, Share
+Reader View (/library/novel/[id]/read/[chapter])
+Clean Reading Interface:
+Chapter title at top
+Full chapter content (properly formatted paragraphs)
+Chapter navigation (Previous / Next buttons)
+Progress indicator (Chapter X of Y)
+Settings Panel (slide-out):
+Font size slider (12px to 32px)
+Font family selection (Serif, Sans-serif, Dyslexia-friendly)
+Line height adjustment (1.5x, 1.8x, 2x, 2.5x)
+Theme: Light, Dark, Sepia, Night (pure black)
+Text alignment (left, justify)
+Margins adjustment
+Features:
+Auto-save scroll position every 5 seconds
+Tap sides to navigate chapters
+Scroll progress bar
+Bookmark current position with optional note
+Highlight text and save quotes
+Estimated reading time
+Full-screen mode
+Text-to-speech option
+Bottom Bar:
+Comments on this chapter
+Report issues (typos, missing content)
+Share chapter
+Author Dashboard (/library/write)
+My Novels List:
+All novels by this author
+Stats: views, earnings, chapters, followers
+Edit / Delete / Pause options
+Create New Novel:
+Title, cover upload (with cropper)
+Synopsis (rich text, max 2000 chars)
+Select genres (max 3)
+Tags for discoverability
+Content rating (Everyone, Teen, Mature)
+Publish status (Draft, Published)
+Chapter Management:
+Add new chapter
+Rich text editor with formatting (bold, italic, headers, quotes)
+Word count tracker
+Set chapter as Free or Paid
+If paid: set token price (e.g., 50 tokens = ₦50)
+Schedule chapter release (for serialization)
+Preview before publishing
+Reorder chapters via drag-drop
+Analytics:
+Total reads, unique readers
+Chapter-by-chapter breakdown
+Revenue earned (paid chapters)
+Follower growth chart
+Demographics (if available)
+Earnings & Withdrawal:
+Total earnings display
+Withdrawal requests (to bank/wallet)
+Transaction history
+User Library Features (/library/my-library)
+Tabs:
+Currently Reading (with progress)
+Completed
+Favorites/Saved
+Purchased (paid content unlocked)
+Downloaded (offline)
+Reading History:
+Full history with timestamps
+Clear history option
+Preferences:
+Default reading settings
+Notification preferences (new chapters from followed authors)
+Monetization System
+Free Novels: Anyone can read, supported by ads
+Freemium: First X chapters free, rest paid
+Premium: All chapters paid
+Token Pricing:
+Authors set price per chapter (10-500 tokens)
+Users buy tokens with naira
+Revenue split: 70% author / 30% platform
+Bulk Unlocks: Discount for unlocking entire novel
+Subscriptions (optional): Monthly pass for unlimited reading
+Admin Controls
+Approve/reject novel submissions
+Feature novels on homepage
+Manage genres and tags
+Handle DMCA/copyright reports
+Ban users/authors
+Adjust revenue splits
+Upload platform-owned novels
+View platform-wide analytics
+PLATFORM 2: MOVIES & ANIME DOWNLOAD HUB
+Pages Structure
+
+/movies                     → Movies homepage
+/movies/browse              → Browse all movies with filters
+/movies/[id]                → Movie detail + download links
+/anime                      → Anime homepage (different design)
+/anime/browse               → Browse anime
+/anime/[id]                 → Anime detail + episodes
+/series                     → TV Series section
+/series/[id]                → Series with seasons/episodes
+/kdrama                     → Korean Drama section
+/nollywood                  → Nigerian movies section
+/media/requests             → Public request board
+/media/submit               → Submit new content
+/media/contributors         → Leaderboard of top contributors
+
+Movies Homepage (/movies)
+Hero Slider: Featured movies with backdrop images
+Quick Categories: Hollywood, Bollywood, Nollywood, Action, Comedy, Horror, Romance, Thriller, Sci-Fi
+Sections:
+Just Added (newest uploads)
+Trending This Week
+Top Rated
+Most Downloaded
+Staff Picks
+By Year (2024, 2023, 2022...)
+Search Bar: Instant search with autocomplete
+Anime Homepage (/anime)
+Different Visual Style: More vibrant colors, anime-specific design
+Sections:
+Currently Airing
+Completed Series
+Popular All Time
+This Season
+Movies (anime films)
+Categories: Action, Isekai, Romance, Shonen, Seinen, Comedy, Slice of Life, Fantasy, Mecha, Sports
+Media Card Display
+Poster image (portrait)
+Title (original + English if different)
+Year
+Rating (IMDb style or user ratings)
+Quality badges (CAM, HDTS, 720p, 1080p, 4K)
+Type indicator (Movie, Series, Anime)
+Episode count (for series)
+Download count
+NEW badge (if added within 7 days)
+HD/SUB/DUB badges for anime
+Detail Page (/movies/[id] or /anime/[id])
+Header:
+Backdrop image with gradient overlay
+Poster
+Title, year, duration
+Genres (clickable)
+Rating with vote count
+Quality available
+Info Section:
+Full plot/synopsis
+Cast & crew (with photos if available)
+Director
+Country, language
+Release date
+IMDb/MAL link (external)
+Download Section:
+Multiple Quality Options:
+Each quality shows: resolution, file size, format
+Multiple sources per quality (if one dies, others work)
+Download button opens external link
+Example layout:
+720p BluRay (800MB) - [Link 1] [Link 2] [Link 3]
+1080p BluRay (1.5GB) - [Link 1] [Link 2]
+480p WebRip (400MB) - [Link 1]
+For Series/Anime:
+Season selector
+Episode list with individual download links
+Batch download option (all episodes)
+Each episode: Episode number, title, air date, links
+Additional:
+Trailer embed (YouTube)
+Screenshots gallery
+Related/Similar content
+Comments section
+Report broken links button
+Episode Structure (for Series/Anime)
+Season 1
+├── Episode 1: "Pilot" - [720p] [1080p]
+├── Episode 2: "The Beginning" - [720p] [1080p]
+└── Episode 3: "Rising" - [720p] [1080p]
+Season 2
+├── Episode 1: "Return" - [720p] [1080p]
+...
+Content Submission (/media/submit)
+Who Can Submit:
+
+Admin (full access, instant publish)
+Moderators (instant publish)
+Verified users (requires approval)
+New users (stricter approval)
+Submission Form:
+
+Content type: Movie / Anime / Series / K-Drama / Nollywood
+Title (original + English)
+Year
+Poster upload or URL
+Backdrop image
+Synopsis/plot
+Genres (multi-select)
+Cast members
+Director
+Duration
+Country
+Language
+Download Links Section:
+Add multiple links
+For each: URL, quality (480p/720p/1080p/4K), file size, source name
+For series: specify which episode
+Trailer URL (YouTube)
+IMDb/MAL ID (for auto-fetching data)
+Auto-Fill Option: Enter IMDb/TMDB ID and auto-populate details
+Public Request Board (/media/requests)
+Users Post Requests:
+Title of movie/anime they want
+Type (Movie/Anime/Series)
+Any specific details (year, quality needed)
+Optional: Reference link
+Request Display:
+Shows all open requests
+Upvote system (popular requests rise)
+Status: Open, In Progress, Fulfilled
+Comments for discussion
+Fulfillment:
+Anyone can fulfill a request by submitting the content
+Original requester gets notified
+Fulfiller earns points/tokens
+Filters:
+Most requested
+Newest requests
+By type
+Unfulfilled only
+Contributor System
+Points/Tokens for:
+Submitting approved content (+50 pts)
+High-quality submissions (+20 bonus)
+Fulfilling requests (+30 pts)
+Reporting broken links (+5 pts)
+First to add trending content (+100 pts)
+Leaderboard:
+Weekly/Monthly/All-time top contributors
+Badges for milestones (100 uploads, 1000 uploads)
+Ranks:
+New User → Contributor → Trusted → Elite → Moderator
+Higher ranks = auto-approval, special badges
+Link Health System
+Users can report broken links
+After X reports, link marked as dead
+Auto-remove dead links after verification
+Notify submitter to update
+Show "last verified" date on links
+Search & Filters
+Search: By title, actor, director, year
+Filters:
+Type (Movie/Anime/Series)
+Genre
+Year (range)
+Quality available
+Country/Language
+Rating (minimum)
+Status (Complete/Ongoing for series)
+Recently added
+Admin Dashboard
+Approve/reject submissions queue
+Edit any content
+Delete content
+Manage contributors (promote/demote/ban)
+View requests and prioritize
+Add content directly
+Analytics: downloads, views, popular content
+Manage categories and genres
+PLATFORM 3: PERFORMANCE OPTIMIZATION
+Frontend
+Image Optimization:
+Lazy loading all images
+WebP format with fallbacks
+Blur placeholder while loading
+Responsive sizes (srcset)
+Code Performance:
+Route-based code splitting
+React.lazy for heavy components
+Memoization (React.memo, useMemo, useCallback)
+Virtualized lists for long content (react-window)
+Loading States:
+Skeleton screens everywhere
+Shimmer effect on cards
+Progress indicators
+Caching:
+Service worker for offline
+Cache API responses locally
+Store reading progress locally
+Backend
+Database:
+Proper indexes on all query columns
+Connection pooling
+Query optimization (avoid N+1)
+Pagination (cursor-based for infinite scroll)
+API:
+Response compression (gzip/brotli)
+Redis caching for hot data
+Rate limiting
+CDN for static assets
+Database Indexes
+-- Novels
+CREATE INDEX idx_novels_genre ON novels(genre);
+CREATE INDEX idx_novels_author ON novels(author_id);
+CREATE INDEX idx_novels_status ON novels(status);
+CREATE INDEX idx_novels_created ON novels(created_at DESC);
+CREATE INDEX idx_chapters_novel ON chapters(novel_id);
+-- Media
+CREATE INDEX idx_media_type ON media(type);
+CREATE INDEX idx_media_year ON media(year);
+CREATE INDEX idx_media_genre ON media USING GIN(genres);
+CREATE INDEX idx_media_created ON media(created_at DESC);
+CREATE INDEX idx_episodes_media ON episodes(media_id);
+-- User activity
+CREATE INDEX idx_progress_user ON reading_progress(user_id);
+CREATE INDEX idx_downloads_media ON download_stats(media_id);
+PLATFORM 4: BUG FIXES
+Secret Messages Guest Redirect
+Check authentication on page load
+If not logged in, redirect to /auth?redirect=/secret-messages
+Show toast message explaining why
+Filter Panel Mobile Scrolling
+Container: max-h-[70vh] overflow-y-auto overscroll-contain
+Prevent body scroll when panel open
+Close on outside click
+Search/Voice Button Spacing
+Consistent gap-2 between elements
+Same height on all buttons
+Proper flex alignment
+Voice Recording Indicator
+Pulsing red circle animation
+Timer showing duration
+Waveform visualization
+Clear "Recording..." text
+Cancel button
+BUILD PRIORITY
+Bug fixes (1-2 hours)
+Performance optimization (2-3 hours)
+Novel platform - basic version (8-10 hours)
+Novel platform - full features (6-8 hours)
+Media hub - basic version (6-8 hours)
+Media hub - full features (6-8 hours)
+Notes:
+
+Mobile-first responsive design throughout
+Dark/light mode support
+All sections feel integrated but distinct
+Consistent card and button components
+SEO optimization on all public pages
+
+
+Also create a sitemap for the site and get the link 
+Also make sure I don’t get flagged for collecting people information etc those flags shit 
+Index my site too
