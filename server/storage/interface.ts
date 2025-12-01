@@ -467,6 +467,7 @@ export interface IStorage {
   
   // Username and system account operations
   getUserByUsername(username: string): Promise<User | undefined>;
+  searchUsers(query: string, limit?: number): Promise<Pick<User, 'id' | 'firstName' | 'lastName' | 'email' | 'username' | 'profileImageUrl'>[]>;
   updateUsername(userId: string, username: string): Promise<User>;
   getSystemAccount(type: string): Promise<User | undefined>;
   createSystemAccount(data: { email: string; username: string; firstName: string; lastName: string; type: string; bio?: string; profileImageUrl?: string }): Promise<User>;
@@ -631,7 +632,7 @@ export interface IStorage {
   decrementStoryLikes(storyId: string): Promise<void>;
   
   // Confession operations
-  createConfession(data: { authorId?: string; content: string; category?: string; isAnonymous?: boolean }): Promise<Confession>;
+  createConfession(data: { authorId?: string; content: string; category?: string; isAnonymous?: boolean; mood?: string; hasContentWarning?: boolean }): Promise<Confession>;
   getConfession(id: string): Promise<(Confession & { author?: { id: string; firstName: string | null; lastName: string | null; profileImageUrl: string | null } | null }) | undefined>;
   getConfessions(options?: { category?: string; status?: string; page?: number; limit?: number }): Promise<{ confessions: Confession[]; total: number }>;
   getTrendingConfessions(limit?: number): Promise<Confession[]>;

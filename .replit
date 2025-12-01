@@ -15,12 +15,12 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 40479
-externalPort = 8080
+localPort = 35965
+externalPort = 8099
 
 [[ports]]
-localPort = 40567
-externalPort = 8099
+localPort = 40479
+externalPort = 8080
 
 [[ports]]
 localPort = 42281

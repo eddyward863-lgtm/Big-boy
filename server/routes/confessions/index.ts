@@ -234,8 +234,8 @@ export function registerConfessionsRoutes(app: Express) {
         const updated = await storage.getConfession(id);
         return res.json({
           message: "Vote removed",
-          likesCount: updated?.likesCount || 0,
-          dislikesCount: updated?.dislikesCount || 0,
+          likesCount: updated?.upvotes || 0,
+          dislikesCount: updated?.downvotes || 0,
           userVote: null
         });
       }
@@ -245,8 +245,8 @@ export function registerConfessionsRoutes(app: Express) {
 
       res.json({
         message: "Vote recorded",
-        likesCount: updated?.likesCount || 0,
-        dislikesCount: updated?.dislikesCount || 0,
+        likesCount: updated?.upvotes || 0,
+        dislikesCount: updated?.downvotes || 0,
         userVote: vote.voteType
       });
     } catch (error: any) {
@@ -683,7 +683,7 @@ export function registerConfessionsRoutes(app: Express) {
         return res.status(404).json({ message: "Link not found" });
       }
 
-      const updated = await storage.toggleSecretMessageLink(id);
+      const updated = await storage.toggleSecretMessageLink(id, !link.isActive);
       res.json(updated);
     } catch (error) {
       console.error("Error toggling secret link:", error);

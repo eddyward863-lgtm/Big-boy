@@ -178,7 +178,6 @@ import {
   type BadgeType,
   type ProductAuthentication,
   type SubmitProductAuthentication,
-  type Product,
   type UserLocation,
   type InsertUserLocation,
   type InsertCampusPickupPoint,
@@ -219,6 +218,7 @@ export class DatabaseStorage implements IStorage {
   async verifyUser(id: string) { return this.usersStorage.verifyUser(id); }
   async banUser(id: string, reason: string) { return this.usersStorage.banUser(id, reason); }
   async getUserByUsername(username: string) { return this.usersStorage.getUserByUsername(username); }
+  async searchUsers(query: string, limit?: number) { return this.usersStorage.searchUsers(query, limit); }
   async updateUsername(userId: string, username: string) { return this.usersStorage.updateUsername(userId, username); }
   async getSystemAccount(type: string) { return this.usersStorage.getSystemAccount(type); }
   async createSystemAccount(data: { email: string; username: string; firstName: string; lastName: string; type: string; bio?: string; profileImageUrl?: string }) {

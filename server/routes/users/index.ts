@@ -67,7 +67,7 @@ router.get("/users/search", isAuthenticated, async (req: any, res) => {
     }
 
     const users = await storage.searchUsers(query, 10);
-    const filteredUsers = users.filter(u => u.id !== userId);
+    const filteredUsers = users.filter((u: { id: string }) => u.id !== userId);
     res.json(filteredUsers);
   } catch (error) {
     console.error("Error searching users:", error);
@@ -359,8 +359,9 @@ router.delete("/users/:id/follow", isAuthenticated, async (req: any, res) => {
 
 router.get("/users/:id/followers", async (req, res) => {
   try {
-    const followers = await storage.getFollowers(req.params.id);
-    res.json(followers);
+    const followersData = await storage.getFollowers(req.params.id);
+    const users = followersData.map(f => f.follower).filter(Boolean);
+    res.json(users);
   } catch (error) {
     console.error("Error fetching followers:", error);
     res.status(500).json({ message: "Failed to fetch followers" });
@@ -369,8 +370,9 @@ router.get("/users/:id/followers", async (req, res) => {
 
 router.get("/users/:id/following", async (req, res) => {
   try {
-    const following = await storage.getFollowing(req.params.id);
-    res.json(following);
+    const followingData = await storage.getFollowing(req.params.id);
+    const users = followingData.map(f => f.following).filter(Boolean);
+    res.json(users);
   } catch (error) {
     console.error("Error fetching following:", error);
     res.status(500).json({ message: "Failed to fetch following" });
