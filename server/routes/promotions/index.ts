@@ -1,4 +1,4 @@
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, NextFunction, RequestHandler } from "express";
 import { storage } from "../../storage/DatabaseStorage";
 import {
   insertPromoFlashSaleSchema,
@@ -21,34 +21,38 @@ interface AuthenticatedRequest extends Request {
   user?: { id: string; role?: string };
 }
 
-function isAuthenticated(req: AuthenticatedRequest, res: Response, next: Function) {
-  if (!req.user) {
+const isAuthenticated: RequestHandler = (req: Request, res: Response, next: NextFunction): any => {
+  const authReq = req as AuthenticatedRequest;
+  if (!authReq.user) {
     return res.status(401).json({ error: "Authentication required" });
   }
   next();
-}
+};
 
-function isAdmin(req: AuthenticatedRequest, res: Response, next: Function) {
-  if (!req.user || req.user.role !== "admin") {
+const isAdmin: RequestHandler = (req: Request, res: Response, next: NextFunction): any => {
+  const authReq = req as AuthenticatedRequest;
+  if (!authReq.user || authReq.user.role !== "admin") {
     return res.status(403).json({ error: "Admin access required" });
   }
   next();
-}
+};
 
-function isSeller(req: AuthenticatedRequest, res: Response, next: Function) {
-  if (!req.user) {
+const isSeller: RequestHandler = (req: Request, res: Response, next: NextFunction): any => {
+  const authReq = req as AuthenticatedRequest;
+  if (!authReq.user) {
     return res.status(401).json({ error: "Authentication required" });
   }
   next();
-}
+};
 
 // ==================== FLASH SALES ROUTES ====================
 
-router.post("/flash-sales", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/flash-sales", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const validatedData = insertPromoFlashSaleSchema.parse({
       ...req.body,
-      sellerId: req.user!.id,
+      sellerId: authReq.user!.id,
     });
     const flashSale = await storage.createPromoFlashSale(validatedData);
     res.status(201).json(flashSale);
@@ -59,6 +63,7 @@ router.post("/flash-sales", isAuthenticated, isSeller, async (req: Authenticated
 });
 
 router.get("/flash-sales", async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const { status, sellerId } = req.query;
     const flashSales = await storage.getPromoFlashSales({
@@ -83,6 +88,7 @@ router.get("/flash-sales/active", async (_req: Request, res: Response) => {
 });
 
 router.get("/flash-sales/:id", async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const flashSale = await storage.getPromoFlashSale(req.params.id);
     if (!flashSale) {
@@ -95,13 +101,14 @@ router.get("/flash-sales/:id", async (req: Request, res: Response) => {
   }
 });
 
-router.put("/flash-sales/:id", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.put("/flash-sales/:id", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const existingFlashSale = await storage.getPromoFlashSale(req.params.id);
     if (!existingFlashSale) {
       return res.status(404).json({ error: "Flash sale not found" });
     }
-    if (existingFlashSale.sellerId !== req.user!.id) {
+    if (existingFlashSale.sellerId !== authReq.user!.id) {
       return res.status(403).json({ error: "You can only update your own flash sales" });
     }
     const validatedData = updatePromoFlashSaleSchema.parse(req.body);
@@ -113,13 +120,14 @@ router.put("/flash-sales/:id", isAuthenticated, isSeller, async (req: Authentica
   }
 });
 
-router.delete("/flash-sales/:id", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.delete("/flash-sales/:id", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const existingFlashSale = await storage.getPromoFlashSale(req.params.id);
     if (!existingFlashSale) {
       return res.status(404).json({ error: "Flash sale not found" });
     }
-    if (existingFlashSale.sellerId !== req.user!.id) {
+    if (existingFlashSale.sellerId !== authReq.user!.id) {
       return res.status(403).json({ error: "You can only cancel your own flash sales" });
     }
     const cancelled = await storage.cancelPromoFlashSale(req.params.id);
@@ -130,7 +138,8 @@ router.delete("/flash-sales/:id", isAuthenticated, isSeller, async (req: Authent
   }
 });
 
-router.post("/flash-sales/:id/purchase", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/flash-sales/:id/purchase", isAuthenticated, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const { quantity = 1 } = req.body;
     const flashSale = await storage.getPromoFlashSale(req.params.id);
@@ -153,11 +162,12 @@ router.post("/flash-sales/:id/purchase", isAuthenticated, async (req: Authentica
 
 // ==================== BUNDLE DEALS ROUTES ====================
 
-router.post("/bundles", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/bundles", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const validatedData = insertBundleDealSchema.parse({
       ...req.body,
-      sellerId: req.user!.id,
+      sellerId: authReq.user!.id,
     });
     const bundle = await storage.createBundleDeal(validatedData);
     res.status(201).json(bundle);
@@ -168,6 +178,7 @@ router.post("/bundles", isAuthenticated, isSeller, async (req: AuthenticatedRequ
 });
 
 router.get("/bundles", async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const { status } = req.query;
     const bundles = await storage.getBundleDeals({ status: status as string | undefined });
@@ -178,9 +189,10 @@ router.get("/bundles", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/bundles/seller", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.get("/bundles/seller", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
-    const bundles = await storage.getSellerBundleDeals(req.user!.id);
+    const bundles = await storage.getSellerBundleDeals(authReq.user!.id);
     res.json(bundles);
   } catch (error: any) {
     console.error("Error fetching seller bundle deals:", error);
@@ -189,6 +201,7 @@ router.get("/bundles/seller", isAuthenticated, isSeller, async (req: Authenticat
 });
 
 router.get("/bundles/:id", async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const bundle = await storage.getBundleDeal(req.params.id);
     if (!bundle) {
@@ -201,13 +214,14 @@ router.get("/bundles/:id", async (req: Request, res: Response) => {
   }
 });
 
-router.put("/bundles/:id", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.put("/bundles/:id", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const existingBundle = await storage.getBundleDeal(req.params.id);
     if (!existingBundle) {
       return res.status(404).json({ error: "Bundle deal not found" });
     }
-    if (existingBundle.sellerId !== req.user!.id) {
+    if (existingBundle.sellerId !== authReq.user!.id) {
       return res.status(403).json({ error: "You can only update your own bundle deals" });
     }
     const validatedData = updateBundleDealSchema.parse(req.body);
@@ -219,13 +233,14 @@ router.put("/bundles/:id", isAuthenticated, isSeller, async (req: AuthenticatedR
   }
 });
 
-router.post("/bundles/:id/items", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/bundles/:id/items", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const existingBundle = await storage.getBundleDeal(req.params.id);
     if (!existingBundle) {
       return res.status(404).json({ error: "Bundle deal not found" });
     }
-    if (existingBundle.sellerId !== req.user!.id) {
+    if (existingBundle.sellerId !== authReq.user!.id) {
       return res.status(403).json({ error: "You can only add items to your own bundle deals" });
     }
     const validatedData = insertBundleDealItemSchema.parse({
@@ -240,13 +255,14 @@ router.post("/bundles/:id/items", isAuthenticated, isSeller, async (req: Authent
   }
 });
 
-router.delete("/bundles/:id/items/:itemId", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.delete("/bundles/:id/items/:itemId", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const existingBundle = await storage.getBundleDeal(req.params.id);
     if (!existingBundle) {
       return res.status(404).json({ error: "Bundle deal not found" });
     }
-    if (existingBundle.sellerId !== req.user!.id) {
+    if (existingBundle.sellerId !== authReq.user!.id) {
       return res.status(403).json({ error: "You can only remove items from your own bundle deals" });
     }
     await storage.removeBundleItem(req.params.itemId);
@@ -257,7 +273,8 @@ router.delete("/bundles/:id/items/:itemId", isAuthenticated, isSeller, async (re
   }
 });
 
-router.post("/bundles/:id/purchase", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/bundles/:id/purchase", isAuthenticated, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const bundle = await storage.getBundleDeal(req.params.id);
     if (!bundle) {
@@ -266,7 +283,7 @@ router.post("/bundles/:id/purchase", isAuthenticated, async (req: AuthenticatedR
     if (bundle.status !== "active") {
       return res.status(400).json({ error: "Bundle deal is not active" });
     }
-    const updated = await storage.purchaseBundle(req.params.id, req.user!.id);
+    const updated = await storage.purchaseBundle(req.params.id, authReq.user!.id);
     if (!updated) {
       return res.status(400).json({ error: "Bundle has reached maximum redemptions" });
     }
@@ -279,11 +296,12 @@ router.post("/bundles/:id/purchase", isAuthenticated, async (req: AuthenticatedR
 
 // ==================== GROUP BUYS ROUTES ====================
 
-router.post("/group-buys", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/group-buys", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const validatedData = insertGroupBuySchema.parse({
       ...req.body,
-      sellerId: req.user!.id,
+      sellerId: authReq.user!.id,
     });
     const groupBuy = await storage.createGroupBuy(validatedData);
     res.status(201).json(groupBuy);
@@ -294,6 +312,7 @@ router.post("/group-buys", isAuthenticated, isSeller, async (req: AuthenticatedR
 });
 
 router.get("/group-buys", async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const { status, sellerId } = req.query;
     const groupBuys = await storage.getGroupBuys({
@@ -318,6 +337,7 @@ router.get("/group-buys/active", async (_req: Request, res: Response) => {
 });
 
 router.get("/group-buys/:id", async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const groupBuy = await storage.getGroupBuy(req.params.id);
     if (!groupBuy) {
@@ -330,7 +350,8 @@ router.get("/group-buys/:id", async (req: Request, res: Response) => {
   }
 });
 
-router.post("/group-buys/:id/join", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/group-buys/:id/join", isAuthenticated, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const { quantity = 1 } = req.body;
     const groupBuy = await storage.getGroupBuy(req.params.id);
@@ -340,7 +361,7 @@ router.post("/group-buys/:id/join", isAuthenticated, async (req: AuthenticatedRe
     if (groupBuy.status !== "open") {
       return res.status(400).json({ error: "Group buy is not open for joining" });
     }
-    const participant = await storage.joinGroupBuy(req.params.id, req.user!.id, quantity);
+    const participant = await storage.joinGroupBuy(req.params.id, authReq.user!.id, quantity);
     res.status(201).json(participant);
   } catch (error: any) {
     console.error("Error joining group buy:", error);
@@ -348,7 +369,8 @@ router.post("/group-buys/:id/join", isAuthenticated, async (req: AuthenticatedRe
   }
 });
 
-router.delete("/group-buys/:id/leave", isAuthenticated, async (req: AuthenticatedRequest, res: Response) => {
+router.delete("/group-buys/:id/leave", isAuthenticated, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const groupBuy = await storage.getGroupBuy(req.params.id);
     if (!groupBuy) {
@@ -357,7 +379,7 @@ router.delete("/group-buys/:id/leave", isAuthenticated, async (req: Authenticate
     if (groupBuy.status === "closed" || groupBuy.status === "cancelled") {
       return res.status(400).json({ error: "Cannot leave a closed or cancelled group buy" });
     }
-    await storage.leaveGroupBuy(req.params.id, req.user!.id);
+    await storage.leaveGroupBuy(req.params.id, authReq.user!.id);
     res.status(204).send();
   } catch (error: any) {
     console.error("Error leaving group buy:", error);
@@ -365,13 +387,14 @@ router.delete("/group-buys/:id/leave", isAuthenticated, async (req: Authenticate
   }
 });
 
-router.post("/group-buys/:id/close", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/group-buys/:id/close", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const groupBuy = await storage.getGroupBuy(req.params.id);
     if (!groupBuy) {
       return res.status(404).json({ error: "Group buy not found" });
     }
-    if (groupBuy.sellerId !== req.user!.id) {
+    if (groupBuy.sellerId !== authReq.user!.id) {
       return res.status(403).json({ error: "You can only close your own group buys" });
     }
     const closed = await storage.closeGroupBuy(req.params.id);
@@ -384,11 +407,12 @@ router.post("/group-buys/:id/close", isAuthenticated, isSeller, async (req: Auth
 
 // ==================== EMERGENCY SALES ROUTES ====================
 
-router.post("/emergency-sales", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/emergency-sales", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const validatedData = insertEmergencySaleSchema.parse({
       ...req.body,
-      sellerId: req.user!.id,
+      sellerId: authReq.user!.id,
     });
     const emergencySale = await storage.createEmergencySale(validatedData);
     res.status(201).json(emergencySale);
@@ -399,6 +423,7 @@ router.post("/emergency-sales", isAuthenticated, isSeller, async (req: Authentic
 });
 
 router.get("/emergency-sales", async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const { status, urgencyLevel, reason } = req.query;
     const emergencySales = await storage.getEmergencySales({
@@ -424,6 +449,7 @@ router.get("/emergency-sales/active", async (_req: Request, res: Response) => {
 });
 
 router.get("/emergency-sales/:id", async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const emergencySale = await storage.getEmergencySale(req.params.id);
     if (!emergencySale) {
@@ -436,13 +462,14 @@ router.get("/emergency-sales/:id", async (req: Request, res: Response) => {
   }
 });
 
-router.put("/emergency-sales/:id", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.put("/emergency-sales/:id", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const existingEmergencySale = await storage.getEmergencySale(req.params.id);
     if (!existingEmergencySale) {
       return res.status(404).json({ error: "Emergency sale not found" });
     }
-    if (existingEmergencySale.sellerId !== req.user!.id) {
+    if (existingEmergencySale.sellerId !== authReq.user!.id) {
       return res.status(403).json({ error: "You can only update your own emergency sales" });
     }
     const validatedData = updateEmergencySaleSchema.parse(req.body);
@@ -454,13 +481,14 @@ router.put("/emergency-sales/:id", isAuthenticated, isSeller, async (req: Authen
   }
 });
 
-router.post("/emergency-sales/:id/sold", isAuthenticated, isSeller, async (req: AuthenticatedRequest, res: Response) => {
+router.post("/emergency-sales/:id/sold", isAuthenticated, isSeller, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const existingEmergencySale = await storage.getEmergencySale(req.params.id);
     if (!existingEmergencySale) {
       return res.status(404).json({ error: "Emergency sale not found" });
     }
-    if (existingEmergencySale.sellerId !== req.user!.id) {
+    if (existingEmergencySale.sellerId !== authReq.user!.id) {
       return res.status(403).json({ error: "You can only mark your own emergency sales as sold" });
     }
     const updated = await storage.markEmergencySold(req.params.id);
@@ -484,6 +512,7 @@ router.get("/seasonal-guides", async (_req: Request, res: Response) => {
 });
 
 router.get("/seasonal-guides/:id", async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
   try {
     const guide = await storage.getSeasonalGuide(req.params.id);
     if (!guide) {
@@ -501,7 +530,7 @@ export default router;
 // Admin routes for seasonal guides
 export const adminRouter = Router();
 
-adminRouter.post("/seasonal-guides", isAuthenticated, isAdmin, async (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post("/seasonal-guides", isAuthenticated, isAdmin, async (req: Request, res: Response) => {
   try {
     const validatedData = insertSeasonalGuideSchema.parse(req.body);
     const guide = await storage.createSeasonalGuide(validatedData);
@@ -522,7 +551,7 @@ adminRouter.get("/seasonal-guides", isAuthenticated, isAdmin, async (_req: Reque
   }
 });
 
-adminRouter.put("/seasonal-guides/:id", isAuthenticated, isAdmin, async (req: AuthenticatedRequest, res: Response) => {
+adminRouter.put("/seasonal-guides/:id", isAuthenticated, isAdmin, async (req: Request, res: Response) => {
   try {
     const validatedData = updateSeasonalGuideSchema.parse(req.body);
     const updated = await storage.updateSeasonalGuide(req.params.id, validatedData);
@@ -536,7 +565,7 @@ adminRouter.put("/seasonal-guides/:id", isAuthenticated, isAdmin, async (req: Au
   }
 });
 
-adminRouter.post("/seasonal-guides/:id/items", isAuthenticated, isAdmin, async (req: AuthenticatedRequest, res: Response) => {
+adminRouter.post("/seasonal-guides/:id/items", isAuthenticated, isAdmin, async (req: Request, res: Response) => {
   try {
     const guide = await storage.getSeasonalGuide(req.params.id);
     if (!guide) {
@@ -554,7 +583,7 @@ adminRouter.post("/seasonal-guides/:id/items", isAuthenticated, isAdmin, async (
   }
 });
 
-adminRouter.delete("/seasonal-guides/:id/items/:itemId", isAuthenticated, isAdmin, async (req: AuthenticatedRequest, res: Response) => {
+adminRouter.delete("/seasonal-guides/:id/items/:itemId", isAuthenticated, isAdmin, async (req: Request, res: Response) => {
   try {
     const guide = await storage.getSeasonalGuide(req.params.id);
     if (!guide) {
