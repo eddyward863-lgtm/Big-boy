@@ -222,7 +222,19 @@ export function FlashSalesSection() {
   }
 
   if (!flashSales || flashSales.length === 0) {
-    return null;
+    return (
+      <div className="mb-8" data-testid="section-flash-sales-empty">
+        <div className="flex items-center gap-2 mb-4">
+          <Flame className="h-5 w-5 text-muted-foreground" />
+          <h2 className="text-lg font-semibold">Flash Sales</h2>
+        </div>
+        <div className="flex flex-col items-center justify-center py-8 px-4 rounded-lg bg-muted/30 border border-dashed">
+          <Flame className="h-10 w-10 text-muted-foreground mb-3" />
+          <p className="text-muted-foreground text-center">No flash sales right now</p>
+          <p className="text-sm text-muted-foreground text-center mt-1">Check back later for hot deals!</p>
+        </div>
+      </div>
+    );
   }
 
   return (

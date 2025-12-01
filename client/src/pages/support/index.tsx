@@ -128,7 +128,11 @@ export default function SupportPage() {
       <VerificationModal
         open={verificationModalOpen}
         onOpenChange={setVerificationModalOpen}
-        user={user}
+        user={user ? {
+          phoneNumber: user.phoneNumber,
+          location: user.location,
+          isVerified: user.isVerified ?? false,
+        } : null}
       />
     </div>
   );

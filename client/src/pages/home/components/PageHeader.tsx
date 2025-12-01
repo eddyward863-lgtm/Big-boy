@@ -16,14 +16,18 @@ interface PageHeaderProps {
   selectedCategory: string;
   condition: string;
   locationFilter: string;
+  distanceFilter: string;
   priceRange: [number, number];
   isBrokeStudentMode: boolean;
   sortBy: SortValue;
   minRating: number;
   verifiedSellerOnly: boolean;
+  userLatitude: number | null;
+  userLongitude: number | null;
   setSelectedCategory: (category: string) => void;
   setCondition: (condition: string) => void;
   setLocationFilter: (location: string) => void;
+  setDistanceFilter: (distance: string) => void;
   setPriceRange: (range: [number, number]) => void;
   toggleBrokeStudentMode: () => void;
   setSortBy: (sort: SortValue) => void;
@@ -40,14 +44,18 @@ export function PageHeader({
   selectedCategory,
   condition,
   locationFilter,
+  distanceFilter,
   priceRange,
   isBrokeStudentMode,
   sortBy,
   minRating,
   verifiedSellerOnly,
+  userLatitude,
+  userLongitude,
   setSelectedCategory,
   setCondition,
   setLocationFilter,
+  setDistanceFilter,
   setPriceRange,
   toggleBrokeStudentMode,
   setSortBy,
@@ -93,7 +101,7 @@ export function PageHeader({
               )}
             </Button>
           </SheetTrigger>
-          <SheetContent side="left">
+          <SheetContent side="left" className="overflow-y-auto">
             <SheetHeader>
               <SheetTitle className="flex items-center gap-2">
                 Filters
@@ -102,20 +110,24 @@ export function PageHeader({
                 )}
               </SheetTitle>
             </SheetHeader>
-            <div className="mt-6">
+            <div className="mt-6 max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain pb-4">
               <FilterPanel
                 categories={categories}
                 selectedCategory={selectedCategory}
                 condition={condition}
                 locationFilter={locationFilter}
+                distanceFilter={distanceFilter}
                 priceRange={priceRange}
                 isBrokeStudentMode={isBrokeStudentMode}
                 sortBy={sortBy}
                 minRating={minRating}
                 verifiedSellerOnly={verifiedSellerOnly}
+                userLatitude={userLatitude}
+                userLongitude={userLongitude}
                 setSelectedCategory={setSelectedCategory}
                 setCondition={setCondition}
                 setLocationFilter={setLocationFilter}
+                setDistanceFilter={setDistanceFilter}
                 setPriceRange={setPriceRange}
                 toggleBrokeStudentMode={toggleBrokeStudentMode}
                 setSortBy={setSortBy}
