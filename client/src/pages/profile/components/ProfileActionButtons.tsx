@@ -24,7 +24,7 @@ import type { FollowStats } from "../types";
 
 interface ProfileActionButtonsProps {
   isOwnProfile: boolean;
-  currentUser: User | null;
+  currentUser: User | null | undefined;
   urlUserId: string | undefined;
   followStats: FollowStats | undefined;
   isFollowLoading: boolean;

@@ -446,7 +446,7 @@ export interface IStorage {
   getUserBookmarks(userId: string): Promise<(PostBookmark & { post: SocialPost; author: User })[]>;
   
   // Smart feed algorithm operations  
-  getSocialPostsWithAlgorithm(options?: { userId?: string; feedType?: 'for_you' | 'following'; userLat?: number; userLng?: number }): Promise<(SocialPost & { author: User; isLiked?: boolean; isFollowingAuthor?: boolean; isReposted?: boolean; engagementScore?: string; authorDistance?: number | null })[]>;
+  getSocialPostsWithAlgorithm(options?: { userId?: string; feedType?: 'for_you' | 'following'; userLat?: number; userLng?: number; hashtag?: string }): Promise<(SocialPost & { author: User; isLiked?: boolean; isFollowingAuthor?: boolean; isReposted?: boolean; engagementScore?: string; authorDistance?: number | null })[]>;
   updatePostEngagementScore(postId: string): Promise<void>;
   incrementPostViews(postId: string): Promise<void>;
   incrementPostShares(postId: string): Promise<void>;

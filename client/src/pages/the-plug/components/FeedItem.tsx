@@ -18,6 +18,7 @@ import { formatDistanceToNow } from "date-fns";
 import { Link } from "wouter";
 import type { User } from "@shared/schema";
 import type { PostWithAuthor, Comment } from "../types";
+import type { ReactionType } from "../constants";
 import { formatEngagement, getInitials, getUsername, isEKSUPlugAccount } from "../hooks/utils";
 import { MediaGrid } from "./MediaGrid";
 import { VerifiedBadge, SellerBadge, EKSUPlugBadge } from "./UserBadges";

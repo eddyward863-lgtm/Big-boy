@@ -60,7 +60,7 @@ export default function Profile() {
   const [selectedUserStories, setSelectedUserStories] = useState<StoryWithAuthor[] | null>(null);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
-  const isOwnProfile = !urlUserId || (currentUser && urlUserId === currentUser.id);
+  const isOwnProfile = !urlUserId || !!(currentUser && urlUserId === currentUser.id);
 
   const { data: profileUser, isLoading: profileLoading } = useQuery<User>({
     queryKey: ["/api/users", urlUserId],
@@ -767,7 +767,7 @@ export default function Profile() {
         }}
         usernameInput={usernameInput}
         setUsernameInput={setUsernameInput}
-        currentUsername={currentUser?.username}
+        currentUsername={currentUser?.username ?? undefined}
         isUpdatingUsername={updateUsernameMutation.isPending}
         isUpdatingProfile={updateMutation.isPending}
         onUpdateUsername={handleUpdateUsername}

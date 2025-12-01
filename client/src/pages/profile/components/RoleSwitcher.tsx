@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import type { User } from "@shared/schema";
 
 interface RoleSwitcherProps {
-  currentUser: User | null;
+  currentUser: User | null | undefined;
   isPending: boolean;
   onRoleChange: (role: "buyer" | "seller") => void;
 }

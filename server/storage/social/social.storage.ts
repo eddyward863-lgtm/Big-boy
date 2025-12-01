@@ -106,14 +106,14 @@ export class SocialStorage {
     if (!content) return [];
     const matches = content.match(/#(\w+)/g);
     if (!matches) return [];
-    return [...new Set(matches.map(tag => tag.slice(1).toLowerCase()))];
+    return Array.from(new Set(matches.map(tag => tag.slice(1).toLowerCase())));
   }
 
   private extractMentions(content: string): string[] {
     if (!content) return [];
     const matches = content.match(/@(\w+)/g);
     if (!matches) return [];
-    return [...new Set(matches.map(mention => mention.slice(1)))];
+    return Array.from(new Set(matches.map(mention => mention.slice(1))));
   }
 
   async getSocialPost(id: string): Promise<(SocialPost & { author: User }) | undefined> {

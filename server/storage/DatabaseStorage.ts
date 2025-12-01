@@ -478,7 +478,7 @@ export class DatabaseStorage implements IStorage {
   async unbookmarkPost(userId: string, postId: string) { return this.socialStorage.unbookmarkPost(userId, postId); }
   async isPostBookmarked(userId: string, postId: string) { return this.socialStorage.isPostBookmarked(userId, postId); }
   async getUserBookmarks(userId: string) { return this.socialStorage.getUserBookmarks(userId); }
-  async getSocialPostsWithAlgorithm(options?: { userId?: string; feedType?: 'for_you' | 'following'; userLat?: number; userLng?: number }) {
+  async getSocialPostsWithAlgorithm(options?: { userId?: string; feedType?: 'for_you' | 'following'; userLat?: number; userLng?: number; hashtag?: string }) {
     return this.socialStorage.getSocialPostsWithAlgorithm(options);
   }
   async createSocialPostReport(postId: string, reporterId: string, reason: string, description?: string) {
