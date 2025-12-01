@@ -38,6 +38,7 @@ import { registerResellerRoutes } from "./routes/reseller";
 import { registerTokenRoutes } from "./routes/tokens";
 import { registerSellerAnalyticsRoutes } from "./routes/seller-analytics";
 import { registerVerificationRoutes } from "./routes/verification";
+import { registerLocationRoutes } from "./routes/location";
 import { uploadDir } from "./routes/common";
 import { setupWebSocket } from "./websocket";
 
@@ -75,6 +76,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerTokenRoutes(app);
   registerSellerAnalyticsRoutes(app);
   registerVerificationRoutes(app);
+  registerLocationRoutes(app);
 
   app.use("/uploads", (req, res, next) => {
     res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");

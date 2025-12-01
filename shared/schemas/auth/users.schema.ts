@@ -73,6 +73,9 @@ export const users = pgTable("users", {
   lifetimeSalesValue: decimal("lifetime_sales_value", { precision: 15, scale: 2 }).default("0"),
   completedOrdersCount: integer("completed_orders_count").default(0),
   isStudentVerified: boolean("is_student_verified").default(false),
+  locationSharingEnabled: boolean("location_sharing_enabled").default(false),
+  defaultLatitude: decimal("default_latitude", { precision: 10, scale: 8 }),
+  defaultLongitude: decimal("default_longitude", { precision: 11, scale: 8 }),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

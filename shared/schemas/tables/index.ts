@@ -66,3 +66,6 @@ export * from '../tokens';
 
 // Trust domain - depends on auth/users, products
 export * from '../trust';
+
+// Promotions domain - depends on auth/users, products
+export * from '../promotions';

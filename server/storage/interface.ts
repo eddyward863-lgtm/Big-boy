@@ -125,6 +125,27 @@ import type {
   FlashSale,
   InsertFlashSale,
   UpdateFlashSale,
+  PromoFlashSale,
+  InsertPromoFlashSale,
+  UpdatePromoFlashSale,
+  BundleDeal,
+  InsertBundleDeal,
+  UpdateBundleDeal,
+  BundleDealItem,
+  InsertBundleDealItem,
+  GroupBuy,
+  InsertGroupBuy,
+  UpdateGroupBuy,
+  GroupBuyParticipant,
+  InsertGroupBuyParticipant,
+  EmergencySale,
+  InsertEmergencySale,
+  UpdateEmergencySale,
+  SeasonalGuide,
+  InsertSeasonalGuide,
+  UpdateSeasonalGuide,
+  SeasonalGuideItem,
+  InsertSeasonalGuideItem,
   CampusPickupPoint,
   StudentVerificationRequest,
   SubmitStudentVerification,
@@ -132,6 +153,12 @@ import type {
   BadgeType,
   ProductAuthentication,
   SubmitProductAuthentication,
+  UserLocation,
+  InsertUserLocation,
+  InsertCampusPickupPoint,
+  UpdateCampusPickupPoint,
+  ProductLocationOverride,
+  InsertProductLocationOverride,
 } from "../../shared/schema";
 
 export interface IStorage {
@@ -808,4 +835,73 @@ export interface IStorage {
   getProductAuthenticationById(id: string): Promise<(ProductAuthentication & { product: Product; requester: User }) | undefined>;
   getPendingProductAuthentications(): Promise<(ProductAuthentication & { product: Product; requester: User })[]>;
   updateProductAuthentication(id: string, status: "pending" | "verified" | "rejected", verifierId: string, notes?: string): Promise<ProductAuthentication>;
+
+  // Location operations - User Locations
+  saveUserLocation(userId: string, data: InsertUserLocation): Promise<UserLocation>;
+  getUserLocations(userId: string): Promise<UserLocation[]>;
+  getDefaultUserLocation(userId: string): Promise<UserLocation | undefined>;
+  deleteUserLocation(id: string, userId: string): Promise<void>;
+  setDefaultUserLocation(id: string, userId: string): Promise<UserLocation>;
+  updateLocationPrivacy(userId: string, enabled: boolean): Promise<User>;
+
+  // Location operations - Campus Pickup Points
+  createPickupPoint(data: InsertCampusPickupPoint): Promise<CampusPickupPoint>;
+  getPickupPoints(campusZone?: string): Promise<CampusPickupPoint[]>;
+  getPickupPoint(id: string): Promise<CampusPickupPoint | undefined>;
+  updatePickupPoint(id: string, data: UpdateCampusPickupPoint): Promise<CampusPickupPoint>;
+  deletePickupPoint(id: string): Promise<void>;
+
+  // Location operations - Product Location
+  setProductLocationOverride(productId: string, data: InsertProductLocationOverride): Promise<ProductLocationOverride>;
+  getProductLocation(productId: string): Promise<ProductLocationOverride | undefined>;
+  getProductsByDistance(lat: number, lon: number, radiusKm: number, limit: number): Promise<(Product & { seller: User; distanceKm?: number })[]>;
+
+  // Promotional Flash Sales operations
+  createPromoFlashSale(data: InsertPromoFlashSale): Promise<PromoFlashSale>;
+  getPromoFlashSales(filters?: { status?: string; sellerId?: string }): Promise<(PromoFlashSale & { product: Product; seller: User; timeRemaining?: number })[]>;
+  getActivePromoFlashSales(): Promise<(PromoFlashSale & { product: Product; seller: User; timeRemaining?: number })[]>;
+  getPromoFlashSale(id: string): Promise<(PromoFlashSale & { product: Product; seller: User; timeRemaining?: number }) | undefined>;
+  updatePromoFlashSale(id: string, data: UpdatePromoFlashSale): Promise<PromoFlashSale | undefined>;
+  cancelPromoFlashSale(id: string): Promise<PromoFlashSale | undefined>;
+  processPromoFlashSalePurchase(flashSaleId: string, quantity: number): Promise<PromoFlashSale | undefined>;
+  updateExpiredPromoFlashSales(): Promise<void>;
+
+  // Bundle Deals operations
+  createBundleDeal(data: InsertBundleDeal): Promise<BundleDeal>;
+  getBundleDeals(filters?: { status?: string }): Promise<(BundleDeal & { items: (BundleDealItem & { product: Product })[]; seller: User })[]>;
+  getSellerBundleDeals(sellerId: string): Promise<(BundleDeal & { items: (BundleDealItem & { product: Product })[] })[]>;
+  getBundleDeal(id: string): Promise<(BundleDeal & { items: (BundleDealItem & { product: Product })[]; seller: User }) | undefined>;
+  updateBundleDeal(id: string, data: UpdateBundleDeal): Promise<BundleDeal | undefined>;
+  addBundleItem(data: InsertBundleDealItem): Promise<BundleDealItem>;
+  removeBundleItem(itemId: string): Promise<void>;
+  purchaseBundle(bundleId: string, userId: string): Promise<BundleDeal | undefined>;
+  updateExpiredBundleDeals(): Promise<void>;
+
+  // Group Buys operations
+  createGroupBuy(data: InsertGroupBuy): Promise<GroupBuy>;
+  getGroupBuys(filters?: { status?: string; sellerId?: string }): Promise<(GroupBuy & { product: Product; seller: User; participants: (GroupBuyParticipant & { user: User })[]; timeRemaining?: number })[]>;
+  getActiveGroupBuys(): Promise<(GroupBuy & { product: Product; seller: User; participants: (GroupBuyParticipant & { user: User })[]; timeRemaining?: number })[]>;
+  getGroupBuy(id: string): Promise<(GroupBuy & { product: Product; seller: User; participants: (GroupBuyParticipant & { user: User })[]; timeRemaining?: number }) | undefined>;
+  joinGroupBuy(groupBuyId: string, userId: string, quantity: number): Promise<GroupBuyParticipant>;
+  leaveGroupBuy(groupBuyId: string, userId: string): Promise<void>;
+  closeGroupBuy(groupBuyId: string): Promise<GroupBuy | undefined>;
+  updateExpiredGroupBuys(): Promise<void>;
+
+  // Emergency Sales operations
+  createEmergencySale(data: InsertEmergencySale): Promise<EmergencySale>;
+  getEmergencySales(filters?: { status?: string; urgencyLevel?: string; reason?: string }): Promise<(EmergencySale & { product: Product; seller: User })[]>;
+  getActiveEmergencySales(): Promise<(EmergencySale & { product: Product; seller: User })[]>;
+  getEmergencySale(id: string): Promise<(EmergencySale & { product: Product; seller: User }) | undefined>;
+  updateEmergencySale(id: string, data: UpdateEmergencySale): Promise<EmergencySale | undefined>;
+  markEmergencySold(id: string): Promise<EmergencySale | undefined>;
+  updateExpiredEmergencySales(): Promise<void>;
+
+  // Seasonal Guides operations
+  createSeasonalGuide(data: InsertSeasonalGuide): Promise<SeasonalGuide>;
+  getSeasonalGuides(includeInactive?: boolean): Promise<(SeasonalGuide & { items: (SeasonalGuideItem & { product?: Product })[] })[]>;
+  getActiveSeasonalGuides(): Promise<(SeasonalGuide & { items: (SeasonalGuideItem & { product?: Product })[] })[]>;
+  getSeasonalGuide(id: string): Promise<(SeasonalGuide & { items: (SeasonalGuideItem & { product?: Product })[] }) | undefined>;
+  updateSeasonalGuide(id: string, data: UpdateSeasonalGuide): Promise<SeasonalGuide | undefined>;
+  addSeasonalGuideItem(data: InsertSeasonalGuideItem): Promise<SeasonalGuideItem>;
+  removeSeasonalGuideItem(itemId: string): Promise<void>;
 }

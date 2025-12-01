@@ -14,6 +14,7 @@ import { MiscStorage } from "./misc/misc.storage";
 import { AdminStorage } from "./admin/admin.storage";
 import { TokensStorage } from "./tokens/tokens.storage";
 import { TrustStorage } from "./trust/trust.storage";
+import { LocationStorage } from "./location/location.storage";
 import { db } from "../db";
 import {
   users,
@@ -152,6 +153,25 @@ import {
   type FlashSale,
   type InsertFlashSale,
   type UpdateFlashSale,
+  type PromoFlashSale,
+  type InsertPromoFlashSale,
+  type UpdatePromoFlashSale,
+  type BundleDeal,
+  type InsertBundleDeal,
+  type UpdateBundleDeal,
+  type BundleDealItem,
+  type InsertBundleDealItem,
+  type GroupBuy,
+  type InsertGroupBuy,
+  type GroupBuyParticipant,
+  type EmergencySale,
+  type InsertEmergencySale,
+  type UpdateEmergencySale,
+  type SeasonalGuide,
+  type InsertSeasonalGuide,
+  type UpdateSeasonalGuide,
+  type SeasonalGuideItem,
+  type InsertSeasonalGuideItem,
   type StudentVerificationRequest,
   type SubmitStudentVerification,
   type UserBadge,
@@ -159,8 +179,16 @@ import {
   type ProductAuthentication,
   type SubmitProductAuthentication,
   type Product,
+  type UserLocation,
+  type InsertUserLocation,
+  type InsertCampusPickupPoint,
+  type UpdateCampusPickupPoint,
+  type ProductLocationOverride,
+  type InsertProductLocationOverride,
+  type CampusPickupPoint,
 } from "../../shared/schema";
 import { flashSalesMethods } from "./products/flash-sales.storage";
+import { promotionsMethods } from "./promotions/promotions.storage";
 import { eq, and, desc, gt, lt, sql } from "drizzle-orm";
 
 export class DatabaseStorage implements IStorage {
@@ -179,6 +207,7 @@ export class DatabaseStorage implements IStorage {
   private adminStorage = new AdminStorage();
   private tokensStorage = new TokensStorage();
   private trustStorage = new TrustStorage();
+  private locationStorage = new LocationStorage();
 
   // ==================== USER OPERATIONS ====================
   async getUser(id: string) { return this.usersStorage.getUser(id); }
@@ -205,7 +234,7 @@ export class DatabaseStorage implements IStorage {
   async getUserLocation(userId: string) { return this.usersStorage.getUserLocation(userId); }
   
   async getActivePickupPoints() { return this.miscStorage.getActivePickupPoints(); }
-  async getPickupPoint(id: string) { return this.miscStorage.getPickupPoint(id); }
+  async getPickupPoint(id: string) { return this.locationStorage.getPickupPoint(id); }
   async getAllPickupPoints() { return this.miscStorage.getAllPickupPoints(); }
   async updateUserPassword(userId: string, hashedPassword: string) { return this.usersStorage.updateUserPassword(userId, hashedPassword); }
 
@@ -988,6 +1017,133 @@ export class DatabaseStorage implements IStorage {
     return flashSalesMethods.deactivateExpiredFlashSales();
   }
 
+  // ==================== PROMOTIONAL FLASH SALES OPERATIONS ====================
+  async createPromoFlashSale(data: InsertPromoFlashSale): Promise<PromoFlashSale> {
+    return promotionsMethods.createPromoFlashSale(data);
+  }
+  async getPromoFlashSales(filters?: { status?: string; sellerId?: string }) {
+    return promotionsMethods.getPromoFlashSales(filters);
+  }
+  async getActivePromoFlashSales() {
+    return promotionsMethods.getActivePromoFlashSales();
+  }
+  async getPromoFlashSale(id: string) {
+    return promotionsMethods.getPromoFlashSale(id);
+  }
+  async updatePromoFlashSale(id: string, data: UpdatePromoFlashSale) {
+    return promotionsMethods.updatePromoFlashSale(id, data);
+  }
+  async cancelPromoFlashSale(id: string) {
+    return promotionsMethods.cancelPromoFlashSale(id);
+  }
+  async processPromoFlashSalePurchase(flashSaleId: string, quantity: number) {
+    return promotionsMethods.processPromoFlashSalePurchase(flashSaleId, quantity);
+  }
+  async updateExpiredPromoFlashSales(): Promise<void> {
+    return promotionsMethods.updateExpiredPromoFlashSales();
+  }
+
+  // ==================== BUNDLE DEALS OPERATIONS ====================
+  async createBundleDeal(data: InsertBundleDeal): Promise<BundleDeal> {
+    return promotionsMethods.createBundleDeal(data);
+  }
+  async getBundleDeals(filters?: { status?: string }) {
+    return promotionsMethods.getBundleDeals(filters);
+  }
+  async getSellerBundleDeals(sellerId: string) {
+    return promotionsMethods.getSellerBundleDeals(sellerId);
+  }
+  async getBundleDeal(id: string) {
+    return promotionsMethods.getBundleDeal(id);
+  }
+  async updateBundleDeal(id: string, data: UpdateBundleDeal) {
+    return promotionsMethods.updateBundleDeal(id, data);
+  }
+  async addBundleItem(data: InsertBundleDealItem): Promise<BundleDealItem> {
+    return promotionsMethods.addBundleItem(data);
+  }
+  async removeBundleItem(itemId: string): Promise<void> {
+    return promotionsMethods.removeBundleItem(itemId);
+  }
+  async purchaseBundle(bundleId: string, userId: string) {
+    return promotionsMethods.purchaseBundle(bundleId, userId);
+  }
+  async updateExpiredBundleDeals(): Promise<void> {
+    return promotionsMethods.updateExpiredBundleDeals();
+  }
+
+  // ==================== GROUP BUYS OPERATIONS ====================
+  async createGroupBuy(data: InsertGroupBuy): Promise<GroupBuy> {
+    return promotionsMethods.createGroupBuy(data);
+  }
+  async getGroupBuys(filters?: { status?: string; sellerId?: string }) {
+    return promotionsMethods.getGroupBuys(filters);
+  }
+  async getActiveGroupBuys() {
+    return promotionsMethods.getActiveGroupBuys();
+  }
+  async getGroupBuy(id: string) {
+    return promotionsMethods.getGroupBuy(id);
+  }
+  async joinGroupBuy(groupBuyId: string, userId: string, quantity: number): Promise<GroupBuyParticipant> {
+    return promotionsMethods.joinGroupBuy(groupBuyId, userId, quantity);
+  }
+  async leaveGroupBuy(groupBuyId: string, userId: string): Promise<void> {
+    return promotionsMethods.leaveGroupBuy(groupBuyId, userId);
+  }
+  async closeGroupBuy(groupBuyId: string) {
+    return promotionsMethods.closeGroupBuy(groupBuyId);
+  }
+  async updateExpiredGroupBuys(): Promise<void> {
+    return promotionsMethods.updateExpiredGroupBuys();
+  }
+
+  // ==================== EMERGENCY SALES OPERATIONS ====================
+  async createEmergencySale(data: InsertEmergencySale): Promise<EmergencySale> {
+    return promotionsMethods.createEmergencySale(data);
+  }
+  async getEmergencySales(filters?: { status?: string; urgencyLevel?: string; reason?: string }) {
+    return promotionsMethods.getEmergencySales(filters);
+  }
+  async getActiveEmergencySales() {
+    return promotionsMethods.getActiveEmergencySales();
+  }
+  async getEmergencySale(id: string) {
+    return promotionsMethods.getEmergencySale(id);
+  }
+  async updateEmergencySale(id: string, data: UpdateEmergencySale) {
+    return promotionsMethods.updateEmergencySale(id, data);
+  }
+  async markEmergencySold(id: string) {
+    return promotionsMethods.markEmergencySold(id);
+  }
+  async updateExpiredEmergencySales(): Promise<void> {
+    return promotionsMethods.updateExpiredEmergencySales();
+  }
+
+  // ==================== SEASONAL GUIDES OPERATIONS ====================
+  async createSeasonalGuide(data: InsertSeasonalGuide): Promise<SeasonalGuide> {
+    return promotionsMethods.createSeasonalGuide(data);
+  }
+  async getSeasonalGuides(includeInactive?: boolean) {
+    return promotionsMethods.getSeasonalGuides(includeInactive);
+  }
+  async getActiveSeasonalGuides() {
+    return promotionsMethods.getActiveSeasonalGuides();
+  }
+  async getSeasonalGuide(id: string) {
+    return promotionsMethods.getSeasonalGuide(id);
+  }
+  async updateSeasonalGuide(id: string, data: UpdateSeasonalGuide) {
+    return promotionsMethods.updateSeasonalGuide(id, data);
+  }
+  async addSeasonalGuideItem(data: InsertSeasonalGuideItem): Promise<SeasonalGuideItem> {
+    return promotionsMethods.addSeasonalGuideItem(data);
+  }
+  async removeSeasonalGuideItem(itemId: string): Promise<void> {
+    return promotionsMethods.removeSeasonalGuideItem(itemId);
+  }
+
   // ==================== EMAIL VERIFICATION OPERATIONS ====================
   async createEmailVerificationToken(userId: string): Promise<{ token: string; code: string }> {
     return { token: '', code: '' };
@@ -1101,6 +1257,47 @@ export class DatabaseStorage implements IStorage {
   }
   async updateProductAuthentication(id: string, status: "pending" | "verified" | "rejected", verifierId: string, notes?: string): Promise<ProductAuthentication> {
     return this.trustStorage.updateProductAuthentication(id, status, verifierId, notes);
+  }
+
+  // ==================== LOCATION OPERATIONS ====================
+  async saveUserLocation(userId: string, data: InsertUserLocation): Promise<UserLocation> {
+    return this.locationStorage.saveUserLocation(userId, data);
+  }
+  async getUserLocations(userId: string): Promise<UserLocation[]> {
+    return this.locationStorage.getUserLocations(userId);
+  }
+  async getDefaultUserLocation(userId: string): Promise<UserLocation | undefined> {
+    return this.locationStorage.getDefaultUserLocation(userId);
+  }
+  async deleteUserLocation(id: string, userId: string): Promise<void> {
+    return this.locationStorage.deleteUserLocation(id, userId);
+  }
+  async setDefaultUserLocation(id: string, userId: string): Promise<UserLocation> {
+    return this.locationStorage.setDefaultUserLocation(id, userId);
+  }
+  async updateLocationPrivacy(userId: string, enabled: boolean): Promise<User> {
+    return this.locationStorage.updateLocationPrivacy(userId, enabled);
+  }
+  async createPickupPoint(data: InsertCampusPickupPoint): Promise<CampusPickupPoint> {
+    return this.locationStorage.createPickupPoint(data);
+  }
+  async getPickupPoints(campusZone?: string): Promise<CampusPickupPoint[]> {
+    return this.locationStorage.getPickupPoints(campusZone);
+  }
+  async updatePickupPoint(id: string, data: UpdateCampusPickupPoint): Promise<CampusPickupPoint> {
+    return this.locationStorage.updatePickupPoint(id, data);
+  }
+  async deletePickupPoint(id: string): Promise<void> {
+    return this.locationStorage.deletePickupPoint(id);
+  }
+  async setProductLocationOverride(productId: string, data: InsertProductLocationOverride): Promise<ProductLocationOverride> {
+    return this.locationStorage.setProductLocationOverride(productId, data);
+  }
+  async getProductLocation(productId: string): Promise<ProductLocationOverride | undefined> {
+    return this.locationStorage.getProductLocation(productId);
+  }
+  async getProductsByDistance(lat: number, lon: number, radiusKm: number, limit: number): Promise<(Product & { seller: User; distanceKm?: number })[]> {
+    return this.locationStorage.getProductsByDistance(lat, lon, radiusKm, limit);
   }
 }
 
