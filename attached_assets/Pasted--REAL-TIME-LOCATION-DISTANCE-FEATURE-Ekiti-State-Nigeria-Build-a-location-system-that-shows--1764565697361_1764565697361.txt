@@ -1,0 +1,121 @@
+## REAL-TIME LOCATION & DISTANCE FEATURE (Ekiti State, Nigeria)
+
+Build a location system that shows distance between buyers and sellers in the marketplace.
+
+### PHASE 1: LOCATION CAPTURE
+
+**1. USER LOCATION DETECTION**
+When user opens marketplace or creates listing:
+- Request browser geolocation permission
+- Use `navigator.geolocation.getCurrentPosition()` with:
+  - enableHighAccuracy: true
+  - timeout: 10000ms
+
+  
+  - maximumAge: 60000 (cache for 1 minute)
+- Store: latitude, longitude, timestamp
+- Fallback: Let user manually select area (Ado-Ekiti, Iworoko, Ikere, etc.)
+
+**2. DATABASE SCHEMA**
+Add to users and listings tables:
+```sql
+ALTER TABLE users ADD COLUMN latitude DECIMAL(10, 8);
+ALTER TABLE users ADD COLUMN longitude DECIMAL(11, 8);
+ALTER TABLE users ADD COLUMN location_name TEXT; -- "Ado-Ekiti, near EKSU gate"
+ALTER TABLE users ADD COLUMN last_location_update TIMESTAMP;
+
+ALTER TABLE listings ADD COLUMN latitude DECIMAL(10, 8);
+ALTER TABLE listings ADD COLUMN longitude DECIMAL(11, 8);
+ALTER TABLE listings ADD COLUMN location_name TEXT;
+
+function calculateDistance(
+  lat1: number, lon1: number, 
+  lat2: number, lon2: number
+): number {
+  const R = 6371; // Earth radius in km
+  const dLat = toRadians(lat2 - lat1);
+  const dLon = toRadians(lon2 - lon1);
+  
+  const a = 
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Returns km
+}
+
+function toRadians(degrees: number): number {
+  return degrees * (Math.PI / 180);
+}
+
+function formatDistance(km: number): string {
+  if (km < 1) {
+    return `${Math.round(km * 1000)}m away`;
+  } else if (km < 10) {
+    return `${km.toFixed(1)}km away`;
+  } else {
+    return `${Math.round(km)}km away`;
+  }
+}
+
+┌─────────────────────────────────┐
+│ [Image]  iPhone 12 Pro Max      │
+│          ₦350,000               │
+│                                 │
+│ ┌─────────────────────────────────────────┐
+│ [Avatar]  @ChiomaSells                  │
+│           Verified Seller ✓             │
+│                                         │
+│ 📍 Location: Ado-Ekiti, near EKSU gate  │
+│    Distance: 2.3km from you             │
+│                                         │
+│ 📊 Stats:                               │
+│    • 47 items sold                      │
+│    • 4.8⭐ rating (23 reviews)          │
+│    • Member since: March 2024           │
+│    • Last online: 5 minutes ago         │
+│    • Response time: Usually within 1hr  │
+│                                         │
+│ [Chat with seller]│
+└─────────────────────────────────────────┘
+MAP VIEW (Optional)
+
+Simple map showing seller locations
+Cluster nearby sellers
+Filter by radius (1km, 5km, 10km, All)
+PHASE 4: SMART FEATURES
+8. LOCATION-BASED SORTING
+
+"Nearest First" sort option
+Filter: "Within 5km" / "Within campus" / "All Ekiti"
+Show distance badge on each listing
+9. PRIVACY CONTROLS
+
+Users choose location precision:
+Exact: Show precise distance
+Area: Just show "Ado-Ekiti" (no km)
+Hidden: Don't show location
+Never show exact address (safety)
+10. UPDATE TRIGGERS
+
+Ask to update location if >24 hours old
+Update on listing creation
+Optional: Background update when app opens
+API ENDPOINTS
+POST /api/location/update
+Body: { latitude, longitude, locationName }
+
+GET /api/listings?lat=7.6256&lon=5.2211&radius=10
+Returns listings sorted by distance
+
+GET /api/sellers/:id/location
+Returns seller location + distance from requester
+
+SUCCESS CRITERIA
+Every listing shows "X.Xkm away"
+Seller profile shows full location stats
+"Nearest" sort actually works
+Users can hide their location
+Works offline (cache last known location)
+Nigerian-friendly location names (not GPS coords)

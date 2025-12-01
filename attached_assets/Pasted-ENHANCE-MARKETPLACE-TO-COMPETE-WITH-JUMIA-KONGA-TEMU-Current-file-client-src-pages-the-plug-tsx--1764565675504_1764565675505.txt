@@ -1,0 +1,1237 @@
+ENHANCE MARKETPLACE TO COMPETE WITH JUMIA/KONGA/TEMU
+
+Current file: client/src/pages/the-plug.tsx
+
+=== MISSING FEATURES TO ADD ===
+
+1. SEARCH & DISCOVERY:
+   - AI-powered natural language search ("cheap phones under 50k near me")
+   - Search filters: Price range, Category, Location, Rating, Condition (New/Used)
+   - Sort by: Price Low→High, Price High→Low, Newest, Most Popular, Best Rated
+   - Search history + recent searches
+   - "Trending searches" suggestions
+   - Voice search button
+
+2. PRODUCT LISTING IMPROVEMENTS:
+   - Multiple product images (up to 10) with swipe gallery
+   - 360° product view for electronics
+   - Video uploads for products
+   - Product variants (size, color, quantity)
+   - "Sold" badge for sold items
+   - "Hot Deal" / "Flash Sale" badges
+   - Stock count ("Only 3 left!")
+   - Estimated delivery time
+   - Seller verification badge
+
+3. SELLER FEATURES:
+   - Seller dashboard with analytics (views, sales, revenue)
+   - Seller rating system (1-5 stars)
+   - Seller response time indicator
+   - "Top Seller" badge (100+ sales)
+   - Bulk product upload (CSV/Excel)
+   - Inventory management
+   - Promotional tools (featured listing, discounts)
+   - Commission: 5% platform fee
+
+4. BUYER FEATURES:
+   - Wishlist/Save for later
+   - Price drop alerts
+   - "Make an Offer" negotiation
+   - Buy Now, Pay Later (installments)
+   - Order tracking with map
+   - Review & rating after purchase (with photos)
+   - Report fake product
+   - Buyer protection guarantee
+
+5. CART & CHECKOUT:
+   - Persistent cart across sessions
+   - Cart item quantity adjustment
+   - "You may also like" recommendations
+   - Coupon/promo code input
+   - Multiple payment methods (Card, Bank Transfer, Wallet, Squad)
+   - Delivery address management (multiple addresses)
+   - Delivery fee calculation by location
+   - Order summary with breakdown
+
+6. CATEGORIES:
+   - Electronics (Phones, Laptops, Accessories)
+   - Fashion (Clothes, Shoes, Bags)
+   - Food & Groceries
+   - Beauty & Health
+   - Books & Stationery
+   - Services (Tutoring, Laundry, Haircuts)
+   - Dorm Essentials
+   - Events & Tickets
+
+7. FLASH SALES:
+   - Countdown timer
+   - Limited quantity indicator
+   - "Sold out" state
+   - Daily deals section
+   - Weekly mega sales (Fridays)
+
+8. UI/UX IMPROVEMENTS:
+   - Grid/List view toggle
+   - Infinite scroll with skeleton loading
+   - Pull-to-refresh on mobile
+   - Product image zoom on tap
+   - Sticky header with cart count
+   - Bottom sheet for filters (mobile)
+   - Quick add to cart from listing
+   - Share product to WhatsApp/Social media
+
+9. NOTIFICATIONS:
+   - "Someone just bought this item!"
+   - "Price dropped on your wishlist item"
+   - "Your order has shipped"
+   - "New message from seller"
+   - "Flash sale starts in 1 hour"
+
+10. TRUST & SAFETY:
+    - Verified seller program (ID verification)
+    - Escrow payment (hold until delivery confirmed)
+    - Dispute resolution center
+    - Fake product reporting
+    - Seller blacklist
+
+ENHANCE SOCIAL NETWORK TO COMPETE WITH X/BLUESKY/THREADS
+
+Current file: client/src/pages/explore.tsx, client/src/pages/home.tsx
+
+=== MISSING FEATURES TO ADD ===
+
+1. POST CREATION:
+   - 500 character limit (like Threads)
+   - Multiple images (up to 4) with layout grid
+   - Video posts (up to 60 seconds)
+   - GIF picker integration
+   - Poll creation (2-4 options, custom duration)
+   - Location tagging (optional)
+   - Mention @users with autocomplete
+   - Hashtag support with trending detection
+   - Draft posts (save and continue later)
+   - Schedule posts for later
+   - Edit posts within 15 minutes
+
+2. FEED ALGORITHM:
+   - "For You" (algorithmic) vs "Following" (chronological) tabs
+   - Custom feeds by interest (like Bluesky)
+   - "Trending" tab with hot topics
+   - "Campus News" feed (EKSU specific)
+   - Mute words/topics
+   - Hide posts from specific users
+   - "Not interested" feedback button
+
+3. ENGAGEMENT:
+   - Like with animation (heart explosion)
+   - Repost/Retweet with quote option
+   - Reply threads (nested conversations)
+   - Bookmark/Save posts
+   - Share to WhatsApp/Instagram Stories
+   - Reactions (Love, Laugh, Sad, Angry - like Facebook)
+   - View count on posts
+
+4. DISCOVERY:
+   - Search users, posts, hashtags
+   - "Who to follow" suggestions
+   - Trending hashtags sidebar
+   - Explore by category (Sports, Music, Campus Life, Memes)
+   - Live events/topics
+
+5. PROFILE FEATURES:
+   - Cover photo + profile picture
+   - Bio (160 characters)
+   - Location, website link, date joined
+   - Followers/Following count
+   - Verification badge (for verified students/staff)
+   - Profile tabs: Posts, Replies, Media, Likes
+   - Pinned post
+   - QR code for easy following
+   - "Highlights" (saved story collections)
+
+6. STORIES (24-hour content):
+   - Photo/Video stories
+   - Text-only stories with colored backgrounds
+   - Music overlay
+   - Mention friends in stories
+   - Story reactions
+   - Story highlights on profile
+   - View list (who watched)
+
+7. DIRECT MESSAGES (separate prompt below)
+
+8. NOTIFICATIONS:
+   - New follower
+   - Likes, reposts, replies
+   - Mentions
+   - Story reactions
+   - "Your post is trending!"
+   - Push notifications with sound
+
+9. PRIVACY & SAFETY:
+   - Private account option
+   - Block users
+   - Mute users (they don't know)
+   - Report posts/users
+   - Content warning labels
+   - Restricted DMs (followers only)
+
+10. CAMPUS-SPECIFIC:
+    - Faculty/Department tags
+    - Hostel badges
+    - Level indicator (100L, 200L, etc.)
+    - Official announcement posts (admin only)
+    - Event posts with RSVP
+    - Class group integration
+
+ENHANCE HOSTEL FINDER TO COMPETE WITH ZILLOW/REALTOR
+
+Current file: client/src/pages/hostels.tsx
+
+=== MISSING FEATURES TO ADD ===
+
+1. SEARCH & FILTERS:
+   - Map-based search with draw boundary
+   - Distance from campus (0.5km, 1km, 2km, 5km)
+   - Price range slider (₦50k - ₦500k/year)
+   - Room type: Self-contain, 1-in-a-room, 2-in-a-room, 3-in-a-room
+   - Gender: Male, Female, Mixed
+   - Amenities checklist:
+     * Water supply (constant, borehole, well)
+     * Electricity (24hr, prepaid meter, generator backup)
+     * Wifi/Internet
+     * Security (gated, security guard, CCTV)
+     * Parking
+     * Kitchen (private, shared)
+     * Bathroom (ensuite, shared)
+     * Furnished/Unfurnished
+   - Available immediately vs Future dates
+   - Verified listings only toggle
+   - "Near my department" smart filter
+
+2. LISTING DISPLAY:
+   - Photo gallery (10+ photos)
+   - Video tour option
+   - 360° virtual tour
+   - Floor plan image
+   - Map showing:
+     * Walking distance to campus gate
+     * Nearby amenities (ATM, restaurant, gym)
+     * Transport routes
+   - Price history (if renewed listing)
+   - "Price Estimate" based on similar hostels
+   - Availability calendar
+   - Landlord response time
+   - Last updated date
+
+3. LISTING DETAILS:
+   - Full address (revealed after interest)
+   - Room dimensions
+   - Number of occupants allowed
+   - Lease terms (1 year, 6 months)
+   - Payment terms (full, installments)
+   - Move-in costs breakdown (rent, caution, agent fee)
+   - House rules (no cooking, visitors policy, etc.)
+   - Utility costs estimate
+   - Neighbor info (students, families, etc.)
+
+4. LANDLORD/AGENT FEATURES:
+   - Landlord dashboard
+   - List multiple properties
+   - Availability management
+   - Lead tracking (who inquired)
+   - Verified landlord badge
+   - Response templates
+   - Tenant screening tools
+   - Rent collection tracking
+
+5. TENANT FEATURES:
+   - Save/Favorite listings
+   - Compare up to 3 hostels side-by-side
+   - Schedule viewing appointment
+   - Message landlord directly
+   - Share listing with roommate
+   - "Roommate finder" matching
+   - Move-in checklist
+   - Rent reminder notifications
+
+6. REVIEWS & RATINGS:
+   - Previous tenant reviews (1-5 stars)
+   - Rate: Cleanliness, Security, Water, Light, Value
+   - Photo reviews
+   - Landlord rating
+   - "Would recommend" percentage
+   - Review verification (only past tenants)
+
+7. SMART FEATURES:
+   - AI-powered recommendations ("Based on your budget...")
+   - "Similar hostels" suggestions
+   - Price alerts ("Price dropped!")
+   - New listing alerts for saved searches
+   - "Hot listing" badge (many inquiries)
+   - Commute time calculator
+
+8. TRUST & SAFETY:
+   - Verified listings (agent visited)
+   - Scam protection tips
+   - Escrow for initial payment
+   - Report fake listings
+   - ID verification for landlords
+
+9. UI/UX:
+   - Map view vs List view toggle
+   - Grid photos with lightbox
+   - Swipe between listings (mobile)
+   - Sticky contact button
+   - Share to WhatsApp
+   - Save search filters
+   - Recently viewed history
+
+
+ENHANCE MESSAGES TO COMPETE WITH WHATSAPP/MESSENGER
+
+Current file: client/src/pages/messages.tsx
+
+=== MISSING FEATURES TO ADD ===
+
+1. CONVERSATION LIST:
+   - Unread count badge
+   - Last message preview
+   - Timestamp (just now, 5m, 2h, Yesterday)
+   - Online/Offline indicator (green dot)
+   - Typing indicator ("typing...")
+   - Pinned conversations (top 3)
+   - Archived conversations
+   - Search conversations
+   - New message floating button
+
+2. CHAT FEATURES:
+   - Text messages (no character limit)
+   - Edit message within 15 minutes
+   - Delete message (for me / for everyone)
+   - Reply to specific message (quoted)
+   - Forward message
+   - React with emoji (❤️ 😂 😮 😢 🙏)
+   - Seen/Read receipts (double checkmarks)
+   - Delivery status (sent, delivered, read)
+
+3. MEDIA SHARING:
+   - Photos (multiple, up to 10)
+   - Videos (up to 5 minutes)
+   - Voice messages (with waveform visualization)
+   - Voice message transcription
+   - Files (PDF, DOC, up to 100MB)
+   - GIF picker
+   - Stickers
+   - Location sharing (live location option)
+   - Contact sharing
+
+4. GROUP CHATS:
+   - Create group (up to 256 members)
+   - Group name + icon
+   - Group description
+   - Add/Remove members
+   - Admin roles (multiple admins)
+   - "Only admins can post" setting
+   - Mention @all or @specific member
+   - Group invite link
+   - Leave group
+
+5. CALLS (Optional - Advanced):
+   - Voice calls
+   - Video calls
+   - Call history
+   - Missed call notification
+
+6. PRIVACY & SECURITY:
+   - End-to-end encryption indicator
+   - Disappearing messages (24hr, 7 days, 30 days)
+   - Block user
+   - Report conversation
+   - Mute notifications (8hr, 1 week, always)
+   - Message requests (non-followers)
+   - Hide online status
+
+7. SMART FEATURES:
+   - Quick replies (templates)
+   - AI chat assistant (help button)
+   - Translate message (if different language)
+   - Link preview with thumbnail
+   - Message search within conversation
+
+8. NOTIFICATIONS:
+   - Push notification with message preview
+   - Notification sound (customizable)
+   - Badge count on app icon
+   - "New message from [Name]"
+
+9. UI/UX:
+   - Message bubbles (left/right alignment)
+   - Timestamp grouping (Today, Yesterday, Date)
+   - Smooth scroll to bottom
+   - Pull down to load older messages
+   - Emoji keyboard
+   - @mention autocomplete
+   - Swipe to reply
+   - Long press for options
+   - Chat background themes
+
+ENHANCE CONFESSIONS TO COMPETE WITH WHISPER/SPILLX
+
+Current files: client/src/pages/confessions.tsx, client/src/pages/secret-hub.tsx
+
+=== MISSING FEATURES TO ADD ===
+
+1. ANONYMOUS POSTING:
+   - 100% anonymous (no identity tracking)
+   - Random anonymous avatar/icon per post
+   - No usernames shown
+   - Post text only (no photos for privacy)
+   - Character limit: 500
+   - Categories: Campus Life, Relationships, Academic, Funny, Serious
+   - Confession "mood" selector (Happy, Sad, Angry, Confused, Excited)
+   - Content warnings for sensitive topics
+   - Submit anonymously button (large, clear)
+
+2. FEED & DISCOVERY:
+   - "Hot" (trending) vs "New" tabs
+   - Category filter
+   - Search confessions by keyword
+   - "Random confession" button
+   - Infinite scroll
+   - Refresh for new confessions
+   - No personal feed (all anonymous)
+
+3. ENGAGEMENT:
+   - Like/Heart (anonymous)
+   - Anonymous comments (threaded)
+   - React with emoji
+   - Share to external (generates image with confession text)
+   - Report inappropriate content
+   - "Me too" solidarity button
+   - Bookmark confession
+
+4. CONFESSION CARDS:
+   - Beautiful card design with gradients
+   - Random background colors/patterns
+   - Confession number (#1234)
+   - Timestamp (2 hours ago)
+   - Like count
+   - Comment count
+   - Category badge
+
+5. SECRET LINKS (Send Anonymous Messages):
+   - Generate unique link (eksuplug.com/secret/abc123)
+   - Share link to friends (WhatsApp, Instagram bio)
+   - Receive anonymous messages
+   - Reply publicly (sender sees, others don't know who sent)
+   - Character limit: 300
+   - Delete received messages
+   - Block offensive senders (by link)
+
+6. MODERATION:
+   - Auto-filter profanity/hate speech
+   - Report button on every post
+   - Community guidelines prominently displayed
+   - Admin review queue
+   - Shadow-ban repeat offenders
+   - IP-based spam prevention
+
+7. PRIVACY FEATURES:
+   - No login required to view
+   - No tracking of who reads what
+   - Confession auto-delete option (7 days, 30 days, never)
+   - "This confession has been deleted" placeholder
+   - No screenshots notification (optional)
+
+8. GAMIFICATION:
+   - "Confession of the Day" featured
+   - Top confessions leaderboard (by likes)
+   - Weekly "Best Confessions" compilation
+   - Anonymous badges (Ghost Writer, Truth Teller)
+
+9. UI/UX:
+   - Dark mode optimized (feels anonymous)
+   - Swipe between confessions
+   - Double-tap to like
+   - Pull to refresh
+   - Floating compose button
+   - Smooth card animations
+   - Anonymous avatar generator (abstract shapes)
+
+
+ENHANCE USER PROFILE TO COMPETE WITH X/THREADS/BLUESKY
+
+Current file: client/src/pages/profile.tsx
+
+=== MISSING FEATURES TO ADD ===
+
+1. PROFILE HEADER:
+   - Cover photo (editable, 3:1 aspect ratio)
+   - Profile picture (circular, click to view full)
+   - Display name (editable)
+   - Username (@handle, unique)
+   - Bio (160 characters max)
+   - Location (optional)
+   - Website/Link (optional)
+   - Date joined
+   - Birthday (optional, shows age)
+   - Faculty/Department badge
+   - Level (100L, 200L, etc.)
+   - Hostel badge (optional)
+   - Verification badge (verified student/staff)
+
+2. STATS ROW:
+   - Posts count
+   - Followers count (tap to view list)
+   - Following count (tap to view list)
+   - Likes received total
+   - "Profile views" (optional - premium)
+
+3. PROFILE TABS:
+   - Posts (user's original posts)
+   - Replies (user's replies to others)
+   - Media (photos/videos only)
+   - Likes (posts user liked)
+   - Products (if seller)
+   - Reviews (received from others)
+
+4. PROFILE ACTIONS:
+   - Follow/Unfollow button
+   - Message button
+   - More options (Block, Report, Mute, Share profile)
+   - QR code for easy follow
+   - Copy profile link
+
+5. PROFILE CUSTOMIZATION:
+   - Theme color (accent color for profile)
+   - Profile music snippet (optional)
+   - Pinned post (1 post at top)
+   - Featured products (if seller)
+   - Highlighted stories (saved stories)
+   - "Current status" text (optional)
+
+6. VERIFICATION SYSTEM:
+   - Student verification (upload student ID)
+   - Seller verification (for marketplace)
+   - Staff verification (staff ID)
+   - Badge types: Blue (verified), Gold (top seller), Purple (staff)
+   - Verification benefits explained
+
+7. PRIVACY SETTINGS (in settings):
+   - Private account (approve followers)
+   - Hide followers/following counts
+   - Who can message me (Everyone, Followers, No one)
+   - Who can see my likes
+   - Activity status (show online/offline)
+
+8. PROFILE INSIGHTS (own profile):
+   - Profile views (last 7/30 days)
+   - Top posts performance
+   - Follower growth graph
+   - Engagement rate
+
+9. EDIT PROFILE:
+   - Change all fields in one screen
+   - Crop tool for photos
+   - Preview before saving
+   - "Revert changes" option
+
+10. OTHER USERS' PROFILES:
+    - Mutual followers shown
+    - "Followed by [names you follow]"
+    - Similar accounts suggestion
+    - Report/Block in menu
+
+
+ENHANCE COMMUNITY TO COMPETE WITH FACEBOOK GROUPS/DISCORD
+
+Current file: client/src/pages/communities.tsx
+
+=== MISSING FEATURES TO ADD ===
+
+1. COMMUNITY TYPES:
+   - Departments (Computer Science, Accounting, etc.)
+   - Hostels (Bawa A, Bawa B, etc.)
+   - Interests (Football, Music, Gaming, Fashion)
+   - Clubs (Press Club, Fellowship, SUG)
+   - Study Groups (CSC201 Study Group)
+   - Market Groups (Buy & Sell EKSU)
+   - Year Groups (2024 Freshers)
+
+2. COMMUNITY PAGE:
+   - Cover image + community icon
+   - Community name + description
+   - Member count
+   - Admin list
+   - Rules/Guidelines
+   - Pinned posts (announcements)
+   - Privacy type: Public, Private, Hidden
+
+3. COMMUNITY FEATURES:
+   - Create post (text, image, poll)
+   - Events calendar
+   - Files/Documents section (study materials)
+   - Member directory
+   - Admin announcements
+   - Chat room (real-time)
+   - Topics/Channels (like Discord)
+
+4. MEMBERSHIP:
+   - Join/Leave button
+   - Request to join (for private)
+   - Invite members
+   - Remove members (admin)
+   - Ban members (admin)
+   - Member roles (Admin, Moderator, Member)
+
+5. DISCOVERY:
+   - Browse all communities
+   - Search communities
+   - Suggested communities
+   - "Your communities" section
+   - Trending communities
+   - Categories filter
+
+6. NOTIFICATIONS:
+   - New posts in your communities
+   - Mentioned in community
+   - Event reminders
+   - Admin announcements
+   - New member joined (for admins)
+
+7. ADMIN TOOLS:
+   - Edit community details
+   - Manage members
+   - Approve join requests
+   - Post approval queue
+   - Community insights (analytics)
+   - Scheduled posts
+   - Auto-moderation rules
+
+8. UI/UX:
+   - Community cards with preview
+   - Quick join from listing
+   - Activity feed per community
+   - Tabs: Discussion, Events, Files, Members
+
+ENHANCE ADMIN DASHBOARD WITH SUPER GOD TEST MODE
+
+Current file: client/src/pages/admin.tsx
+
+=== ADMIN FEATURES TO ADD ===
+
+1. DASHBOARD OVERVIEW:
+   - Total users (with growth %)
+   - Active users (daily/weekly/monthly)
+   - Total transactions (₦ volume)
+   - Total products listed
+   - Total posts/confessions
+   - Revenue chart (daily, weekly, monthly)
+   - New signups chart
+   - Platform health status
+
+2. USER MANAGEMENT:
+   - User list (searchable, filterable)
+   - User details view (all activity)
+   - Verify/Unverify user
+   - Ban/Suspend user (with reason)
+   - Reset password
+   - View as user (impersonation)
+   - Edit user data
+   - Delete user (soft delete)
+   - Export users (CSV)
+   - Bulk actions
+
+3. CONTENT MODERATION:
+   - Reported content queue
+   - Review and take action (approve, remove, warn)
+   - Flagged keywords monitoring
+   - Auto-moderation rules
+   - Confession moderation
+   - Product listing approval
+   - Community moderation
+
+4. MARKETPLACE ADMIN:
+   - All listings view
+   - Approve/Reject listings
+   - Featured products management
+   - Seller verification
+   - Transaction history
+   - Dispute resolution center
+   - Commission tracking
+   - Refund management
+
+5. FINANCIAL ADMIN:
+   - Wallet transactions log
+   - Withdrawal requests
+   - Approve/Reject withdrawals
+   - Platform revenue
+   - Payment gateway status
+   - Payout reports
+   - Suspicious activity alerts
+
+6. GAMES ADMIN:
+   - Active games monitoring
+   - Game statistics
+   - Betting volume
+   - Suspicious betting patterns
+   - Force end stuck games
+   - Payout verification
+   - House earnings report
+
+7. ANNOUNCEMENTS:
+   - Create site-wide announcement
+   - Push notification to all users
+   - Scheduled announcements
+   - Announcement history
+   - Banner management
+
+8. ANALYTICS:
+   - User engagement metrics
+   - Feature usage stats
+   - Error logs
+   - Performance monitoring
+   - API usage
+   - Search analytics
+
+9. SETTINGS:
+   - Platform settings (name, logo, colors)
+   - Feature toggles (enable/disable features)
+   - Maintenance mode
+   - Commission rates
+   - Verification requirements
+   - Email templates
+
+=== SUPER GOD TEST MODE ===
+
+10. GOD MODE FEATURES (Admin only):
+    - Access all features without payment
+    - Test wallet with unlimited balance
+    - Play games without betting real money
+    - View site as any user (impersonation)
+    - Skip verification requirements
+    - Test payment flows without real transactions
+    - Access all communities without joining
+    - Test all features in sandbox mode
+    
+    IMPLEMENTATION:
+    - Add "isGodMode" flag to admin account
+    - God mode toggle button in admin dashboard
+    - When active:
+      * Wallet shows "TEST MODE" + ₦999,999,999
+      * All payments bypass real gateway
+      * All bets use test credits
+      * All verifications auto-pass
+      * Special badge visible only to admin
+      * Actions logged but not affecting real data
+    - Visual indicator: Red "GOD MODE" banner at top
+    - All test transactions marked as "[TEST]"
+    - Separate test database entries
+
+FIX AND ENHANCE SIGN UP/SIGN IN FLOW + NAVIGATION
+
+=== SIGN UP IMPROVEMENTS ===
+
+1. SIGN UP OPTIONS:
+   - Email + Password (primary)
+   - Phone number + OTP
+   - Google sign in
+   - "Continue as Guest" (limited features)
+
+2. SIGN UP FORM:
+   - Full name
+   - Email (with validation)
+   - Phone number (Nigerian format +234)
+   - Password (strength indicator)
+   - Confirm password
+   - Username (auto-suggest based on name)
+   - Faculty (dropdown)
+   - Department (dependent dropdown)
+   - Level (100L-500L)
+   - Terms & Conditions checkbox
+   - Privacy Policy checkbox
+
+3. PASSWORD REQUIREMENTS:
+   - Minimum 8 characters
+   - At least 1 uppercase
+   - At least 1 number
+   - Strength meter (Weak, Medium, Strong)
+
+4. VERIFICATION:
+   - Email OTP (6 digits)
+   - Resend OTP button with countdown (60 seconds)
+   - "Didn't receive? Check spam" helper text
+   - Phone number verification option
+
+5. ONBOARDING AFTER SIGNUP:
+   - Profile photo upload (skip option)
+   - Bio prompt
+   - Interest selection (topics to follow)
+   - Suggested accounts to follow
+   - Quick tour of features
+
+=== SIGN IN IMPROVEMENTS ===
+
+1. SIGN IN OPTIONS:
+   - Email + Password
+   - Phone + OTP
+   - Google sign in
+   - "Remember me" checkbox
+   - "Forgot password" link
+
+2. FORGOT PASSWORD:
+   - Enter email
+   - OTP to email
+   - Set new password
+   - Success confirmation
+
+3. ERROR HANDLING:
+   - Clear error messages
+   - "Invalid email or password"
+   - "Account not found"
+   - "Too many attempts, try again in 5 minutes"
+   - Shake animation on error
+
+=== NAVIGATION FIXES ===
+
+1. AUTH NAVIGATION:
+   - Sign In page → Sign Up link (clear, prominent)
+   - Sign Up page → Sign In link (clear, prominent)
+   - Back button on all auth pages
+   - Logo click → Landing page
+
+2. BOTTOM NAVIGATION:
+   - Fix: All nav items must work (not just some)
+   - Home (feed)
+   - Explore (discovery)
+   - + Create (new post/listing)
+   - Messages (with unread badge)
+   - Profile (avatar thumbnail)
+
+3. HEADER NAVIGATION:
+   - Logo → Home
+   - Search bar (expands on focus)
+   - Notifications bell (with badge)
+   - Menu hamburger → Drawer with all options
+
+4. DRAWER MENU:
+   - Profile quick view (photo, name)
+   - The Plug (Marketplace)
+   - Games
+   - Hostels
+   - Study Materials
+   - Confessions
+   - Communities
+   - Wallet
+   - Settings
+   - Help & Support
+   - Log Out
+
+5. QUICK NAVIGATION:
+   - Swipe gestures (left/right between tabs)
+   - Double-tap Home → Scroll to top
+   - Pull down → Refresh
+   - All links properly working
+   - No dead ends
+   - Loading states on navigation
+
+ENHANCE CART, WALLET, ADS, ALGORITHM & CHATBOT
+
+=== CART IMPROVEMENTS ===
+
+Current file: client/src/pages/checkout.tsx
+
+1. CART PAGE:
+   - Item list with photos
+   - Quantity selector (+/-)
+   - Remove item (X button)
+   - Save for later option
+   - Clear all cart
+   - Subtotal calculation
+   - Delivery fee estimate
+   - Total amount
+   - Promo code input
+   - Proceed to checkout button
+
+2. CHECKOUT FLOW:
+   - Step 1: Review cart
+   - Step 2: Delivery address (select/add new)
+   - Step 3: Payment method (Card, Transfer, Wallet)
+   - Step 4: Confirm order
+   - Order confirmation page
+   - Order tracking link
+
+3. CART NOTIFICATIONS:
+   - "Item added to cart" toast
+   - "Price changed" alert
+   - "Item sold out" warning
+   - Cart badge on header/nav
+
+=== WALLET IMPROVEMENTS ===
+
+Current file: client/src/pages/wallet.tsx
+
+1. WALLET DASHBOARD:
+   - Current balance (large, prominent)
+   - Pending balance (from sales)
+   - Total earnings (all time)
+   - Quick actions: Add Money, Withdraw, Transfer
+
+2. ADD MONEY:
+   - Amount input (preset: ₦500, ₦1000, ₦2000, ₦5000, Custom)
+   - Payment methods: Card (Paystack), Bank Transfer, USSD
+   - Transaction reference
+   - Confirmation screen
+
+3. WITHDRAW:
+   - Enter amount
+   - Bank account (add/select)
+   - Account verification (shows account name)
+   - Withdrawal fee display
+   - Processing time estimate (2-24 hours)
+   - OTP verification
+
+4. TRANSFER:
+   - Transfer to another user (by username)
+   - Confirm recipient name
+   - Amount
+   - Note (optional)
+   - OTP verification
+
+5. TRANSACTION HISTORY:
+   - All transactions list
+   - Filter by type (Credit, Debit, Pending)
+   - Search transactions
+   - Date range filter
+   - Download statement
+
+6. SECURITY:
+   - Transaction PIN
+   - OTP for large transactions
+   - "Lock wallet" option
+   - Transaction limits
+
+=== ADS SYSTEM ===
+
+1. AD FORMATS:
+   - Banner ads (top/bottom of feed)
+   - Sponsored products (in marketplace)
+   - Promoted posts (in social feed)
+   - Story ads (between stories)
+   - Interstitial (between game rounds)
+
+2. AD TARGETING:
+   - By faculty/department
+   - By level
+   - By location/hostel
+   - By interests
+   - By gender
+   - By activity
+
+3. ADVERTISER DASHBOARD (for sellers):
+   - Create ad campaign
+   - Set budget (daily/total)
+   - Select target audience
+   - Upload creative
+   - Campaign analytics
+
+4. AD PLACEMENT:
+   - Non-intrusive
+   - Clearly labeled "Sponsored"
+   - Skip button after 3 seconds
+   - Report ad option
+
+=== ALGORITHM IMPROVEMENTS ===
+
+1. FEED ALGORITHM:
+   - Personalized based on:
+     * Following/interactions
+     * Faculty/department
+     * Interests
+     * Engagement patterns
+     * Recency
+   - "For You" vs "Following" toggle
+
+2. RECOMMENDATION ALGORITHM:
+   - "People you may know" (same department, mutual followers)
+   - "Products you might like" (browsing history, wishlist)
+   - "Hostels for you" (budget, preferences)
+   - "Study materials" (your department/courses)
+   - "Communities" (your interests)
+
+3. SEARCH RANKING:
+   - Relevance score
+   - Popularity boost
+   - Recency factor
+   - Verified sellers boost
+   - Personalization
+
+=== AI CHATBOT ===
+
+1. CHATBOT FEATURES:
+   - Floating chat button (bottom-right)
+   - Expandable chat window
+   - AI-powered responses (OpenAI/Groq)
+   - Quick action buttons
+   - Human handoff option
+
+2. CHATBOT CAPABILITIES:
+   - Answer FAQs
+   - Help navigate features
+   - Product recommendations
+   - Hostel suggestions
+   - Study material search
+   - Wallet help
+   - Report issues
+   - General conversation
+
+3. QUICK ACTIONS:
+   - "How do I sell something?"
+   - "Find hostels near campus"
+   - "Help with wallet"
+   - "Report a problem"
+   - "Contact support"
+
+4. CHATBOT UI:
+   - Chat bubbles
+   - Typing indicator
+   - Quick reply buttons
+   - Image responses
+   - Link cards
+   - Persistent chat history
+
+
+ENHANCE STUDY MATERIALS FEATURE
+
+Current file: client/src/pages/study-materials.tsx
+
+=== FEATURES TO ADD ===
+
+1. CONTENT TYPES:
+   - Past Questions (PDF, images)
+   - Lecture Notes
+   - Textbooks/eBooks
+   - Slides/Presentations
+   - Tutorial Videos (YouTube links)
+   - Practice Problems
+   - Lab Reports (samples)
+
+2. ORGANIZATION:
+   - By Faculty
+   - By Department
+   - By Course Code (CSC101, ACC201)
+   - By Level (100L, 200L, etc.)
+   - By Semester (1st, 2nd)
+   - By Year (2023/2024, 2024/2025)
+
+3. UPLOAD FEATURES:
+   - Upload PDF/DOC/Images
+   - Course code tagging
+   - Description
+   - Year/Semester selection
+   - Preview before upload
+   - Points reward for uploading
+
+4. SEARCH & FILTER:
+   - Search by course code
+   - Search by keyword
+   - Filter by type (Notes, Past Questions)
+   - Filter by faculty/department
+   - Sort by: Most Downloaded, Newest, Top Rated
+
+5. DOWNLOAD & VIEW:
+   - In-app PDF viewer
+   - Download button
+   - Download count
+   - File size display
+   - "Bookmark" for later
+
+6. RATINGS & REVIEWS:
+   - Rate materials (1-5 stars)
+   - Review comments
+   - "Helpful" votes
+   - Report incorrect material
+
+7. CONTRIBUTION SYSTEM:
+   - Earn points for uploading
+   - Contributor leaderboard
+   - "Top Contributor" badge
+   - Redeem points for wallet credit
+
+8. COURSE COMMUNITIES:
+   - Discussion per course
+   - Q&A forum
+   - Study group finder
+   - Exam tips sharing
+
+IMPROVE OVERALL WEBSITE DESIGN
+
+=== DESIGN SYSTEM IMPROVEMENTS ===
+
+1. COLOR SCHEME (Nigerian-inspired):
+   - Primary: Deep Green (#0D6E3D) - Nigerian green
+   - Secondary: Gold/Yellow (#FFD700) - Prosperity
+   - Accent: Orange (#FF6B35) - Energy
+   - Background: Off-white (#FAFAFA) light, Dark gray (#1A1A1A) dark
+   - Text: Dark gray (#333333) light mode, White (#FFFFFF) dark mode
+
+2. TYPOGRAPHY:
+   - Headings: Bold, clean sans-serif (Inter, Poppins)
+   - Body: Regular, readable (16px base)
+   - Consistent sizing scale
+   - Proper line heights
+
+3. SPACING:
+   - Consistent padding/margins
+   - 8px grid system
+   - Proper whitespace
+   - Breathing room between elements
+
+4. MOBILE-FIRST:
+   - Touch-friendly targets (48px minimum)
+   - Bottom navigation (not top)
+   - Swipe gestures
+   - Pull to refresh
+   - Floating action buttons
+   - Sheet modals (bottom slide-up)
+
+5. COMPONENTS:
+   - Rounded corners (8px)
+   - Subtle shadows
+   - Hover states
+   - Active/pressed states
+   - Focus states for accessibility
+   - Loading skeletons
+   - Empty states with illustrations
+
+6. ANIMATIONS:
+   - Page transitions (slide, fade)
+   - Micro-interactions (button press, like heart)
+   - Skeleton loading
+   - Smooth scrolling
+   - Pull-to-refresh indicator
+   - Toast notifications (slide in)
+
+7. ICONS:
+   - Consistent icon set (Lucide)
+   - Proper sizing
+   - Meaningful icons for actions
+   - Icon + text for important actions
+
+8. IMAGES:
+   - Lazy loading
+   - Placeholder blur
+   - Optimized sizes
+   - Fallback images
+   - Consistent aspect ratios
+
+9. DARK MODE:
+   - Full dark mode support
+   - System preference detection
+   - Toggle in settings
+   - Proper contrast ratios
+   - Adapted images/icons
+
+10. PWA FEATURES:
+    - App-like experience
+    - Install prompt
+    - Offline support
+    - Push notifications
+    - Home screen icon
+    - Splash screen
+
+11. ACCESSIBILITY:
+    - Screen reader support
+    - Keyboard navigation
+    - Focus indicators
+    - Alt text for images
+    - Proper heading hierarchy
+    - Color contrast compliance
+
+=== ADD TO MARKETPLACE PROMPT ===
+
+11. PRE-ORDER & ESCROW PROTECTION (Campus-Specific):
+
+A. ORDER TYPES:
+   1. "In Stock" - Seller has item, ships/delivers immediately
+   2. "Pre-Order" - Seller will source item after payment
+   3. "Made to Order" - Custom items (food, crafts)
+
+B. PAYMENT PROTECTION TIERS:
+
+   TIER 1: VERIFIED SELLER (Low Risk)
+   - Seller has 50+ successful orders
+   - 4.5+ star rating
+   - ID verified on platform
+   - Payment: Full amount released to seller
+   - Buyer protection: Platform insurance fund covers disputes
+
+   TIER 2: ESTABLISHED SELLER (Medium Risk)
+   - Seller has 10-50 orders
+   - 4.0+ star rating
+   - Payment: 70% released immediately, 30% held until delivery confirmed
+   - Seller can use 70% to buy goods
+   - 30% released when buyer confirms receipt
+
+   TIER 3: NEW SELLER (High Risk)
+   - Seller has <10 orders
+   - Payment: 50% released immediately, 50% held
+   - OR: Buyer pays platform, platform pays supplier directly
+   - Seller gets profit margin after delivery confirmed
+
+C. PRE-ORDER WORKFLOW:
+   1. Buyer places pre-order + pays full amount
+   2. Platform holds payment in escrow
+   3. Seller receives "Sourcing Advance" (50-70% based on tier)
+   4. Seller sources/buys the item
+   5. Seller updates status: "Item Acquired"
+   6. Seller delivers to buyer
+   7. Buyer confirms receipt within 24 hours
+   8. Platform releases remaining balance to seller
+   
+   TIMEFRAMES:
+   - Seller has 48-72 hours to source item
+   - Buyer has 24 hours to confirm after delivery
+   - Auto-confirm after 24 hours if buyer doesn't respond
+
+D. ANTI-SCAM MEASURES:
+
+   FOR SELLERS:
+   - Must upload proof of purchase (receipt photo)
+   - Live location sharing during delivery
+   - Must respond within 24 hours
+   - 3 failed orders = temporary ban
+   - Escrow account visible to buyer
+
+   FOR BUYERS:
+   - Must confirm receipt or dispute within 24 hours
+   - Photo/video proof required for disputes
+   - Cannot cancel after seller sources item
+   - Dispute escalation to admin
+
+E. DISPUTE RESOLUTION:
+   - Chat evidence reviewed
+   - Photo/video proof required
+   - Admin makes final decision within 48 hours
+   - Losing party pays 10% dispute fee
+   - Insurance fund covers legitimate losses
+
+F. SELLER GUARANTEES:
+   - "Money-Back Guarantee" badge for verified sellers
+   - Platform insurance for orders up to ₦50,000
+   - Seller deposits ₦5,000 "trust fund" (refundable after 100 orders)
+
+G. BUYER PROTECTION:
+   - Full refund if item not delivered in promised time
+   - Partial refund for significantly different item
+   - Platform mediates all disputes
+   - Blacklist repeat scam sellers
+
+H. TRUST INDICATORS:
+   - "Verified Seller" badge
+   - "Fast Responder" badge
+   - "100+ Sales" badge
+   - Response time display
+   - Completion rate %
+   - "Last active" indicator
