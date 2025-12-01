@@ -269,18 +269,72 @@ export function CreatePostButton({
     }
   }, [newPostContent, cursorPosition, setNewPostContent]);
 
+  const [showFabMenu, setShowFabMenu] = useState(false);
+
+  const fabMenuItems = [
+    { icon: ImageIcon, label: "Photo", action: () => { setShowComposeModal(true); setTimeout(() => fileInputRef.current?.click(), 100); }, color: "text-green-500" },
+    { icon: Video, label: "Video", action: () => { setShowComposeModal(true); setTimeout(() => fileInputRef.current?.click(), 100); }, color: "text-blue-500" },
+    { icon: BarChart3, label: "Poll", action: () => { setShowComposeModal(true); setShowPollCreator(true); }, color: "text-purple-500" },
+    { icon: Radio, label: "Go Live", action: () => setShowLivestreamDialog(true), color: "text-red-500" },
+  ];
+
   return (
     <>
-      <motion.button
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
-        onClick={() => setShowComposeModal(true)}
-        className="fixed bottom-24 right-4 h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center z-50 hover:bg-primary/90 transition-colors"
-        data-testid="button-floating-compose"
-      >
-        <Plus className="h-6 w-6" />
-      </motion.button>
+      <AnimatePresence>
+        {showFabMenu && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm"
+            onClick={() => setShowFabMenu(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <div className="fixed bottom-24 right-4 z-50 flex flex-col-reverse items-end gap-3">
+        <AnimatePresence>
+          {showFabMenu && (
+            <>
+              {fabMenuItems.map((item, index) => (
+                <motion.button
+                  key={item.label}
+                  initial={{ opacity: 0, scale: 0, y: 20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0, y: 20 }}
+                  transition={{ delay: index * 0.05, type: "spring", stiffness: 300, damping: 20 }}
+                  onClick={() => { item.action(); setShowFabMenu(false); }}
+                  className="flex items-center gap-2 pr-4 pl-3 py-2 bg-background rounded-full shadow-lg border hover:bg-accent transition-colors"
+                  data-testid={`button-fab-${item.label.toLowerCase()}`}
+                >
+                  <div className={`h-10 w-10 rounded-full bg-accent flex items-center justify-center ${item.color}`}>
+                    <item.icon className="h-5 w-5" />
+                  </div>
+                  <span className="text-sm font-medium">{item.label}</span>
+                </motion.button>
+              ))}
+            </>
+          )}
+        </AnimatePresence>
+
+        <motion.button
+          initial={{ scale: 0 }}
+          animate={{ scale: 1, rotate: showFabMenu ? 45 : 0 }}
+          transition={{ delay: 0.5, type: "spring", stiffness: 200 }}
+          onClick={() => showFabMenu ? setShowFabMenu(false) : setShowComposeModal(true)}
+          onContextMenu={(e) => { e.preventDefault(); setShowFabMenu(!showFabMenu); }}
+          className="h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:bg-primary/90 transition-colors relative group"
+          data-testid="button-floating-compose"
+        >
+          <Plus className="h-6 w-6" />
+          <div 
+            className="absolute -left-1 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity"
+            onClick={(e) => { e.stopPropagation(); setShowFabMenu(!showFabMenu); }}
+          >
+            <ImageIcon className="h-4 w-4 text-primary-foreground" />
+          </div>
+        </motion.button>
+      </div>
 
       <AnimatePresence>
         {showComposeModal && (

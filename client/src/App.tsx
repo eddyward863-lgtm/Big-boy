@@ -67,6 +67,8 @@ const LibraryBrowsePage = lazy(() => import("@/pages/library/browse"));
 const LibraryNovelPage = lazy(() => import("@/pages/library/novel"));
 const LibraryReaderPage = lazy(() => import("@/pages/library/read"));
 const MyNovelsPage = lazy(() => import("@/pages/library/my-novels"));
+const EntertainmentPage = lazy(() => import("@/pages/entertainment"));
+const StudentVerificationPage = lazy(() => import("@/pages/verification/student-verification"));
 
 function PageLoadingSpinner() {
   return (
@@ -422,6 +424,16 @@ function Router() {
             <Route path="/library/my-novels" component={() => (
               <ErrorBoundary>
                 <MyNovelsPage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/entertainment/:slug?" component={() => (
+              <ErrorBoundary>
+                <EntertainmentPage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/verification/student" component={() => (
+              <ErrorBoundary>
+                <StudentVerificationPage />
               </ErrorBoundary>
             )} />
             <Route component={() => (
