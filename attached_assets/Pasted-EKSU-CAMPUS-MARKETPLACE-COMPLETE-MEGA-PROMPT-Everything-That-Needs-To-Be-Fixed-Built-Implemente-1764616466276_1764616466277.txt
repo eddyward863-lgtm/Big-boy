@@ -1,0 +1,351 @@
+EKSU CAMPUS MARKETPLACE - COMPLETE MEGA PROMPT
+Everything That Needs To Be Fixed, Built & Implemented
+PART A: CRITICAL DATABASE FIXES (DO FIRST - BLOCKING ALL FEATURES)
+Run these SQL commands immediately to fix 500 errors:
+
+-- Stories table
+ALTER TABLE stories ADD COLUMN IF NOT EXISTS duration INTEGER DEFAULT 15;
+ALTER TABLE stories ADD COLUMN IF NOT EXISTS thumbnail_url TEXT;
+-- User settings table
+ALTER TABLE user_settings ADD COLUMN IF NOT EXISTS marketing_emails BOOLEAN DEFAULT true;
+ALTER TABLE user_settings ADD COLUMN IF NOT EXISTS sms_notifications BOOLEAN DEFAULT false;
+-- User blocks table
+ALTER TABLE user_blocks ADD COLUMN IF NOT EXISTS reason TEXT;
+-- Product views table
+ALTER TABLE product_views ADD COLUMN IF NOT EXISTS viewed_at TIMESTAMP DEFAULT NOW();
+-- Feed engagement scores
+ALTER TABLE feed_engagement_scores ADD COLUMN IF NOT EXISTS recency_score DECIMAL(10,4) DEFAULT 0.0000;
+ALTER TABLE feed_engagement_scores ADD COLUMN IF NOT EXISTS relevance_score DECIMAL(10,4) DEFAULT 0.0000;
+ALTER TABLE feed_engagement_scores ADD COLUMN IF NOT EXISTS total_score DECIMAL(10,4) DEFAULT 0.0000;
+ALTER TABLE feed_engagement_scores ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
+-- Social post comments (for Plug comments)
+CREATE TABLE IF NOT EXISTS social_post_comments (
+  id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+  post_id VARCHAR NOT NULL REFERENCES social_posts(id) ON DELETE CASCADE,
+  user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  content TEXT NOT NULL,
+  parent_id VARCHAR,
+  likes_count INTEGER DEFAULT 0,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+-- Secret messages tables
+CREATE TABLE IF NOT EXISTS secret_message_links (
+  id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id VARCHAR NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  slug VARCHAR(50) UNIQUE NOT NULL,
+  prompt TEXT,
+  is_active BOOLEAN DEFAULT true,
+  views_count INTEGER DEFAULT 0,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS secret_messages (
+  id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+  link_id VARCHAR NOT NULL REFERENCES secret_message_links(id) ON DELETE CASCADE,
+  content TEXT NOT NULL,
+  is_read BOOLEAN DEFAULT false,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+-- Conversations and messages
+CREATE TABLE IF NOT EXISTS conversations (
+  id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+  participant_ids TEXT[] NOT NULL,
+  last_message_id VARCHAR,
+  last_message_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS messages (
+  id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+  conversation_id VARCHAR NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  sender_id VARCHAR NOT NULL REFERENCES users(id),
+  content TEXT,
+  media_url TEXT,
+  is_read BOOLEAN DEFAULT false,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+-- Seed categories if empty
+INSERT INTO categories (id, name, slug, icon) VALUES
+  (gen_random_uuid(), 'Electronics', 'electronics', 'smartphone'),
+  (gen_random_uuid(), 'Phones & Tablets', 'phones-tablets', 'phone'),
+  (gen_random_uuid(), 'Laptops & Computers', 'laptops-computers', 'laptop'),
+  (gen_random_uuid(), 'Fashion - Men', 'fashion-men', 'shirt'),
+  (gen_random_uuid(), 'Fashion - Women', 'fashion-women', 'dress'),
+  (gen_random_uuid(), 'Shoes & Footwear', 'shoes', 'shoe'),
+  (gen_random_uuid(), 'Bags & Accessories', 'bags-accessories', 'bag'),
+  (gen_random_uuid(), 'Books & Textbooks', 'books', 'book'),
+  (gen_random_uuid(), 'Study Materials', 'study-materials', 'file-text'),
+  (gen_random_uuid(), 'Food & Groceries', 'food', 'utensils'),
+  (gen_random_uuid(), 'Health & Beauty', 'health-beauty', 'heart'),
+  (gen_random_uuid(), 'Home & Living', 'home-living', 'home'),
+  (gen_random_uuid(), 'Sports & Fitness', 'sports', 'dumbbell'),
+  (gen_random_uuid(), 'Services', 'services', 'briefcase'),
+  (gen_random_uuid(), 'Tickets & Events', 'tickets', 'ticket'),
+  (gen_random_uuid(), 'Others', 'others', 'package')
+ON CONFLICT DO NOTHING;
+-- Add indexes for speed
+CREATE INDEX IF NOT EXISTS idx_products_id ON products(id);
+CREATE INDEX IF NOT EXISTS idx_products_seller ON products(seller_id);
+CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id);
+CREATE INDEX IF NOT EXISTS idx_users_id ON users(id);
+CREATE INDEX IF NOT EXISTS idx_social_posts_user ON social_posts(user_id);
+CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(conversation_id);
+PART B: BUG FIXES
+B1. Email Verification Not Working
+Check email service (Resend API key or SMTP)
+Verify emails are actually being sent (add logging)
+Show verification code input UI after signup
+"Resend Code" button should work
+If user already verified (emailVerified: true), skip verification screen entirely
+B2. Sign Up/Sign In Errors
+Check all auth endpoints for proper error handling
+Display user-friendly error messages
+Verify database connection is stable
+B3. Study Materials Upload Issues
+Add upload progress bar (percentage)
+After upload, refresh list and show new material at top
+Optimize upload speed
+B4. Filter Panel Can't Scroll + Categories Missing
+Add max-h-[70vh] overflow-y-auto to filter container
+Ensure categories API returns data (seed if empty)
+Show loading state for categories
+B5. Token Bank Not Visible
+Add Token Bank to bottom navigation or sidebar
+Ensure /tokens route exists and is accessible
+B6. Secret Messages 500 Error + Public Access
+Fix database tables (see Part A)
+Make secret link viewing PUBLIC (no login required to view/respond)
+Only link creator needs account to create links and view responses
+B7. Can't Post Comments on The Plug (500 Error)
+Fix social_post_comments table
+Check POST endpoint /api/social-posts/[id]/comments
+B8. Hashtags Are Mock Data
+Implement real hashtag extraction from posts
+Query actual hashtag usage counts
+Make hashtags clickable (show posts with that hashtag)
+B9. Like Button Shows Multiple Reactions
+Simplify to single like/unlike toggle (like X/Twitter)
+Remove reaction picker if not wanted
+Single heart icon, red when liked
+B10. Messages Not Working ("Messages Failed")
+Fix conversations and messages tables
+Check POST /api/messages endpoint
+Verify WebSocket for real-time messaging
+Test full send/receive flow
+B11. No Media Icon in Post Creation
+Add image button (up to 4 images)
+Add video button (1 video)
+Show media preview before posting
+Store in social_posts.images and social_posts.videos
+B12. Profile Navigation Broken
+When clicking someone's profile, use /profile/[userId] not /profile
+Get userId from URL params
+Fetch THAT user's data, not current user
+B13. Can't Click Seller Profile on Product Page
+Check seller profile link is properly attached
+Use product.sellerId for navigation
+Ensure link is not blocked by overlapping elements
+B14. Can't View Followers/Following List
+Check /api/users/[id]/followers and /api/users/[id]/following endpoints
+Implement modal/page to display user list
+Make following/followed buttons look like X (Twitter style)
+B15. Messages from Official Account Not Working
+Verify official account exists
+Check admin broadcast functionality
+Ensure messages are saved and notifications sent
+B16. Campus Announcements Not Working
+Fix admin announcement creation endpoint
+Send notifications to all users
+B17. Notification Badge Not Showing on Messages
+Check unread message count query
+Display badge on Messages icon in bottom nav
+B18. Leaderboards Using Mock Data
+Connect to real game_scores table
+Query actual player rankings
+B19. Flash Sales Disappearing
+Fix timing logic
+Add empty state message
+B20. Games Exit Immediately After Finishing
+Keep results screen until user clicks "Exit" or "Play Again"
+Don't auto-exit
+B21. Confessions Should Post Without Moderation
+Set is_approved: true by default
+Post immediately, moderate only if reported
+B22. Number Inputs Not Editable
+Allow free typing in amount fields
+Support Naira and Kobo (decimals)
+Format with commas for thousands
+B23. Location Not Accurate
+Check geolocation API usage
+Fix distance calculation (Haversine formula)
+Add EKSU-specific locations: School Gate, Osekita, Yemkem, Satellite, Phase 2, Iworoko, Town
+B24. Slow Loading Everywhere
+Add database indexes
+Debounce location update calls (currently spamming API)
+Add skeleton loaders
+Implement caching
+Lazy load images
+Code split routes
+B25. Deployment Slow
+Optimize build configuration
+Remove unused dependencies
+Code splitting
+B26. Remove Voice Search Button
+Remove from SearchBar.tsx (not working reliably)
+B27. Cloudinary Integration
+Verify credentials are set
+Test upload endpoint
+Add progress indicator
+PART C: NEW FEATURES TO ADD
+C1. Share to Plug from Anywhere
+Add "Share to Plug" button on:
+Game results
+Novel pages
+Community posts
+Products
+Study materials
+Hostel listings
+Pre-fill post with link and preview
+C2. Image/Video Editor
+Crop, rotate, filters for images
+Trim for videos
+Text overlay
+Show editor after selecting file
+C3. Music Feature
+Add music library
+Attach audio clips to posts/stories (15-30 seconds)
+Display music info on posts
+C4. Seller Catalogue Public Link
+Create /shop/[username] route
+Accessible WITHOUT login
+Shows seller profile and all their products
+Click product → prompt login if not logged in
+C5. Update Landing Page & Legal Pages
+Professional landing page with features
+Privacy Policy (NDPR compliant)
+Terms of Service
+About Us
+Contact
+FAQ
+PART D: LIBRARY/NOVEL READING PLATFORM (Wattpad-style)
+Routes:
+/library - Homepage
+/library/browse - Browse with filters
+/library/genres - Genre categories
+/library/rankings - Top novels
+/library/novel/[id] - Novel detail
+/library/novel/[id]/read/[chapter] - Reader view
+/library/author/[id] - Author profile
+/library/my-library - User's saved novels
+/library/history - Reading history
+/library/write - Author dashboard
+/library/write/[id] - Edit novel
+Features:
+Novel cards with cover, title, author, genre badges, chapter count, rating, status
+Clean reader with font size, font family, theme (light/dark/sepia), line height settings
+Auto-save reading progress
+Chapter navigation
+Bookmarks with notes
+Token monetization (70% author / 30% platform)
+Author dashboard with analytics and earnings
+Database Tables:
+novels, novel_chapters, reading_progress, user_novel_library, purchased_chapters, novel_reviews, author_earnings, novel_bookmarks
+PART E: MOVIES & ANIME DOWNLOAD HUB
+Routes:
+/movies - Movies homepage
+/movies/browse - Browse movies
+/movies/[id] - Movie detail
+/anime - Anime homepage
+/anime/browse - Browse anime
+/anime/[id] - Anime detail
+/series - TV Series
+/series/[id] - Series detail
+/kdrama - Korean Drama
+/nollywood - Nigerian movies
+/media/requests - Request board
+/media/submit - Submit content
+/media/contributors - Leaderboard
+Features:
+Media cards with poster, title, year, rating, quality badges
+Multiple download links per quality
+Episode lists for series
+Request board with upvoting
+Contributor points and ranks
+Link health reporting
+Database Tables:
+media, media_episodes, media_download_links, media_requests, media_request_votes, contributor_points, link_reports
+PART F: CHATBOT IMPROVEMENTS
+Move trigger above bottom nav
+Full-screen on mobile
+Personalized greeting with user name
+Support team avatars
+Expected response time
+Context awareness (know which page user is on)
+Quick action buttons
+Suggested follow-up responses
+Typing indicator
+Order status lookup
+Wallet balance check
+Product search in chat
+Multilingual detection (Yoruba, Pidgin, Igbo, Hausa)
+Emotion/frustration detection
+Voice message support
+Image understanding
+Conversation history page
+Session rating
+Knowledge base integration
+Proactive messages
+Tutorial mode
+Safety alerts
+Smart escalation with ticket creation
+Read receipts
+Offline support fallback
+PART G: 100 NEW FEATURES (Priority Order)
+Top Priority:
+Student ID Verification Badge
+Flash Sales Marketplace
+Product Bundle Deals
+Wishlist Price Alerts
+Seller Vacation Mode
+Negotiation Chat
+Campus Pickup Points
+Seller Analytics Dashboard
+Auction Listings
+Product Request Board
+Referral Rewards Program
+Lost and Found Section
+Freelance Services Marketplace
+Campus Event Tickets
+Study Group Finder
+Medium Priority:
+16-30. Product comparison, delivery tracking, voice reviews, split payment, seller stories, buyer protection, premium seller badges, group buying, smart pricing, video reviews, campus news, textbook rentals, subscription boxes, installment payments, carbon footprint
+
+Additional Features:
+31-100. All remaining features from the 100 features list including: seller certifications, anonymous feedback, authentication service, seller store customization, QR codes, scheduled posts, buyback program, community challenges, product gifting, social proof, buyer guides, seller badges, price history, photo editor, automated repricing, and many more
+
+PART H: PERFORMANCE OPTIMIZATION
+Database indexes on all frequently queried columns
+Debounce location updates (currently spamming)
+Add skeleton loaders everywhere
+Lazy load images
+Code split routes with React.lazy()
+Cache API responses
+Compress responses (gzip)
+Use CDN for static assets
+Target page load under 3 seconds
+PART I: SEO & COMPLIANCE
+Create /sitemap.xml
+Unique meta titles and descriptions per page
+Open Graph tags for social sharing
+Privacy Policy page (NDPR compliant)
+Terms of Service page
+Cookie consent banner
+Proper heading hierarchy (H1, H2, H3)
+BUILD PRIORITY ORDER
+Day 1: Database fixes (all ALTER TABLE and CREATE TABLE)
+Day 2: Auth/Email + Messaging fixes
+Day 3: Profile navigation + Comments + Secret links
+Day 4: Media upload in posts + Categories
+Day 5-6: Performance optimization
+Week 2: Library/Novel platform
+Week 3: Movies/Anime hub
+Week 4: Chatbot improvements
+Week 5+: 100 new features
