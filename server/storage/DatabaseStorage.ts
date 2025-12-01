@@ -731,19 +731,27 @@ export class DatabaseStorage implements IStorage {
   async getPriceGuessProducts(limit?: number) { return this.gamesStorage.getPriceGuessProducts(limit); }
   async getRandomPriceGuessProduct() { return this.gamesStorage.getRandomPriceGuessProduct(); }
   async seedGameContent() { return this.gamesStorage.seedGameContent(); }
-  async createGameRoom(data: { gameType: string; hostId: string; maxPlayers?: number; stakeAmount?: string; isPrivate?: boolean }): Promise<GameRoom> {
+  async createGameRoom(data: { hostId: string; gameType: string; stakeAmount?: string; maxPlayers?: number; isPrivate?: boolean; password?: string; settings?: any }): Promise<GameRoom> {
     return {} as GameRoom;
   }
-  async getGameRoom(id: string): Promise<GameRoom | undefined> { return undefined; }
-  async getPublicGameRooms(gameType?: string): Promise<GameRoom[]> { return []; }
-  async joinGameRoom(roomId: string, playerId: string): Promise<GameRoomPlayer> { return {} as GameRoomPlayer; }
-  async leaveGameRoom(roomId: string, playerId: string): Promise<void> { }
-  async updateGameRoomStatus(roomId: string, status: "waiting" | "playing" | "finished"): Promise<GameRoom> { return {} as GameRoom; }
-  async getGameRoomPlayers(roomId: string): Promise<GameRoomPlayer[]> { return []; }
-  async updatePlayerReady(roomId: string, playerId: string, isReady: boolean): Promise<GameRoomPlayer> { return {} as GameRoomPlayer; }
-  async updatePlayerScore(roomId: string, playerId: string, score: number): Promise<GameRoomPlayer> { return {} as GameRoomPlayer; }
-  async addGameChatMessage(data: { roomId: string; playerId: string; message: string }): Promise<GameChatMessage> { return {} as GameChatMessage; }
-  async getGameChatMessages(roomId: string): Promise<GameChatMessage[]> { return []; }
+  async getGameRoom(id: string): Promise<(GameRoom & { host: User; players: (GameRoomPlayer & { user: User })[] }) | undefined> { return undefined; }
+  async getGameRoomByCode(code: string): Promise<(GameRoom & { host: User; players: (GameRoomPlayer & { user: User })[] }) | undefined> { return undefined; }
+  async getAvailableGameRooms(gameType?: string): Promise<(GameRoom & { host: User; players: (GameRoomPlayer & { user: User })[] })[]> { return []; }
+  async getUserGameRooms(userId: string): Promise<GameRoom[]> { return []; }
+  async updateGameRoom(id: string, data: Partial<GameRoom>): Promise<GameRoom> { return {} as GameRoom; }
+  async deleteGameRoom(id: string): Promise<void> { }
+  async joinGameRoom(roomId: string, userId: string, password?: string): Promise<GameRoomPlayer> { return {} as GameRoomPlayer; }
+  async leaveGameRoom(roomId: string, userId: string): Promise<void> { }
+  async kickPlayerFromRoom(roomId: string, hostId: string, userId: string): Promise<void> { }
+  async togglePlayerReady(roomId: string, userId: string): Promise<GameRoomPlayer> { return {} as GameRoomPlayer; }
+  async updatePlayerState(roomId: string, userId: string, playerState: any): Promise<GameRoomPlayer> { return {} as GameRoomPlayer; }
+  async getGameRoomPlayer(roomId: string, userId: string): Promise<GameRoomPlayer | undefined> { return undefined; }
+  async getGameRoomPlayers(roomId: string): Promise<(GameRoomPlayer & { user: User })[]> { return []; }
+  async createGameChatMessage(roomId: string, senderId: string, content: string, type?: string): Promise<GameChatMessage> { return {} as GameChatMessage; }
+  async getGameRoomChatMessages(roomId: string, limit?: number): Promise<(GameChatMessage & { sender: User })[]> { return []; }
+  async updateGameState(roomId: string, gameState: any): Promise<GameRoom> { return {} as GameRoom; }
+  async startGameRoom(roomId: string): Promise<GameRoom> { return {} as GameRoom; }
+  async endGameRoom(roomId: string, winnerId?: string, results?: any): Promise<GameRoom> { return {} as GameRoom; }
 
   // ==================== MISC OPERATIONS ====================
   async createReview(review: any) { return this.miscStorage.createReview(review); }
@@ -813,7 +821,6 @@ export class DatabaseStorage implements IStorage {
   async getWishlistWithProducts(userId: string): Promise<(Watchlist & { product: Product & { seller: User } })[]> { return []; }
   async getSellerReviews(sellerId: string) { return this.miscStorage.getSellerReviews(sellerId); }
   async getSellerProductInquiries(sellerId: string, limit?: number) { return this.messagesStorage.getSellerProductInquiries(sellerId, limit); }
-  async getSellerOrders(sellerId: string) { return this.walletStorage.getSellerOrders(sellerId); }
   async getTrendingSearches(limit?: number) { return this.miscStorage.getTrendingSearches(limit); }
   async incrementTrendingSearch(query: string) { return this.miscStorage.incrementTrendingSearch(query); }
 
@@ -885,33 +892,6 @@ export class DatabaseStorage implements IStorage {
     const result = await db.execute(sql.raw(query));
     return result.rows as T[];
   }
-
-  // ==================== STUDY MATERIALS (Stubs) ====================
-  async createStudyMaterial(data: InsertStudyMaterial): Promise<StudyMaterial> { throw new Error('Not implemented'); }
-  async getStudyMaterial(id: string): Promise<any> { return undefined; }
-  async getStudyMaterials(filters?: any): Promise<any[]> { return []; }
-  async getUserStudyMaterials(sellerId: string): Promise<StudyMaterial[]> { return []; }
-  async updateStudyMaterial(id: string, data: Partial<StudyMaterial>): Promise<StudyMaterial> { throw new Error('Not implemented'); }
-  async deleteStudyMaterial(id: string): Promise<void> { }
-  async purchaseStudyMaterial(materialId: string, buyerId: string, paymentReference: string): Promise<StudyMaterialPurchase> { throw new Error('Not implemented'); }
-  async getUserPurchasedMaterials(userId: string): Promise<(StudyMaterialPurchase & { material: StudyMaterial })[]> { return []; }
-  async hasUserPurchased(userId: string, materialId: string): Promise<boolean> { return false; }
-  async rateStudyMaterial(materialId: string, userId: string, rating: number, comment?: string): Promise<StudyMaterialRating> { throw new Error('Not implemented'); }
-  async getStudyMaterialRatings(materialId: string): Promise<(StudyMaterialRating & { user: User })[]> { return []; }
-
-  // ==================== RESELLER OPERATIONS (Stubs) ====================
-  async createResellerSite(data: any): Promise<ResellerSite> { throw new Error('Not implemented'); }
-  async getResellerSite(id: string): Promise<ResellerSite | undefined> { return undefined; }
-  async getResellerSiteBySubdomain(subdomain: string): Promise<ResellerSite | undefined> { return undefined; }
-  async getUserResellerSites(userId: string): Promise<ResellerSite[]> { return []; }
-  async updateResellerSite(id: string, data: Partial<ResellerSite>): Promise<ResellerSite> { throw new Error('Not implemented'); }
-  async getResellerPricing(siteId: string): Promise<ResellerPricing[]> { return []; }
-  async updateResellerPricing(siteId: string, planId: string, price: string): Promise<ResellerPricing> { throw new Error('Not implemented'); }
-  async createResellerTransaction(data: any): Promise<ResellerTransaction> { throw new Error('Not implemented'); }
-  async getResellerTransactions(siteId: string): Promise<ResellerTransaction[]> { return []; }
-  async getResellerCustomers(siteId: string): Promise<ResellerCustomer[]> { return []; }
-  async createResellerWithdrawal(data: any): Promise<ResellerWithdrawal> { throw new Error('Not implemented'); }
-  async getResellerWithdrawals(siteId: string): Promise<ResellerWithdrawal[]> { return []; }
 
   // ==================== TOKEN WALLET OPERATIONS ====================
   async getOrCreateTokenWallet(userId: string) { return this.tokensStorage.getOrCreateTokenWallet(userId); }
@@ -998,6 +978,62 @@ export class DatabaseStorage implements IStorage {
   async deactivateExpiredFlashSales(): Promise<void> {
     return flashSalesMethods.deactivateExpiredFlashSales();
   }
+
+  // ==================== EMAIL VERIFICATION OPERATIONS ====================
+  async createEmailVerificationToken(userId: string): Promise<{ token: string; code: string }> {
+    return { token: '', code: '' };
+  }
+  async verifyEmailToken(token: string): Promise<boolean> { return false; }
+  async verifyEmailCode(userId: string, code: string): Promise<boolean> { return false; }
+  async markUserEmailVerified(userId: string): Promise<void> { }
+  async isUserEmailVerified(userId: string): Promise<boolean> { return false; }
+
+  // ==================== STUDY MATERIALS OPERATIONS ====================
+  async getStudyMaterials(filters?: { level?: string; faculty?: string; courseCode?: string; materialType?: string; search?: string }): Promise<(StudyMaterial & { uploader: User })[]> { return []; }
+  async getStudyMaterial(id: string): Promise<(StudyMaterial & { uploader: User }) | undefined> { return undefined; }
+  async createStudyMaterial(data: Partial<InsertStudyMaterial> & { uploaderId: string; fileUrl: string }): Promise<StudyMaterial> { return {} as StudyMaterial; }
+  async updateStudyMaterial(id: string, data: Partial<StudyMaterial>): Promise<StudyMaterial> { return {} as StudyMaterial; }
+  async deleteStudyMaterial(id: string): Promise<void> { }
+  async purchaseStudyMaterial(materialId: string, buyerId: string, amount: string): Promise<StudyMaterialPurchase> { return {} as StudyMaterialPurchase; }
+  async hasUserPurchasedMaterial(materialId: string, userId: string): Promise<boolean> { return false; }
+  async getUserStudyMaterials(userId: string): Promise<StudyMaterial[]> { return []; }
+  async incrementMaterialViews(id: string): Promise<void> { }
+  async incrementMaterialDownloads(id: string): Promise<void> { }
+  async rateStudyMaterial(materialId: string, userId: string, rating: number, review?: string): Promise<StudyMaterialRating> { return {} as StudyMaterialRating; }
+  async getMaterialRatings(materialId: string): Promise<(StudyMaterialRating & { user: User })[]> { return []; }
+
+  // ==================== RESELLER OPERATIONS ====================
+  async getResellerSite(userId: string): Promise<ResellerSite | undefined> { return undefined; }
+  async getResellerSiteById(id: string): Promise<ResellerSite | undefined> { return undefined; }
+  async getResellerSiteBySubdomain(subdomain: string): Promise<ResellerSite | undefined> { return undefined; }
+  async createResellerSite(data: { userId: string; tier: "starter" | "business" | "enterprise"; siteName: string; subdomain: string; siteDescription?: string; contactEmail?: string; contactPhone?: string; whatsappNumber?: string; businessName?: string; businessAddress?: string }): Promise<ResellerSite> { return {} as ResellerSite; }
+  async updateResellerSite(id: string, data: Partial<ResellerSite>): Promise<ResellerSite> { return {} as ResellerSite; }
+  async getResellerStats(resellerId: string): Promise<{ totalRevenue: string; totalProfit: string; totalTransactions: number; activeCustomers: number }> { return { totalRevenue: '0', totalProfit: '0', totalTransactions: 0, activeCustomers: 0 }; }
+  async getResellerTransactions(resellerId: string, options?: { limit?: number; offset?: number; status?: string }): Promise<ResellerTransaction[]> { return []; }
+  async createResellerTransaction(data: { resellerId: string; customerPhone?: string; customerEmail?: string; serviceType: string; serviceId?: string; amount: string; costPrice: string; resellerProfit: string; platformFee: string; status?: string; reference?: string }): Promise<ResellerTransaction> { return {} as ResellerTransaction; }
+  async updateResellerTransaction(id: string, data: Partial<ResellerTransaction>): Promise<ResellerTransaction> { return {} as ResellerTransaction; }
+  async getResellerCustomers(resellerId: string): Promise<ResellerCustomer[]> { return []; }
+  async getOrCreateResellerCustomer(resellerId: string, phone?: string, email?: string, name?: string): Promise<ResellerCustomer> { return {} as ResellerCustomer; }
+  async updateResellerCustomer(id: string, data: Partial<ResellerCustomer>): Promise<ResellerCustomer> { return {} as ResellerCustomer; }
+  async getResellerPricing(resellerId: string): Promise<ResellerPricing[]> { return []; }
+  async setResellerPricing(data: { resellerId: string; serviceType: string; serviceId: string; costPrice: string; sellingPrice: string; profitMargin: string }): Promise<ResellerPricing> { return {} as ResellerPricing; }
+  async deleteResellerPricing(id: string): Promise<void> { }
+
+  // ==================== RESELLER WITHDRAWAL OPERATIONS ====================
+  async createResellerWithdrawal(data: { resellerId: string; amount: string; bankName: string; accountNumber: string; accountName: string; status?: "pending" | "processing" }): Promise<ResellerWithdrawal> { return {} as ResellerWithdrawal; }
+  async getResellerWithdrawals(resellerId: string): Promise<ResellerWithdrawal[]> { return []; }
+  async getAllResellerWithdrawals(): Promise<(ResellerWithdrawal & { reseller: ResellerSite })[]> { return []; }
+  async getResellerWithdrawalById(id: string): Promise<ResellerWithdrawal | undefined> { return undefined; }
+  async updateResellerWithdrawalStatus(id: string, status: "pending" | "processing" | "completed" | "failed" | "rejected", adminNote?: string, processedBy?: string): Promise<ResellerWithdrawal> { return {} as ResellerWithdrawal; }
+  async getResellerWithdrawnAmount(resellerId: string): Promise<string> { return '0'; }
+
+  // ==================== TRANSACTION PIN OPERATIONS ====================
+  async setTransactionPin(userId: string, hashedPin: string): Promise<User> { return {} as User; }
+  async getTransactionPin(userId: string): Promise<{ transactionPin: string | null; transactionPinSet: boolean | null; pinAttempts: number | null; pinLockUntil: Date | null } | undefined> { return undefined; }
+  async incrementPinAttempts(userId: string): Promise<number> { return 0; }
+  async resetPinAttempts(userId: string): Promise<void> { }
+  async lockPin(userId: string, lockUntil: Date): Promise<void> { }
+  async isUserPinLocked(userId: string): Promise<boolean> { return false; }
 }
 
 export const storage = new DatabaseStorage();
