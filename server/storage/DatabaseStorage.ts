@@ -1,5 +1,5 @@
 import type { IStorage } from "./interface";
-import { UsersStorage } from "./auth/users.storage";
+import { UsersStorage, EmailVerificationStorage } from "./auth";
 import { ProductsStorage } from "./products/products.storage";
 import { WalletStorage } from "./wallet/wallet.storage";
 import { MessagesStorage } from "./messages/messages.storage";
@@ -193,6 +193,7 @@ import { eq, and, desc, gt, lt, sql } from "drizzle-orm";
 
 export class DatabaseStorage implements IStorage {
   private usersStorage = new UsersStorage();
+  private emailVerificationStorage = new EmailVerificationStorage();
   private productsStorage = new ProductsStorage();
   private walletStorage = new WalletStorage();
   private messagesStorage = new MessagesStorage();
@@ -1146,12 +1147,20 @@ export class DatabaseStorage implements IStorage {
 
   // ==================== EMAIL VERIFICATION OPERATIONS ====================
   async createEmailVerificationToken(userId: string): Promise<{ token: string; code: string }> {
-    return { token: '', code: '' };
+    return this.emailVerificationStorage.createEmailVerificationToken(userId);
   }
-  async verifyEmailToken(token: string): Promise<boolean> { return false; }
-  async verifyEmailCode(userId: string, code: string): Promise<boolean> { return false; }
-  async markUserEmailVerified(userId: string): Promise<void> { }
-  async isUserEmailVerified(userId: string): Promise<boolean> { return false; }
+  async verifyEmailToken(token: string): Promise<boolean> {
+    return this.emailVerificationStorage.verifyEmailToken(token);
+  }
+  async verifyEmailCode(userId: string, code: string): Promise<boolean> {
+    return this.emailVerificationStorage.verifyEmailCode(userId, code);
+  }
+  async markUserEmailVerified(userId: string): Promise<void> {
+    return this.emailVerificationStorage.markUserEmailVerified(userId);
+  }
+  async isUserEmailVerified(userId: string): Promise<boolean> {
+    return this.emailVerificationStorage.isUserEmailVerified(userId);
+  }
 
   // ==================== STUDY MATERIALS OPERATIONS ====================
   async getStudyMaterials(filters?: { level?: string; faculty?: string; courseCode?: string; materialType?: string; search?: string }): Promise<(StudyMaterial & { uploader: User })[]> { return []; }
