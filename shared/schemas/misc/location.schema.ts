@@ -43,14 +43,10 @@ export const campusPickupPoints = pgTable("campus_pickup_points", {
   latitude: decimal("latitude", { precision: 10, scale: 8 }).notNull(),
   longitude: decimal("longitude", { precision: 11, scale: 8 }).notNull(),
   description: text("description"),
-  buildingName: varchar("building_name", { length: 100 }),
-  campusZone: campusZoneEnum("campus_zone").default("main"),
   isActive: boolean("is_active").default(true),
-  operatingHours: jsonb("operating_hours"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("idx_pickup_points_active").on(table.isActive),
-  index("idx_pickup_points_zone").on(table.campusZone),
 ]);
 
 export const productLocationOverrides = pgTable("product_location_overrides", {
@@ -89,18 +85,7 @@ export const insertCampusPickupPointSchema = createInsertSchema(campusPickupPoin
   latitude: z.string().or(z.number()).transform(val => String(val)),
   longitude: z.string().or(z.number()).transform(val => String(val)),
   description: z.string().max(500).optional().nullable(),
-  buildingName: z.string().max(100).optional().nullable(),
-  campusZone: z.enum(["main", "north", "south", "east", "west"]).optional().default("main"),
   isActive: z.boolean().optional().default(true),
-  operatingHours: z.object({
-    monday: z.object({ open: z.string(), close: z.string() }).optional(),
-    tuesday: z.object({ open: z.string(), close: z.string() }).optional(),
-    wednesday: z.object({ open: z.string(), close: z.string() }).optional(),
-    thursday: z.object({ open: z.string(), close: z.string() }).optional(),
-    friday: z.object({ open: z.string(), close: z.string() }).optional(),
-    saturday: z.object({ open: z.string(), close: z.string() }).optional(),
-    sunday: z.object({ open: z.string(), close: z.string() }).optional(),
-  }).optional().nullable(),
 }).omit({
   id: true,
   createdAt: true,

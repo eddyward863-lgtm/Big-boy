@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Heart, Share2, Check, Loader2, Flame, Zap, ShieldCheck, AlertCircle, Package, Ruler, Palette } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { MapPin, Heart, Share2, Check, Loader2, Flame, Zap, ShieldCheck, AlertCircle, Package, Ruler, Palette, Link2, Send } from "lucide-react";
 import type { ProductInfoProps } from "../types";
 
 interface ProductVariants {
@@ -21,6 +27,7 @@ export function ProductInfo({
   isOwner,
   showCopied,
   onShare,
+  onShareToPlug,
   onWishlistToggle,
   isWishlistPending,
 }: ProductInfoProps) {
@@ -64,18 +71,39 @@ export function ProductInfo({
             {product.title}
           </h1>
           <div className="flex gap-1 flex-shrink-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onShare}
-              data-testid="button-share"
-            >
-              {showCopied ? (
-                <Check className="h-5 w-5 text-green-500" />
-              ) : (
-                <Share2 className="h-5 w-5" />
-              )}
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  data-testid="button-share"
+                >
+                  {showCopied ? (
+                    <Check className="h-5 w-5 text-green-500" />
+                  ) : (
+                    <Share2 className="h-5 w-5" />
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem 
+                  onClick={onShare}
+                  className="gap-2 cursor-pointer"
+                  data-testid="menu-item-copy-link"
+                >
+                  <Link2 className="h-4 w-4" />
+                  Copy Link
+                </DropdownMenuItem>
+                <DropdownMenuItem 
+                  onClick={onShareToPlug}
+                  className="gap-2 cursor-pointer"
+                  data-testid="menu-item-share-to-plug"
+                >
+                  <Send className="h-4 w-4" />
+                  Share to The Plug
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button
               variant="ghost"
               size="icon"

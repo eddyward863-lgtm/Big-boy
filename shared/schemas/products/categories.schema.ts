@@ -3,6 +3,7 @@ import {
   pgTable,
   timestamp,
   varchar,
+  text,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -10,7 +11,9 @@ import { z } from "zod";
 export const categories = pgTable("categories", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: varchar("name").notNull(),
+  slug: varchar("slug").notNull(),
   icon: varchar("icon"),
+  description: text("description"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

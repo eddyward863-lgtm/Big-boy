@@ -44,6 +44,7 @@ export interface ProductInfoProps {
   isOwner: boolean;
   showCopied: boolean;
   onShare: () => void;
+  onShareToPlug: () => void;
   onWishlistToggle: () => void;
   isWishlistPending: boolean;
 }

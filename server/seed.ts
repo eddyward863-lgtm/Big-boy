@@ -1,5 +1,23 @@
 import { db } from "./db";
-import { categories } from "../shared/schema";
+import { categories, campusPickupPoints } from "../shared/schema";
+
+const eksuPickupPoints = [
+  { name: "Main Gate", latitude: "7.7169", longitude: "5.2592", description: "EKSU Main Gate entrance - convenient for off-campus meetups" },
+  { name: "Library Complex", latitude: "7.7165", longitude: "5.2598", description: "EKSU Library - popular meeting spot for students" },
+  { name: "Student Affairs", latitude: "7.7172", longitude: "5.2588", description: "Student Affairs Division - central campus location" },
+  { name: "Fajuyi Hall", latitude: "7.7178", longitude: "5.2595", description: "Fajuyi Hall male hostel area" },
+  { name: "Faculty of Arts", latitude: "7.7160", longitude: "5.2600", description: "Faculty of Arts building" },
+  { name: "Faculty of Science", latitude: "7.7155", longitude: "5.2605", description: "Faculty of Science complex" },
+  { name: "Faculty of Education", latitude: "7.7175", longitude: "5.2580", description: "Faculty of Education building" },
+  { name: "New Cafeteria", latitude: "7.7168", longitude: "5.2585", description: "New campus cafeteria - great for food exchanges" },
+  { name: "SUB Building", latitude: "7.7170", longitude: "5.2590", description: "Students Union Building" },
+  { name: "Medical Center", latitude: "7.7163", longitude: "5.2578", description: "University Medical Center" },
+  { name: "Faculty of Law", latitude: "7.7158", longitude: "5.2610", description: "Faculty of Law building" },
+  { name: "Engineering Complex", latitude: "7.7182", longitude: "5.2575", description: "Faculty of Engineering" },
+  { name: "Adekunle Fajuyi Auditorium", latitude: "7.7165", longitude: "5.2595", description: "Main auditorium for events" },
+  { name: "Sports Complex", latitude: "7.7150", longitude: "5.2615", description: "University sports facilities" },
+  { name: "Awolowo Hall", latitude: "7.7180", longitude: "5.2600", description: "Awolowo Hall hostel area" },
+];
 
 const defaultCategories = [
   // Core Electronics & Tech
@@ -118,6 +136,16 @@ async function seed() {
     }
     
     console.log("✓ Categories seeded successfully");
+
+    console.log("Seeding EKSU campus pickup points...");
+    
+    for (const point of eksuPickupPoints) {
+      await db.insert(campusPickupPoints)
+        .values(point)
+        .onConflictDoNothing();
+    }
+    
+    console.log("✓ Campus pickup points seeded successfully");
   } catch (error) {
     console.error("Error seeding:", error);
   } finally {

@@ -1,20 +1,10 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Heart,
-  HeartHandshake,
-  Laugh,
-  Frown,
-  Angry,
   MessageCircle,
   Send,
   Trash2,
@@ -28,7 +18,6 @@ import { formatDistanceToNow } from "date-fns";
 import { Link } from "wouter";
 import type { User } from "@shared/schema";
 import type { PostWithAuthor, Comment } from "../types";
-import { REACTION_TYPES, type ReactionType } from "../constants";
 import { formatEngagement, getInitials, getUsername, isEKSUPlugAccount } from "../hooks/utils";
 import { MediaGrid } from "./MediaGrid";
 import { VerifiedBadge, SellerBadge, EKSUPlugBadge } from "./UserBadges";
@@ -64,13 +53,6 @@ interface FeedItemProps {
   followMutationPending?: boolean;
 }
 
-const reactionIcons: Record<ReactionType, typeof Heart> = {
-  like: Heart,
-  love: HeartHandshake,
-  laugh: Laugh,
-  sad: Frown,
-  angry: Angry,
-};
 
 function renderContentWithHashtags(content: string) {
   const parts = content.split(/([@#][\w]+)/g);
@@ -127,11 +109,7 @@ export function FeedItem({
   commentMutationPending,
   followMutationPending,
 }: FeedItemProps) {
-  const [showReactionPicker, setShowReactionPicker] = useState(false);
-  const currentReaction = getPostReaction(post);
-
-  const CurrentReactionIcon = currentReaction ? reactionIcons[currentReaction] : Heart;
-  const currentReactionData = REACTION_TYPES.find(r => r.type === currentReaction);
+  const liked = isPostLiked(post);
 
   return (
     <motion.article
@@ -308,63 +286,25 @@ export function FeedItem({
               <span className="text-[13px] tabular-nums">{formatEngagement(post.repostsCount || 0)}</span>
             </Button>
 
-            <Popover open={showReactionPicker} onOpenChange={setShowReactionPicker}>
-              <PopoverTrigger asChild>
-                <motion.div whileTap={{ scale: 0.9 }}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onMouseEnter={() => setShowReactionPicker(true)}
-                    onClick={() => onLike(post.id)}
-                    className={`h-8 px-0 gap-1.5 hover:bg-transparent group ${
-                      currentReaction || isPostLiked(post)
-                        ? currentReactionData?.color || "text-red-500"
-                        : "text-muted-foreground hover:text-red-500"
-                    }`}
-                    data-testid={`button-like-${post.id}`}
-                  >
-                    <motion.div
-                      animate={currentReaction || isPostLiked(post) ? { scale: [1, 1.2, 1] } : {}}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <CurrentReactionIcon className={`h-[18px] w-[18px] ${currentReaction || isPostLiked(post) ? "fill-current" : ""}`} />
-                    </motion.div>
-                    <span className="text-[13px] tabular-nums">{formatEngagement(post.likesCount || 0)}</span>
-                  </Button>
-                </motion.div>
-              </PopoverTrigger>
-              <PopoverContent
-                className="w-auto p-2"
-                side="top"
-                align="start"
-                onMouseLeave={() => setShowReactionPicker(false)}
+            <motion.div whileTap={{ scale: 0.9 }}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onLike(post.id)}
+                className={`h-8 px-0 gap-1.5 hover:bg-transparent group ${
+                  liked ? "text-red-500" : "text-muted-foreground hover:text-red-500"
+                }`}
+                data-testid={`button-like-${post.id}`}
               >
-                <div className="flex gap-1">
-                  {REACTION_TYPES.map((reaction) => {
-                    const Icon = reactionIcons[reaction.type];
-                    const isActive = currentReaction === reaction.type;
-                    return (
-                      <Button
-                        key={reaction.type}
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => {
-                          onReact(post.id, reaction.type);
-                          setShowReactionPicker(false);
-                        }}
-                        className={`h-9 w-9 rounded-full transition-transform hover:scale-125 ${
-                          isActive ? reaction.color : 'text-muted-foreground'
-                        }`}
-                        title={reaction.label}
-                        data-testid={`reaction-${reaction.type}-${post.id}`}
-                      >
-                        <Icon className={`h-5 w-5 ${isActive ? 'fill-current' : ''}`} />
-                      </Button>
-                    );
-                  })}
-                </div>
-              </PopoverContent>
-            </Popover>
+                <motion.div
+                  animate={liked ? { scale: [1, 1.2, 1] } : {}}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Heart className={`h-[18px] w-[18px] ${liked ? "fill-current" : ""}`} />
+                </motion.div>
+                <span className="text-[13px] tabular-nums">{formatEngagement(post.likesCount || 0)}</span>
+              </Button>
+            </motion.div>
 
             <Button
               variant="ghost"

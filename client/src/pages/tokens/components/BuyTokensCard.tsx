@@ -124,12 +124,21 @@ export function BuyTokensCard() {
           <Input
             id="amount"
             type="number"
+            inputMode="numeric"
             value={amount}
             onChange={(e) => setAmount(Math.max(100, parseInt(e.target.value) || 0))}
+            onKeyDown={(e) => {
+              if (["e", "E", "+", "-", "."].includes(e.key)) {
+                e.preventDefault();
+              }
+            }}
             min={100}
             step={100}
             data-testid="input-token-amount"
           />
+          {amount < 100 && (
+            <p className="text-sm text-destructive">Minimum purchase is 100 tokens</p>
+          )}
         </div>
 
         <div className="bg-muted/50 rounded-lg p-4 space-y-2">

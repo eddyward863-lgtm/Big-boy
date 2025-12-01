@@ -297,10 +297,17 @@ export function CashoutCard() {
                   <Input
                     id="tokenAmount"
                     type="number"
+                    inputMode="numeric"
                     value={tokenAmount}
                     onChange={(e) => setTokenAmount(Math.max(MINIMUM_CASHOUT, Math.min(balance, parseInt(e.target.value) || MINIMUM_CASHOUT)))}
+                    onKeyDown={(e) => {
+                      if (["e", "E", "+", "-", "."].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
                     min={MINIMUM_CASHOUT}
                     max={balance}
+                    step={1}
                     data-testid="input-token-amount"
                   />
                   <div className="flex items-center justify-between text-sm">

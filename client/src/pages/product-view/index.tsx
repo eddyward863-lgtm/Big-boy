@@ -8,7 +8,8 @@ import {
   ProductSkeleton, 
   ProductNotFound, 
   SellerInfo, 
-  ProductActions 
+  ProductActions,
+  ShareToPlugDialog 
 } from "./components";
 import { parseProductPrice, calculateDiscount } from "./utils";
 import { useToast } from "@/hooks/use-toast";
@@ -40,9 +41,12 @@ export default function ProductView() {
     showSafetyModal,
     setShowSafetyModal,
     showCopied,
+    showShareToPlugDialog,
+    setShowShareToPlugDialog,
     startChat,
     handleSafetyAcknowledge,
     handleShare,
+    handleShareToPlug,
   } = useSellerContact({
     productId,
     sellerId: product?.sellerId,
@@ -127,6 +131,7 @@ export default function ProductView() {
               isOwner={isOwner}
               showCopied={showCopied}
               onShare={handleShare}
+              onShareToPlug={handleShareToPlug}
               onWishlistToggle={handleWishlistToggle}
               isWishlistPending={addToWishlistMutation.isPending || removeFromWishlistMutation.isPending}
             />
@@ -164,6 +169,12 @@ export default function ProductView() {
           onAcknowledge={handleSafetyAcknowledge}
         />
       )}
+
+      <ShareToPlugDialog
+        open={showShareToPlugDialog}
+        onOpenChange={setShowShareToPlugDialog}
+        product={product}
+      />
     </div>
   );
 }

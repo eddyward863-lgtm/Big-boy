@@ -43,9 +43,17 @@ export function PricingSection({ control, isOnSale }: PricingSectionProps) {
                 <FormControl>
                   <Input
                     type="number"
+                    inputMode="numeric"
                     placeholder="Enter original price before discount"
                     {...field}
                     value={field.value || ""}
+                    onKeyDown={(e) => {
+                      if (["e", "E", "+", "-"].includes(e.key)) {
+                        e.preventDefault();
+                      }
+                    }}
+                    min={0}
+                    step={1}
                     data-testid="input-original-price"
                   />
                 </FormControl>
@@ -69,8 +77,16 @@ export function PricingSection({ control, isOnSale }: PricingSectionProps) {
               <FormControl>
                 <Input
                   type="number"
+                  inputMode="numeric"
                   placeholder="0"
                   {...field}
+                  onKeyDown={(e) => {
+                    if (["e", "E", "+", "-"].includes(e.key)) {
+                      e.preventDefault();
+                    }
+                  }}
+                  min={0}
+                  step={1}
                   data-testid="input-product-price"
                 />
               </FormControl>

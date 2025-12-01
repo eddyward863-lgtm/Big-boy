@@ -120,16 +120,27 @@ export function WithdrawForm() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div>
+        <div className="space-y-2">
           <Label htmlFor="withdraw-amount">Amount (NGN)</Label>
           <Input
             id="withdraw-amount"
             type="number"
+            inputMode="numeric"
             placeholder="Enter amount (min 500)"
             value={withdrawAmount}
             onChange={(e) => setWithdrawAmount(e.target.value)}
+            onKeyDown={(e) => {
+              if (["e", "E", "+", "-", "."].includes(e.key)) {
+                e.preventDefault();
+              }
+            }}
+            min={500}
+            step={1}
             data-testid="input-withdraw-amount"
           />
+          {withdrawAmount && parseFloat(withdrawAmount) < 500 && (
+            <p className="text-sm text-destructive">Minimum withdrawal is 500 NGN</p>
+          )}
         </div>
         
         <div>

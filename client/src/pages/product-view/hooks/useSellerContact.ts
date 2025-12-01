@@ -14,9 +14,11 @@ export function useSellerContact({ productId, sellerId, isAuthenticated }: UseSe
   const { toast } = useToast();
   const [showSafetyModal, setShowSafetyModal] = useState(false);
   const [showCopied, setShowCopied] = useState(false);
+  const [showShareToPlugDialog, setShowShareToPlugDialog] = useState(false);
 
   useEffect(() => {
     setShowSafetyModal(false);
+    setShowShareToPlugDialog(false);
   }, [productId]);
 
   const startChat = () => {
@@ -58,12 +60,23 @@ export function useSellerContact({ productId, sellerId, isAuthenticated }: UseSe
     }
   };
 
+  const handleShareToPlug = () => {
+    if (!isAuthenticated) {
+      window.location.href = "/api/login";
+      return;
+    }
+    setShowShareToPlugDialog(true);
+  };
+
   return {
     showSafetyModal,
     setShowSafetyModal,
     showCopied,
+    showShareToPlugDialog,
+    setShowShareToPlugDialog,
     startChat,
     handleSafetyAcknowledge,
     handleShare,
+    handleShareToPlug,
   };
 }

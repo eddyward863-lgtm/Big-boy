@@ -15,7 +15,14 @@ import {
   CheckCircle,
   ArrowRight,
   Star,
-  Store
+  Store,
+  BookOpen,
+  Gamepad2,
+  Smartphone,
+  Heart,
+  Mail,
+  Hash,
+  Flame
 } from "lucide-react";
 import { AuthModal } from "@/components/modals/Auth";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";

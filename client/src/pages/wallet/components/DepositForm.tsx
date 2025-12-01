@@ -37,16 +37,27 @@ export function DepositForm() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div>
+        <div className="space-y-2">
           <Label htmlFor="deposit-amount">Amount (NGN)</Label>
           <Input
             id="deposit-amount"
             type="number"
+            inputMode="numeric"
             placeholder="Enter amount (min 100)"
             value={depositAmount}
             onChange={(e) => setDepositAmount(e.target.value)}
+            onKeyDown={(e) => {
+              if (["e", "E", "+", "-", "."].includes(e.key)) {
+                e.preventDefault();
+              }
+            }}
+            min={100}
+            step={1}
             data-testid="input-deposit-amount"
           />
+          {depositAmount && parseFloat(depositAmount) < 100 && (
+            <p className="text-sm text-destructive">Minimum deposit is 100 NGN</p>
+          )}
         </div>
         <div className="flex gap-2 flex-wrap">
           {PRESET_AMOUNTS.map((amount) => (

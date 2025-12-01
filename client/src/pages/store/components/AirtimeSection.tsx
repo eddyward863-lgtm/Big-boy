@@ -20,17 +20,27 @@ export function AirtimeSection({ amount, onAmountChange }: AirtimeSectionProps) 
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            <div>
+            <div className="space-y-2">
               <label className="text-sm font-medium mb-2 block">Amount (₦)</label>
               <Input
                 type="number"
+                inputMode="numeric"
                 placeholder="Enter amount (50 - 50,000)"
                 value={amount}
                 onChange={(e) => onAmountChange(e.target.value)}
+                onKeyDown={(e) => {
+                  if (["e", "E", "+", "-", "."].includes(e.key)) {
+                    e.preventDefault();
+                  }
+                }}
                 min={50}
                 max={50000}
+                step={1}
                 data-testid="input-airtime-amount"
               />
+              {amount && (parseFloat(amount) < 50 || parseFloat(amount) > 50000) && (
+                <p className="text-sm text-destructive">Amount must be between ₦50 and ₦50,000</p>
+              )}
             </div>
             
             <div className="flex flex-wrap gap-2">

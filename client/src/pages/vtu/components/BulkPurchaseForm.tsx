@@ -148,15 +148,25 @@ export function BulkPurchaseForm({ walletBalance }: BulkPurchaseFormProps) {
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₦</span>
               <Input
                 type="number"
+                inputMode="numeric"
                 placeholder="100"
                 value={airtimeAmount}
                 onChange={(e) => setAirtimeAmount(e.target.value)}
+                onKeyDown={(e) => {
+                  if (["e", "E", "+", "-", "."].includes(e.key)) {
+                    e.preventDefault();
+                  }
+                }}
                 className="pl-8"
                 min={50}
                 max={50000}
+                step={1}
                 data-testid="input-bulk-airtime-amount"
               />
             </div>
+            {airtimeAmount && (parseFloat(airtimeAmount) < 50 || parseFloat(airtimeAmount) > 50000) && (
+              <p className="text-sm text-destructive">Amount must be between ₦50 and ₦50,000</p>
+            )}
           </div>
         )}
 

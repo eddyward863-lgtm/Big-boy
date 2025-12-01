@@ -133,8 +133,23 @@ export function usePlugFeed() {
   });
 
   const commentMutation = useMutation({
-    mutationFn: async ({ postId, content }: { postId: string; content: string }) => (await apiRequest("POST", `/api/social-posts/${postId}/comments`, { content })).json(),
-    onSuccess: (_, { postId }) => { setCommentText(prev => ({ ...prev, [postId]: "" })); queryClient.invalidateQueries({ queryKey: ["/api/social-posts", postId, "comments"] }); queryClient.invalidateQueries({ queryKey: ["/api/feed"] }); },
+    mutationFn: async ({ postId, content }: { postId: string; content: string }) => {
+      const response = await apiRequest("POST", `/api/social-posts/${postId}/comments`, { content });
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.message || "Failed to post comment");
+      }
+      return response.json();
+    },
+    onSuccess: (_, { postId }) => { 
+      setCommentText(prev => ({ ...prev, [postId]: "" })); 
+      queryClient.invalidateQueries({ queryKey: ["/api/social-posts", postId, "comments"] }); 
+      queryClient.invalidateQueries({ queryKey: ["/api/feed"] }); 
+      toast({ title: "Comment posted!" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to post comment", description: error.message, variant: "destructive" });
+    },
   });
 
   const deletePostMutation = useMutation({

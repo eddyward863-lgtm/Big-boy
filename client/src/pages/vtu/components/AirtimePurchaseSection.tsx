@@ -102,16 +102,26 @@ export function AirtimePurchaseSection({ walletBalance }: AirtimePurchaseSection
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₦</span>
             <Input
               type="number"
+              inputMode="numeric"
               placeholder="Enter amount"
               value={customAmount}
               onChange={(e) => handleCustomAmountChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (["e", "E", "+", "-", "."].includes(e.key)) {
+                  e.preventDefault();
+                }
+              }}
               className="pl-8"
               min={50}
               max={50000}
+              step={1}
               data-testid="input-custom-airtime-amount"
             />
           </div>
           <p className="text-sm text-muted-foreground">Minimum: ₦50, Maximum: ₦50,000</p>
+          {customAmount && (parseFloat(customAmount) < 50 || parseFloat(customAmount) > 50000) && (
+            <p className="text-sm text-destructive">Amount must be between ₦50 and ₦50,000</p>
+          )}
         </div>
 
         {actualAmount >= 50 && (
@@ -141,7 +151,7 @@ export function AirtimePurchaseSection({ walletBalance }: AirtimePurchaseSection
                 <div className="text-destructive text-sm flex items-center gap-2">
                   Insufficient wallet balance
                   <Link href="/wallet">
-                    <Button variant="link" size="sm" className="p-0 h-auto">
+                    <Button variant="ghost" size="sm" className="p-0 h-auto underline text-primary">
                       Fund Wallet
                     </Button>
                   </Link>
