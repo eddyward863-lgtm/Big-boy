@@ -108,7 +108,7 @@ export default function ChatBot() {
           )}
         </AnimatePresence>
 
-        <div className="fixed bottom-[5.5rem] right-4 sm:bottom-6 sm:right-6 z-[9999] flex flex-col-reverse items-end gap-2">
+        <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-[9999] flex flex-col-reverse items-end gap-2">
           <AnimatePresence>
             {showFabMenu && fabOptions.map((option, index) => (
               <motion.button
@@ -118,7 +118,7 @@ export default function ChatBot() {
                 exit={{ opacity: 0, scale: 0, y: 10 }}
                 transition={{ delay: index * 0.05, type: "spring", stiffness: 300 }}
                 onClick={option.action}
-                className="flex items-center gap-2 pl-3 pr-4 py-2 bg-background rounded-full shadow-lg border hover:bg-accent transition-colors"
+                className="flex items-center gap-2 pl-3 pr-4 py-2 bg-background/80 backdrop-blur-md rounded-full shadow-lg border border-border/50 hover:bg-accent/80 transition-colors"
                 data-testid={`button-fab-${option.label.toLowerCase().replace(/\s/g, '-')}`}
               >
                 <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center">
@@ -134,7 +134,7 @@ export default function ChatBot() {
             animate={{ scale: 1, rotate: showFabMenu ? 180 : 0 }}
             transition={{ type: "spring", stiffness: 200 }}
             onClick={() => setShowFabMenu(!showFabMenu)}
-            className="h-14 w-14 rounded-full bg-primary text-primary-foreground shadow-2xl flex items-center justify-center hover:bg-primary/90 transition-colors border-2 border-primary-foreground/10 relative"
+            className="h-14 w-14 rounded-full bg-primary/90 backdrop-blur-md text-primary-foreground shadow-2xl flex items-center justify-center hover:bg-primary/80 transition-colors border-2 border-primary-foreground/20 relative"
             data-testid="button-open-chatbot"
             aria-label="Open chat assistant"
           >
@@ -154,8 +154,8 @@ export default function ChatBot() {
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
   const chatClassName = isMobile || isMobileFullscreen
-    ? "fixed inset-0 z-[9999] flex flex-col bg-background"
-    : "fixed bottom-6 right-6 w-[420px] h-[600px] max-h-[80vh] shadow-2xl flex flex-col z-[9999] border-2 bg-background/95 backdrop-blur-sm rounded-xl";
+    ? "fixed inset-0 z-[9999] flex flex-col bg-background/98 backdrop-blur-sm"
+    : "fixed bottom-6 right-6 w-[420px] h-[600px] max-h-[80vh] shadow-2xl flex flex-col z-[9999] border border-border/50 bg-background/80 backdrop-blur-xl rounded-xl";
 
   return (
     <motion.div

@@ -4,7 +4,15 @@ import { updateUserProfileSchema } from "@shared/schema";
 
 export type UpdateProfileData = z.infer<typeof updateUserProfileSchema>;
 
-export type PostWithAuthor = SocialPost & { author: User };
+export type PostWithAuthor = SocialPost & { 
+  author: User;
+  isLiked?: boolean;
+  isReposted?: boolean;
+  isBookmarked?: boolean;
+  isFollowingAuthor?: boolean;
+  viewsCount?: number;
+  sharesCount?: number;
+};
 
 export interface FollowStats {
   followerCount: number;

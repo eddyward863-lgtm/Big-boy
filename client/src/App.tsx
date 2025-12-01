@@ -43,6 +43,7 @@ const SupportPage = lazy(() => import("@/pages/support"));
 const AnnouncementsPage = lazy(() => import("@/pages/announcements/index"));
 const CheckoutPage = lazy(() => import("@/pages/checkout"));
 const ThePlugPage = lazy(() => import("@/pages/the-plug"));
+const PostDetailPage = lazy(() => import("@/pages/post-detail"));
 const PaymentCallbackPage = lazy(() => import("@/pages/payment-callback/index"));
 const WishlistPage = lazy(() => import("@/pages/wishlist/index"));
 const VtuPage = lazy(() => import("@/pages/vtu"));
@@ -330,6 +331,11 @@ function Router() {
             <Route path="/the-plug" component={() => (
               <ErrorBoundary>
                 <ThePlugPage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/post/:postId" component={() => (
+              <ErrorBoundary>
+                <PostDetailPage />
               </ErrorBoundary>
             )} />
             <Route path="/checkout" component={() => <Redirect to="/" />} />

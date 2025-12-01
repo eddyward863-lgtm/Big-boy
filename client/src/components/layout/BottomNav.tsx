@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, Zap, MessageSquare, User, MoreHorizontal, BookOpen, Building2, Smartphone, Gamepad2, Compass, MessageCircle, Coins, Library } from "lucide-react";
+import { Home, Zap, MessageSquare, User, MoreHorizontal, BookOpen, Building2, Smartphone, Gamepad2, Compass, MessageCircle, Coins, Library, Film } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -67,6 +67,7 @@ export function BottomNav() {
   };
 
   const moreMenuItems = [
+    { icon: <Film className="h-5 w-5" />, label: "Movies & Anime", href: "/entertainment", testId: "button-nav-entertainment" },
     { icon: <Library className="h-5 w-5" />, label: "Novel Library", href: "/library", testId: "button-nav-library" },
     { icon: <Coins className="h-5 w-5" />, label: "Campus Tokens", href: "/tokens", testId: "button-nav-tokens" },
     { icon: <Gamepad2 className="h-5 w-5" />, label: "Games", href: "/games", testId: "button-nav-games" },
