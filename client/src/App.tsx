@@ -58,6 +58,7 @@ const SecretHubPage = lazy(() => import("@/pages/secret-messages/SecretHubPage")
 const StudyMaterialsPage = lazy(() => import("@/pages/study-materials"));
 const HostelsPage = lazy(() => import("@/pages/hostels"));
 const VerifyEmailPage = lazy(() => import("@/pages/verify-email/index"));
+const ResetPasswordPage = lazy(() => import("@/pages/reset-password/index"));
 const ExplorePage = lazy(() => import("@/pages/explore/index"));
 const StorePage = lazy(() => import("@/pages/store"));
 const TokensPage = lazy(() => import("@/pages/tokens"));
@@ -77,11 +78,12 @@ function Router() {
   const { isAuthenticated, isLoading, isError, isEmailVerified, isAdmin } = useAuth();
   const [location] = useLocation();
 
-  // Check if current path is a public route (secret messages, email verification, or store)
+  // Check if current path is a public route (secret messages, email verification, reset password, or store)
   const isPublicSecretRoute = location === '/secret' || location.startsWith('/secret/');
   const isVerifyEmailRoute = location === '/verify-email' || location.startsWith('/verify-email');
+  const isResetPasswordRoute = location === '/reset-password' || location.startsWith('/reset-password');
   const isPublicStoreRoute = location.startsWith('/store/');
-  const isPublicRoute = isPublicSecretRoute || isVerifyEmailRoute || isPublicStoreRoute;
+  const isPublicRoute = isPublicSecretRoute || isVerifyEmailRoute || isResetPasswordRoute || isPublicStoreRoute;
 
   // Show loading spinner while checking authentication (but not for public routes)
   if (isLoading && !isPublicRoute) {
@@ -101,6 +103,17 @@ function Router() {
       <ErrorBoundary>
         <Suspense fallback={<PageLoadingSpinner />}>
           <VerifyEmailPage />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
+
+  // Handle reset password route - accessible without authentication
+  if (isResetPasswordRoute) {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={<PageLoadingSpinner />}>
+          <ResetPasswordPage />
         </Suspense>
       </ErrorBoundary>
     );

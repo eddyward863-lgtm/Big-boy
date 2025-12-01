@@ -93,7 +93,7 @@ export function AuthModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[440px] max-h-[90vh] overflow-y-auto p-0 gap-0" data-testid="dialog-auth">
+      <DialogContent className="sm:max-w-[440px] max-h-[90vh] overflow-y-auto" data-testid="dialog-auth">
         <div className="bg-gradient-to-br from-primary/10 to-primary/5 p-4 border-b sticky top-0 z-10">
           <div className="flex items-center gap-2">
             <div className="rounded-full bg-primary p-2">

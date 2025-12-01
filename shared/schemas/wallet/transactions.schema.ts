@@ -17,7 +17,7 @@ export const transactionTypeEnum = pgEnum("transaction_type", [
   "deposit", "withdrawal", "sale", "purchase", "refund", "boost", "featured", 
   "referral_bonus", "welcome_bonus", "escrow_hold", "escrow_release", "escrow_refund",
   "vtu_purchase", "gift_sent", "gift_received", "reward_earned", "reward_redeemed",
-  "transfer_out", "transfer_in"
+  "transfer_out", "transfer_in", "token_purchase"
 ]);
 
 export const transactions = pgTable("transactions", {

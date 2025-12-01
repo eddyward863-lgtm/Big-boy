@@ -3,7 +3,7 @@ import { z } from "zod";
 import { storage } from "../../storage";
 import { isAuthenticated } from "../../auth";
 import { getUserId, requireAdmin } from "../common";
-import { MINIMUM_CASHOUT_TOKENS, TOKEN_TO_NAIRA_RATE } from "../../../shared/schema";
+import { MINIMUM_CASHOUT_TOKENS, TOKEN_TO_NAIRA_RATE, STAKING_OPTIONS, EARLY_UNSTAKE_PENALTY_PERCENT } from "../../../shared/schema";
 import { isSquadConfigured, squad, generatePaymentReference } from "../../squad";
 
 export function registerTokenRoutes(app: Express) {
@@ -520,5 +520,188 @@ export function registerTokenRoutes(app: Express) {
       platformFeePercent: 30,
       creatorSharePercent: 70,
     });
+  });
+
+  app.get("/api/tokens/analytics", async (req: any, res) => {
+    try {
+      const stats = await storage.getTokenEconomyStats();
+      const recentTransactions = await storage.getRecentTransactions(10);
+      
+      res.json({
+        ...stats,
+        recentTransactions,
+      });
+    } catch (error) {
+      console.error("Error fetching token analytics:", error);
+      res.status(500).json({ message: "Failed to fetch token analytics" });
+    }
+  });
+
+  app.get("/api/tokens/supply-history", async (req: any, res) => {
+    try {
+      const days = parseInt(req.query.days as string) || 7;
+      const snapshots = await storage.getSupplySnapshots(days);
+      res.json(snapshots);
+    } catch (error) {
+      console.error("Error fetching supply history:", error);
+      res.status(500).json({ message: "Failed to fetch supply history" });
+    }
+  });
+
+  app.get("/api/tokens/burn-history", async (req: any, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 50;
+      const offset = parseInt(req.query.offset as string) || 0;
+      const burns = await storage.getBurnHistory(limit, offset);
+      res.json(burns);
+    } catch (error) {
+      console.error("Error fetching burn history:", error);
+      res.status(500).json({ message: "Failed to fetch burn history" });
+    }
+  });
+
+  app.post("/api/tokens/burn", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const schema = z.object({
+        amount: z.number().positive().min(1, "Minimum burn amount is 1 token"),
+        reason: z.string().max(200).optional(),
+      });
+
+      const validated = schema.parse(req.body);
+      
+      const burn = await storage.burnTokens(userId, validated.amount, validated.reason);
+      
+      res.json({
+        success: true,
+        burn,
+        message: `Successfully burned ${validated.amount} tokens permanently`,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      if (error instanceof Error) {
+        return res.status(400).json({ message: error.message });
+      }
+      console.error("Error burning tokens:", error);
+      res.status(500).json({ message: "Failed to burn tokens" });
+    }
+  });
+
+  app.get("/api/tokens/staking-options", (req, res) => {
+    res.json({
+      options: STAKING_OPTIONS,
+      minimumStake: 100,
+      earlyUnstakePenalty: EARLY_UNSTAKE_PENALTY_PERCENT,
+    });
+  });
+
+  app.post("/api/tokens/stake", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const schema = z.object({
+        amount: z.number().positive().min(100, "Minimum stake amount is 100 tokens"),
+        durationDays: z.number().refine(
+          (val) => STAKING_OPTIONS.some(opt => opt.durationDays === val),
+          { message: `Invalid duration. Choose from: ${STAKING_OPTIONS.map(o => o.durationDays).join(', ')} days` }
+        ),
+      });
+
+      const validated = schema.parse(req.body);
+      
+      const stake = await storage.stakeTokens(userId, validated.amount, validated.durationDays);
+      
+      res.json({
+        success: true,
+        stake,
+        message: `Successfully staked ${validated.amount} tokens for ${validated.durationDays} days`,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      if (error instanceof Error) {
+        return res.status(400).json({ message: error.message });
+      }
+      console.error("Error staking tokens:", error);
+      res.status(500).json({ message: "Failed to stake tokens" });
+    }
+  });
+
+  app.post("/api/tokens/unstake", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const schema = z.object({
+        stakeId: z.string().min(1, "Stake ID is required"),
+      });
+
+      const validated = schema.parse(req.body);
+      
+      const result = await storage.unstakeTokens(validated.stakeId, userId);
+      
+      const isEarly = result.penalty > 0;
+      const message = isEarly
+        ? `Early unstake complete. Returned ${result.returnedAmount} tokens (${result.penalty} penalty deducted)`
+        : `Stake completed! Received ${result.stake.amount} + ${result.reward} reward tokens`;
+
+      res.json({
+        success: true,
+        ...result,
+        message,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      if (error instanceof Error) {
+        return res.status(400).json({ message: error.message });
+      }
+      console.error("Error unstaking tokens:", error);
+      res.status(500).json({ message: "Failed to unstake tokens" });
+    }
+  });
+
+  app.get("/api/tokens/my-stakes", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const stakes = await storage.getUserStakes(userId);
+      res.json(stakes);
+    } catch (error) {
+      console.error("Error fetching user stakes:", error);
+      res.status(500).json({ message: "Failed to fetch stakes" });
+    }
+  });
+
+  app.get("/api/tokens/my-burns", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const limit = parseInt(req.query.limit as string) || 50;
+      const burns = await storage.getUserBurns(userId, limit);
+      res.json(burns);
+    } catch (error) {
+      console.error("Error fetching user burns:", error);
+      res.status(500).json({ message: "Failed to fetch burns" });
+    }
   });
 }

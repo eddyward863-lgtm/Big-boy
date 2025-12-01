@@ -989,6 +989,41 @@ export class DatabaseStorage implements IStorage {
     return this.tokensStorage.bonusTokens(userId, amount, reason);
   }
 
+  // ==================== TOKEN ECONOMY OPERATIONS ====================
+  async burnTokens(userId: string, amount: number, reason?: string) {
+    return this.tokensStorage.burnTokens(userId, amount, reason);
+  }
+  async getBurnHistory(limit?: number, offset?: number) {
+    return this.tokensStorage.getBurnHistory(limit, offset);
+  }
+  async getUserBurns(userId: string, limit?: number) {
+    return this.tokensStorage.getUserBurns(userId, limit);
+  }
+  async stakeTokens(userId: string, amount: number, durationDays: number) {
+    return this.tokensStorage.stakeTokens(userId, amount, durationDays);
+  }
+  async unstakeTokens(stakeId: string, userId: string) {
+    return this.tokensStorage.unstakeTokens(stakeId, userId);
+  }
+  async getUserStakes(userId: string) {
+    return this.tokensStorage.getUserStakes(userId);
+  }
+  async getActiveStakes(userId: string) {
+    return this.tokensStorage.getActiveStakes(userId);
+  }
+  async getTokenEconomyStats() {
+    return this.tokensStorage.getTokenEconomyStats();
+  }
+  async createSupplySnapshot() {
+    return this.tokensStorage.createSupplySnapshot();
+  }
+  async getSupplySnapshots(days?: number) {
+    return this.tokensStorage.getSupplySnapshots(days);
+  }
+  async getRecentTransactions(limit?: number) {
+    return this.tokensStorage.getRecentTransactions(limit);
+  }
+
   // ==================== FLASH SALES OPERATIONS ====================
   async createFlashSale(data: InsertFlashSale): Promise<FlashSale> {
     return flashSalesMethods.createFlashSale(data);

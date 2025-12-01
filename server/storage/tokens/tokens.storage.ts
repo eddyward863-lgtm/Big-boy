@@ -5,6 +5,9 @@ import {
   giftItems,
   giftTransactions,
   creatorCashouts,
+  tokenSupplySnapshots,
+  tokenBurns,
+  tokenStakes,
   users,
   type TokenWallet,
   type InsertTokenWallet,
@@ -16,10 +19,15 @@ import {
   type InsertGiftTransaction,
   type CreatorCashout,
   type InsertCreatorCashout,
+  type TokenSupplySnapshot,
+  type TokenBurn,
+  type TokenStake,
   MINIMUM_CASHOUT_TOKENS,
   TOKEN_TO_NAIRA_RATE,
+  STAKING_OPTIONS,
+  EARLY_UNSTAKE_PENALTY_PERCENT,
 } from "../../../shared/schema";
-import { eq, and, desc, sql, gte, lte } from "drizzle-orm";
+import { eq, and, desc, sql, gte, lte, sum } from "drizzle-orm";
 
 type TransactionClient = typeof db;
 
@@ -542,6 +550,282 @@ export class TokensStorage {
     });
 
     return wallet;
+  }
+
+  async burnTokens(userId: string, amount: number, reason?: string): Promise<TokenBurn> {
+    const wallet = await this.getOrCreateTokenWallet(userId);
+    
+    if (wallet.balance < amount) {
+      throw new Error(`Insufficient tokens. Available: ${wallet.balance}, Required: ${amount}`);
+    }
+
+    await this.updateTokenBalance(userId, amount, 'subtract', { spent: true });
+
+    await this.createTokenTransaction({
+      walletId: wallet.id,
+      type: 'burn',
+      amount: -amount,
+      balanceAfter: wallet.balance - amount,
+      description: reason || 'Token burn',
+    });
+
+    const [burn] = await db.insert(tokenBurns).values({
+      userId,
+      walletId: wallet.id,
+      amount,
+      reason: reason || 'Voluntary burn',
+    }).returning();
+
+    return burn;
+  }
+
+  async getBurnHistory(limit = 50, offset = 0): Promise<(TokenBurn & { user: { firstName: string | null; lastName: string | null; profileImageUrl: string | null } })[]> {
+    const results = await db
+      .select({
+        burn: tokenBurns,
+        user: {
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImageUrl: users.profileImageUrl,
+        },
+      })
+      .from(tokenBurns)
+      .innerJoin(users, eq(tokenBurns.userId, users.id))
+      .orderBy(desc(tokenBurns.burnedAt))
+      .limit(limit)
+      .offset(offset);
+
+    return results.map(r => ({
+      ...r.burn,
+      user: r.user,
+    }));
+  }
+
+  async getUserBurns(userId: string, limit = 50): Promise<TokenBurn[]> {
+    return await db
+      .select()
+      .from(tokenBurns)
+      .where(eq(tokenBurns.userId, userId))
+      .orderBy(desc(tokenBurns.burnedAt))
+      .limit(limit);
+  }
+
+  async stakeTokens(userId: string, amount: number, durationDays: number): Promise<TokenStake> {
+    const stakingOption = STAKING_OPTIONS.find(o => o.durationDays === durationDays);
+    if (!stakingOption) {
+      throw new Error(`Invalid staking duration. Choose from: ${STAKING_OPTIONS.map(o => o.durationDays).join(', ')} days`);
+    }
+
+    if (amount < 100) {
+      throw new Error('Minimum staking amount is 100 tokens');
+    }
+
+    const wallet = await this.getOrCreateTokenWallet(userId);
+    
+    if (wallet.balance < amount) {
+      throw new Error(`Insufficient tokens. Available: ${wallet.balance}, Required: ${amount}`);
+    }
+
+    await this.updateTokenBalance(userId, amount, 'subtract');
+
+    const expectedReward = Math.floor(amount * (stakingOption.apy / 100) * (durationDays / 365));
+    const endsAt = new Date();
+    endsAt.setDate(endsAt.getDate() + durationDays);
+
+    await this.createTokenTransaction({
+      walletId: wallet.id,
+      type: 'stake',
+      amount: -amount,
+      balanceAfter: wallet.balance - amount,
+      description: `Staked ${amount} tokens for ${durationDays} days at ${stakingOption.apy}% APY`,
+    });
+
+    const [stake] = await db.insert(tokenStakes).values({
+      userId,
+      walletId: wallet.id,
+      amount,
+      apy: stakingOption.apy.toString(),
+      durationDays,
+      expectedReward,
+      endsAt,
+    }).returning();
+
+    return stake;
+  }
+
+  async unstakeTokens(stakeId: string, userId: string): Promise<{ stake: TokenStake; returnedAmount: number; reward: number; penalty: number }> {
+    const [stake] = await db.select().from(tokenStakes).where(eq(tokenStakes.id, stakeId));
+    
+    if (!stake) {
+      throw new Error('Stake not found');
+    }
+
+    if (stake.userId !== userId) {
+      throw new Error('You can only unstake your own stakes');
+    }
+
+    if (stake.status !== 'active') {
+      throw new Error('This stake has already been processed');
+    }
+
+    const now = new Date();
+    const isEarly = now < stake.endsAt;
+    let returnedAmount = stake.amount;
+    let reward = 0;
+    let penalty = 0;
+
+    if (isEarly) {
+      penalty = Math.floor(stake.amount * (EARLY_UNSTAKE_PENALTY_PERCENT / 100));
+      returnedAmount = stake.amount - penalty;
+    } else {
+      reward = stake.expectedReward;
+      returnedAmount = stake.amount + reward;
+    }
+
+    const wallet = await this.getOrCreateTokenWallet(userId);
+    await this.updateTokenBalance(userId, returnedAmount, 'add', { earned: true });
+
+    const [updatedStake] = await db
+      .update(tokenStakes)
+      .set({
+        status: isEarly ? 'cancelled' : 'completed',
+        actualReward: reward,
+        completedAt: now,
+      })
+      .where(eq(tokenStakes.id, stakeId))
+      .returning();
+
+    await this.createTokenTransaction({
+      walletId: wallet.id,
+      type: isEarly ? 'unstake' : 'staking_reward',
+      amount: returnedAmount,
+      balanceAfter: wallet.balance + returnedAmount,
+      description: isEarly 
+        ? `Early unstake: received ${returnedAmount} tokens (${penalty} penalty deducted)`
+        : `Stake completed: received ${stake.amount} + ${reward} reward tokens`,
+      referenceId: stakeId,
+    });
+
+    return {
+      stake: updatedStake,
+      returnedAmount,
+      reward,
+      penalty,
+    };
+  }
+
+  async getUserStakes(userId: string): Promise<TokenStake[]> {
+    return await db
+      .select()
+      .from(tokenStakes)
+      .where(eq(tokenStakes.userId, userId))
+      .orderBy(desc(tokenStakes.startedAt));
+  }
+
+  async getActiveStakes(userId: string): Promise<TokenStake[]> {
+    return await db
+      .select()
+      .from(tokenStakes)
+      .where(and(
+        eq(tokenStakes.userId, userId),
+        eq(tokenStakes.status, 'active')
+      ))
+      .orderBy(desc(tokenStakes.startedAt));
+  }
+
+  async getTokenEconomyStats(): Promise<{
+    totalSupply: number;
+    totalBurned: number;
+    totalStaked: number;
+    circulatingSupply: number;
+    averageAPY: number;
+    totalActiveStakes: number;
+  }> {
+    const [walletStats] = await db
+      .select({
+        totalEarned: sum(tokenWallets.totalEarned),
+      })
+      .from(tokenWallets);
+
+    const totalSupply = Number(walletStats?.totalEarned || 0);
+
+    const [burnStats] = await db
+      .select({
+        totalBurned: sum(tokenBurns.amount),
+      })
+      .from(tokenBurns);
+
+    const totalBurned = Number(burnStats?.totalBurned || 0);
+
+    const activeStakesResult = await db
+      .select({
+        totalStaked: sum(tokenStakes.amount),
+        count: sql<number>`count(*)`,
+        avgApy: sql<number>`avg(${tokenStakes.apy}::numeric)`,
+      })
+      .from(tokenStakes)
+      .where(eq(tokenStakes.status, 'active'));
+
+    const totalStaked = Number(activeStakesResult[0]?.totalStaked || 0);
+    const totalActiveStakes = Number(activeStakesResult[0]?.count || 0);
+    const averageAPY = Number(activeStakesResult[0]?.avgApy || 0);
+
+    const circulatingSupply = totalSupply - totalBurned - totalStaked;
+
+    return {
+      totalSupply,
+      totalBurned,
+      totalStaked,
+      circulatingSupply,
+      averageAPY: Math.round(averageAPY * 100) / 100,
+      totalActiveStakes,
+    };
+  }
+
+  async createSupplySnapshot(): Promise<TokenSupplySnapshot> {
+    const stats = await this.getTokenEconomyStats();
+    
+    const [snapshot] = await db.insert(tokenSupplySnapshots).values({
+      totalSupply: stats.totalSupply,
+      burnedTokens: stats.totalBurned,
+      stakedTokens: stats.totalStaked,
+      circulatingSupply: stats.circulatingSupply,
+    }).returning();
+
+    return snapshot;
+  }
+
+  async getSupplySnapshots(days = 7): Promise<TokenSupplySnapshot[]> {
+    const since = new Date();
+    since.setDate(since.getDate() - days);
+
+    return await db
+      .select()
+      .from(tokenSupplySnapshots)
+      .where(gte(tokenSupplySnapshots.snapshotAt, since))
+      .orderBy(tokenSupplySnapshots.snapshotAt);
+  }
+
+  async getRecentTransactions(limit = 10): Promise<(TokenTransaction & { user?: { firstName: string | null; lastName: string | null } })[]> {
+    const results = await db
+      .select({
+        transaction: tokenTransactions,
+        wallet: tokenWallets,
+        user: {
+          firstName: users.firstName,
+          lastName: users.lastName,
+        },
+      })
+      .from(tokenTransactions)
+      .innerJoin(tokenWallets, eq(tokenTransactions.walletId, tokenWallets.id))
+      .innerJoin(users, eq(tokenWallets.userId, users.id))
+      .orderBy(desc(tokenTransactions.createdAt))
+      .limit(limit);
+
+    return results.map(r => ({
+      ...r.transaction,
+      user: r.user,
+    }));
   }
 }
 

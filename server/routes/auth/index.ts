@@ -15,7 +15,8 @@ import {
   sendEmailVerificationCode, 
   sendWelcomeEmail,
   sendEmail,
-  sendErrorReportToAdmin
+  sendErrorReportToAdmin,
+  sendPasswordReset
 } from "../../email-service";
 import {
   getUserId,
@@ -440,8 +441,17 @@ router.post("/forgot-password", async (req, res) => {
     
     await storage.createPasswordResetToken(user.id, resetToken, expiresAt);
     
+    const appUrl = process.env.APP_URL || 'https://eksuplug.com.ng';
+    const resetLink = `${appUrl}/reset-password?token=${resetToken}`;
+    
     console.log(`Password reset token generated for user: ${email}`);
-    console.log(`Reset token (for development): ${resetToken}`);
+    
+    try {
+      await sendPasswordReset(user.email, resetLink);
+      console.log(`Password reset email sent to ${email}`);
+    } catch (emailError: any) {
+      console.error("Error sending password reset email:", emailError.message);
+    }
     
     res.json({ 
       message: "If an account exists with this email, a password reset link will be sent.",

@@ -26,6 +26,10 @@ export const tokenTransactionTypeEnum = pgEnum("token_transaction_type", [
   "refund",
   "admin_credit",
   "admin_debit",
+  "burn",
+  "stake",
+  "unstake",
+  "staking_reward",
 ]);
 
 export const tokenTransactions = pgTable("token_transactions", {

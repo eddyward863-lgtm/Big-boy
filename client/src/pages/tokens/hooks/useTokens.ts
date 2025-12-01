@@ -169,3 +169,139 @@ export function useUserSearch(query: string) {
     enabled: query.length >= 2,
   });
 }
+
+export interface TokenAnalytics {
+  totalSupply: number;
+  totalBurned: number;
+  totalStaked: number;
+  circulatingSupply: number;
+  averageAPY: number;
+  totalActiveStakes: number;
+  recentTransactions: (TokenTransaction & { user?: { firstName: string | null; lastName: string | null } })[];
+}
+
+export interface TokenSupplySnapshot {
+  id: string;
+  totalSupply: number;
+  burnedTokens: number;
+  stakedTokens: number;
+  circulatingSupply: number;
+  snapshotAt: string;
+}
+
+export interface TokenBurn {
+  id: string;
+  userId: string;
+  walletId: string;
+  amount: number;
+  reason: string | null;
+  burnedAt: string;
+  user?: {
+    firstName: string | null;
+    lastName: string | null;
+    profileImageUrl: string | null;
+  };
+}
+
+export interface TokenStake {
+  id: string;
+  userId: string;
+  walletId: string;
+  amount: number;
+  apy: string;
+  durationDays: number;
+  expectedReward: number;
+  actualReward: number | null;
+  status: "active" | "completed" | "cancelled";
+  startedAt: string;
+  endsAt: string;
+  completedAt: string | null;
+}
+
+export interface StakingOptions {
+  options: Array<{ durationDays: number; apy: number; label: string }>;
+  minimumStake: number;
+  earlyUnstakePenalty: number;
+}
+
+export function useTokenAnalytics() {
+  return useQuery<TokenAnalytics>({
+    queryKey: ["/api/tokens/analytics"],
+  });
+}
+
+export function useSupplyHistory(days = 7) {
+  return useQuery<TokenSupplySnapshot[]>({
+    queryKey: ["/api/tokens/supply-history", { days }],
+  });
+}
+
+export function useBurnHistory(limit = 50, offset = 0) {
+  return useQuery<TokenBurn[]>({
+    queryKey: ["/api/tokens/burn-history", { limit, offset }],
+  });
+}
+
+export function useMyBurns(limit = 50) {
+  return useQuery<TokenBurn[]>({
+    queryKey: ["/api/tokens/my-burns", { limit }],
+  });
+}
+
+export function useStakingOptions() {
+  return useQuery<StakingOptions>({
+    queryKey: ["/api/tokens/staking-options"],
+  });
+}
+
+export function useMyStakes() {
+  return useQuery<TokenStake[]>({
+    queryKey: ["/api/tokens/my-stakes"],
+  });
+}
+
+export function useBurnTokens() {
+  return useMutation({
+    mutationFn: async (data: { amount: number; reason?: string }) => {
+      const res = await apiRequest("POST", "/api/tokens/burn", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/burn-history"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/my-burns"] });
+    },
+  });
+}
+
+export function useStakeTokens() {
+  return useMutation({
+    mutationFn: async (data: { amount: number; durationDays: number }) => {
+      const res = await apiRequest("POST", "/api/tokens/stake", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/my-stakes"] });
+    },
+  });
+}
+
+export function useUnstakeTokens() {
+  return useMutation({
+    mutationFn: async (stakeId: string) => {
+      const res = await apiRequest("POST", "/api/tokens/unstake", { stakeId });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/wallet"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/analytics"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/my-stakes"] });
+    },
+  });
+}
