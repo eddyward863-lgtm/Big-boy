@@ -32,6 +32,18 @@ export default function ThePlugPage() {
     drafts,
     showDrafts,
     setShowDrafts,
+    showPollCreator,
+    setShowPollCreator,
+    pollOptions,
+    pollDuration,
+    setPollDuration,
+    addPollOption,
+    removePollOption,
+    updatePollOption,
+    resetPoll,
+    handleReactToPost,
+    handleVotePoll,
+    getPostReaction,
     fileInputRef,
     viewedPostsRef,
     createPostMutation,
@@ -81,6 +93,7 @@ export default function ThePlugPage() {
           isPostReposted={isPostReposted}
           isPostBookmarked={isPostBookmarked}
           isUserFollowed={isUserFollowed}
+          getPostReaction={getPostReaction}
           onLike={(postId) => likeMutation.mutate(postId)}
           onRepost={(postId) => repostMutation.mutate(postId)}
           onBookmark={(postId) => bookmarkMutation.mutate(postId)}
@@ -88,6 +101,8 @@ export default function ThePlugPage() {
           onComment={(postId, content) => commentMutation.mutate({ postId, content })}
           onDelete={(postId) => deletePostMutation.mutate(postId)}
           onFollow={(userId, isFollowing) => followMutation.mutate({ userId, isCurrentlyFollowing: isFollowing })}
+          onReact={handleReactToPost}
+          onVotePoll={handleVotePoll}
           trackPostView={trackPostView}
           viewedPostsRef={viewedPostsRef}
           repostMutationPending={repostMutation.isPending}
@@ -109,6 +124,15 @@ export default function ThePlugPage() {
         drafts={drafts}
         showDrafts={showDrafts}
         setShowDrafts={setShowDrafts}
+        showPollCreator={showPollCreator}
+        setShowPollCreator={setShowPollCreator}
+        pollOptions={pollOptions}
+        pollDuration={pollDuration}
+        setPollDuration={setPollDuration}
+        addPollOption={addPollOption}
+        removePollOption={removePollOption}
+        updatePollOption={updatePollOption}
+        resetPoll={resetPoll}
         fileInputRef={fileInputRef}
         charCount={charCount}
         isOverLimit={isOverLimit}

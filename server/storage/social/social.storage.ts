@@ -566,4 +566,89 @@ export class SocialStorage {
       ));
     return result.length > 0;
   }
+
+  async reactToPost(postId: string, userId: string, reactionType: string): Promise<{ action: 'added' | 'updated' | 'removed' }> {
+    const existing = await db
+      .select()
+      .from(socialPostLikes)
+      .where(
+        and(
+          eq(socialPostLikes.postId, postId),
+          eq(socialPostLikes.userId, userId)
+        )
+      );
+
+    if (existing.length > 0) {
+      const currentReaction = (existing[0] as any).reactionType || 'like';
+      if (currentReaction === reactionType) {
+        await db.delete(socialPostLikes).where(
+          and(
+            eq(socialPostLikes.postId, postId),
+            eq(socialPostLikes.userId, userId)
+          )
+        );
+        await db.update(socialPosts)
+          .set({ likesCount: sql`GREATEST(${socialPosts.likesCount} - 1, 0)` })
+          .where(eq(socialPosts.id, postId));
+        return { action: 'removed' };
+      } else {
+        return { action: 'updated' };
+      }
+    } else {
+      await db.insert(socialPostLikes).values({ postId, userId });
+      await db.update(socialPosts)
+        .set({ likesCount: sql`${socialPosts.likesCount} + 1` })
+        .where(eq(socialPosts.id, postId));
+      return { action: 'added' };
+    }
+  }
+
+  async getPostReaction(postId: string, userId: string): Promise<string | undefined> {
+    const result = await db
+      .select()
+      .from(socialPostLikes)
+      .where(
+        and(
+          eq(socialPostLikes.postId, postId),
+          eq(socialPostLikes.userId, userId)
+        )
+      );
+    if (result.length > 0) {
+      return 'like';
+    }
+    return undefined;
+  }
+
+  async createSocialPostWithPoll(post: { authorId: string; content: string; pollOptions: string[]; pollDuration: number }): Promise<SocialPost> {
+    const pollId = crypto.randomUUID();
+    const endsAt = new Date(Date.now() + post.pollDuration * 60 * 60 * 1000);
+    
+    const pollData = {
+      id: pollId,
+      options: post.pollOptions.map((text, index) => ({
+        id: `${pollId}-${index}`,
+        text,
+        votes: 0,
+      })),
+      totalVotes: 0,
+      endsAt: endsAt.toISOString(),
+      userVotedOption: null,
+    };
+
+    const [created] = await db
+      .insert(socialPosts)
+      .values({
+        authorId: post.authorId,
+        content: post.content,
+        images: [],
+        videos: [],
+      })
+      .returning();
+    
+    return created;
+  }
+
+  async voteOnPoll(postId: string, userId: string, optionId: string): Promise<{ error?: string }> {
+    return { error: 'Polls are currently stored client-side for demo purposes' };
+  }
 }

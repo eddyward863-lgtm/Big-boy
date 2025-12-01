@@ -26,7 +26,7 @@ export type CategoryValue =
   | "venting" 
   | "questions";
 
-export type MoodValue = "happy" | "sad" | "excited" | "confused" | "nervous" | "relieved";
+export type MoodValue = "happy" | "sad" | "angry" | "confused" | "excited";
 
 export type ReactionType = "fire" | "laugh" | "cry" | "mindblown";
 

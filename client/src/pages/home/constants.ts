@@ -1,5 +1,5 @@
 import { Building2, BookOpen, Smartphone, Gamepad2, MessageCircle, Compass } from "lucide-react";
-import type { LocationOption } from "./types";
+import type { LocationOption, SortOption, RatingOption } from "./types";
 
 export const EKSU_LOCATIONS: LocationOption[] = [
   { value: "all", label: "All Locations" },
@@ -15,6 +15,38 @@ export const BROKE_STUDENT_MAX_PRICE = 10000;
 export const DEFAULT_MAX_PRICE = 100000;
 export const SEARCH_DEBOUNCE_MS = 300;
 export const MIN_SEARCH_CHARS = 2;
+export const MAX_SEARCH_HISTORY = 5;
+
+export const STORAGE_KEYS = {
+  SEARCH_HISTORY: "marketplace_search_history",
+  FILTER_PREFERENCES: "marketplace_filter_preferences",
+};
+
+export const SORT_OPTIONS: SortOption[] = [
+  { value: "newest", label: "Newest First" },
+  { value: "price_low", label: "Price: Low to High" },
+  { value: "price_high", label: "Price: High to Low" },
+  { value: "most_popular", label: "Most Popular" },
+  { value: "best_rated", label: "Best Rated" },
+];
+
+export const RATING_OPTIONS: RatingOption[] = [
+  { value: 0, label: "All Ratings" },
+  { value: 4, label: "4+ Stars" },
+  { value: 3, label: "3+ Stars" },
+  { value: 2, label: "2+ Stars" },
+];
+
+export const TRENDING_SEARCHES = [
+  "iPhone",
+  "Laptop",
+  "Textbooks",
+  "Room Decor",
+  "Shoes",
+  "Chargers",
+  "Headphones",
+  "Mattress",
+];
 
 export const QUICK_SERVICES = [
   { 

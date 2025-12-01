@@ -4,8 +4,8 @@ import { useLocation, useSearch } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { MAX_CHAR_COUNT } from "../constants";
-import type { Draft, PostWithAuthor, Comment, MediaPreview, FeedTab, SponsoredAd } from "../types";
+import { MAX_CHAR_COUNT, MAX_IMAGES, type ReactionType } from "../constants";
+import type { Draft, PostWithAuthor, Comment, MediaPreview, FeedTab, SponsoredAd, PollOption } from "../types";
 import { getDrafts, saveDraftToStorage, deleteDraftFromStorage } from "./utils";
 
 export function usePlugFeed() {
@@ -37,6 +37,13 @@ export function usePlugFeed() {
   const [sharePost, setSharePost] = useState<PostWithAuthor | null>(null);
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [showDrafts, setShowDrafts] = useState(false);
+  const [showPollCreator, setShowPollCreator] = useState(false);
+  const [pollOptions, setPollOptions] = useState<PollOption[]>([
+    { id: "1", text: "", votes: 0 },
+    { id: "2", text: "", votes: 0 },
+  ]);
+  const [pollDuration, setPollDuration] = useState(24);
+  const [userReactions, setUserReactions] = useState<Map<string, ReactionType>>(new Map());
   const fileInputRef = useRef<HTMLInputElement>(null);
   const viewedPostsRef = useRef<Set<string>>(new Set());
 
@@ -149,7 +156,7 @@ export function usePlugFeed() {
 
   const handleMediaUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    if (files.length + selectedMedia.length > 10) { toast({ title: "Maximum 10 media files allowed", variant: "destructive" }); return; }
+    if (files.length + selectedMedia.length > MAX_IMAGES) { toast({ title: `Maximum ${MAX_IMAGES} media files allowed`, variant: "destructive" }); return; }
     setSelectedMedia(prev => [...prev, ...files]);
     files.forEach(file => {
       const isVideo = file.type.startsWith('video/');
@@ -159,17 +166,79 @@ export function usePlugFeed() {
     });
   }, [selectedMedia.length, toast]);
 
+  const reactToPostMutation = useMutation({
+    mutationFn: async ({ postId, reactionType }: { postId: string; reactionType: ReactionType }) => 
+      (await apiRequest("POST", `/api/social-posts/${postId}/react`, { reactionType })).json(),
+    onMutate: ({ postId, reactionType }) => {
+      setUserReactions(prev => {
+        const m = new Map(prev);
+        if (m.get(postId) === reactionType) {
+          m.delete(postId);
+        } else {
+          m.set(postId, reactionType);
+        }
+        return m;
+      });
+    },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["/api/feed"] }); },
+  });
+
+  const votePollMutation = useMutation({
+    mutationFn: async ({ postId, optionId }: { postId: string; optionId: string }) =>
+      (await apiRequest("POST", `/api/social-posts/${postId}/poll/vote`, { optionId })).json(),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["/api/feed"] }); },
+  });
+
+  const handleReactToPost = useCallback((postId: string, reactionType: ReactionType) => {
+    reactToPostMutation.mutate({ postId, reactionType });
+  }, [reactToPostMutation]);
+
+  const handleVotePoll = useCallback((postId: string, optionId: string) => {
+    votePollMutation.mutate({ postId, optionId });
+  }, [votePollMutation]);
+
+  const getPostReaction = useCallback((post: PostWithAuthor): ReactionType | undefined => {
+    return userReactions.get(post.id) || post.userReaction;
+  }, [userReactions]);
+
+  const addPollOption = useCallback(() => {
+    if (pollOptions.length < 4) {
+      setPollOptions(prev => [...prev, { id: String(prev.length + 1), text: "", votes: 0 }]);
+    }
+  }, [pollOptions.length]);
+
+  const removePollOption = useCallback((id: string) => {
+    if (pollOptions.length > 2) {
+      setPollOptions(prev => prev.filter(opt => opt.id !== id));
+    }
+  }, [pollOptions.length]);
+
+  const updatePollOption = useCallback((id: string, text: string) => {
+    setPollOptions(prev => prev.map(opt => opt.id === id ? { ...opt, text } : opt));
+  }, []);
+
+  const resetPoll = useCallback(() => {
+    setShowPollCreator(false);
+    setPollOptions([
+      { id: "1", text: "", votes: 0 },
+      { id: "2", text: "", votes: 0 },
+    ]);
+    setPollDuration(24);
+  }, []);
+
   const removeMedia = useCallback((index: number) => { setSelectedMedia(prev => prev.filter((_, i) => i !== index)); setMediaPreviews(prev => prev.filter((_, i) => i !== index)); }, []);
 
   const handleCreatePost = useCallback(() => {
-    if (!newPostContent.trim() && selectedMedia.length === 0) { toast({ title: "Please add some content", variant: "destructive" }); return; }
+    if (!newPostContent.trim() && selectedMedia.length === 0 && !showPollCreator) { toast({ title: "Please add some content", variant: "destructive" }); return; }
     if (newPostContent.length > MAX_CHAR_COUNT) { toast({ title: `Post exceeds ${MAX_CHAR_COUNT} characters`, variant: "destructive" }); return; }
+    if (showPollCreator && pollOptions.some(opt => !opt.text.trim())) { toast({ title: "Please fill in all poll options", variant: "destructive" }); return; }
     createPostMutation.mutate({ content: newPostContent, media: selectedMedia });
-  }, [newPostContent, selectedMedia, toast, createPostMutation]);
+    resetPoll();
+  }, [newPostContent, selectedMedia, toast, createPostMutation, showPollCreator, pollOptions, resetPoll]);
 
   const handleSaveDraft = useCallback(() => {
-    if (newPostContent.trim()) { saveDraftToStorage(newPostContent); setDrafts(getDrafts()); toast({ title: "Draft saved" }); setNewPostContent(""); setSelectedMedia([]); setMediaPreviews([]); setShowComposeModal(false); }
-  }, [newPostContent, toast]);
+    if (newPostContent.trim()) { saveDraftToStorage(newPostContent); setDrafts(getDrafts()); toast({ title: "Draft saved" }); setNewPostContent(""); setSelectedMedia([]); setMediaPreviews([]); setShowComposeModal(false); resetPoll(); }
+  }, [newPostContent, toast, resetPoll]);
 
   const handleLoadDraft = useCallback((draft: Draft) => { setNewPostContent(draft.content); deleteDraftFromStorage(draft.id); setDrafts(getDrafts()); setShowDrafts(false); toast({ title: "Draft loaded" }); }, [toast]);
   const handleDeleteDraft = useCallback((id: string) => { deleteDraftFromStorage(id); setDrafts(getDrafts()); toast({ title: "Draft deleted" }); }, [toast]);
@@ -190,6 +259,9 @@ export function usePlugFeed() {
     user, activeTab, handleTabChange, posts, isLoading, sponsoredAds, comments, expandedComments, setExpandedComments,
     commentText, setCommentText, newPostContent, setNewPostContent, selectedMedia, mediaPreviews,
     showComposeModal, setShowComposeModal, shareDialogOpen, setShareDialogOpen, sharePost, drafts, showDrafts, setShowDrafts,
+    showPollCreator, setShowPollCreator, pollOptions, pollDuration, setPollDuration,
+    addPollOption, removePollOption, updatePollOption, resetPoll,
+    handleReactToPost, handleVotePoll, getPostReaction,
     fileInputRef, viewedPostsRef, createPostMutation, likeMutation, repostMutation, commentMutation, deletePostMutation,
     followMutation, bookmarkMutation, handleMediaUpload, removeMedia, handleCreatePost, handleSaveDraft, handleLoadDraft,
     handleDeleteDraft, handleShare, copyPostLink, isPostLiked, isPostReposted, isPostBookmarked, trackPostView, isUserFollowed,

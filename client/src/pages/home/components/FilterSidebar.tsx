@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FilterPanel } from "./FilterPanel";
 import type { Category } from "@shared/schema";
+import type { SortValue } from "../types";
 
 interface FilterSidebarProps {
   activeFilterCount: number;
@@ -11,11 +12,17 @@ interface FilterSidebarProps {
   locationFilter: string;
   priceRange: [number, number];
   isBrokeStudentMode: boolean;
+  sortBy: SortValue;
+  minRating: number;
+  verifiedSellerOnly: boolean;
   setSelectedCategory: (category: string) => void;
   setCondition: (condition: string) => void;
   setLocationFilter: (location: string) => void;
   setPriceRange: (range: [number, number]) => void;
   toggleBrokeStudentMode: () => void;
+  setSortBy: (sort: SortValue) => void;
+  setMinRating: (rating: number) => void;
+  setVerifiedSellerOnly: (verified: boolean) => void;
   handleSearch: () => void;
   clearFilters: () => void;
 }
@@ -28,11 +35,17 @@ export function FilterSidebar({
   locationFilter,
   priceRange,
   isBrokeStudentMode,
+  sortBy,
+  minRating,
+  verifiedSellerOnly,
   setSelectedCategory,
   setCondition,
   setLocationFilter,
   setPriceRange,
   toggleBrokeStudentMode,
+  setSortBy,
+  setMinRating,
+  setVerifiedSellerOnly,
   handleSearch,
   clearFilters,
 }: FilterSidebarProps) {
@@ -50,7 +63,7 @@ export function FilterSidebar({
                 {activeFilterCount} active
               </Badge>
             )}
-            <Button variant="ghost" size="sm" onClick={clearFilters}>
+            <Button variant="ghost" size="sm" onClick={clearFilters} data-testid="button-sidebar-clear-filters">
               Clear
             </Button>
           </div>
@@ -61,11 +74,17 @@ export function FilterSidebar({
             locationFilter={locationFilter}
             priceRange={priceRange}
             isBrokeStudentMode={isBrokeStudentMode}
+            sortBy={sortBy}
+            minRating={minRating}
+            verifiedSellerOnly={verifiedSellerOnly}
             setSelectedCategory={setSelectedCategory}
             setCondition={setCondition}
             setLocationFilter={setLocationFilter}
             setPriceRange={setPriceRange}
             toggleBrokeStudentMode={toggleBrokeStudentMode}
+            setSortBy={setSortBy}
+            setMinRating={setMinRating}
+            setVerifiedSellerOnly={setVerifiedSellerOnly}
             handleSearch={handleSearch}
             clearFilters={clearFilters}
           />

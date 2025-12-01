@@ -1,11 +1,19 @@
-import type { Hostel, User } from "@shared/schema";
+import type { Hostel, User, HostelReview } from "@shared/schema";
+import type { LucideIcon } from "lucide-react";
 
 export type HostelWithAgent = Hostel & { agent: User };
+
+export type HostelWithReviews = Hostel & { 
+  reviews?: (HostelReview & { reviewer?: User })[];
+};
 
 export interface HostelFilters {
   location: string;
   bedrooms: string;
   priceRange: number[];
+  maxDistance: number;
+  selectedAmenities: string[];
+  verifiedOnly: boolean;
 }
 
 export interface LocationOption {
@@ -21,5 +29,12 @@ export interface BedroomOption {
 export interface AmenityOption {
   value: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: LucideIcon;
+  category?: string;
+}
+
+export interface AmenityCategory {
+  id: string;
+  label: string;
+  amenities: string[];
 }

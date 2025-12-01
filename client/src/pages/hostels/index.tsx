@@ -21,7 +21,7 @@ import {
   HostelDetailDialog, 
   FiltersPanel 
 } from "./components";
-import { useHostels, useMyHostels, filterHostelsByPrice, useHostelFilters } from "./hooks";
+import { useHostels, useMyHostels, filterHostels, useHostelFilters } from "./hooks";
 
 export default function HostelsPage() {
   const { user, isEmailVerified } = useAuth();
@@ -35,8 +35,10 @@ export default function HostelsPage() {
     filters, 
     searchQuery, 
     setSearchQuery, 
-    handleFilterChange, 
-    resetFilters 
+    handleFilterChange,
+    toggleAmenity,
+    resetFilters,
+    activeFiltersCount 
   } = useHostelFilters();
 
   const { data: hostels, isLoading: hostelsLoading } = useHostels({
@@ -68,7 +70,11 @@ export default function HostelsPage() {
 
   const displayedHostels = showMyListings ? myHostels : hostels;
   const isLoading = showMyListings ? myHostelsLoading : hostelsLoading;
-  const filteredHostels = filterHostelsByPrice(displayedHostels, filters.priceRange);
+  const filteredHostels = filterHostels(displayedHostels, filters);
+
+  const handleViewSimilar = (hostel: Hostel) => {
+    setSelectedHostel(hostel);
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -113,23 +119,30 @@ export default function HostelsPage() {
               <FiltersPanel 
                 filters={filters} 
                 onFilterChange={handleFilterChange}
+                onToggleAmenity={toggleAmenity}
                 onReset={resetFilters}
               />
             </SheetContent>
           </Sheet>
 
-          <aside className="hidden lg:block w-64 flex-shrink-0">
+          <aside className="hidden lg:block w-72 flex-shrink-0">
             <Card className="sticky top-4">
               <CardContent className="p-0">
-                <div className="p-4 border-b">
+                <div className="p-4 border-b flex items-center justify-between">
                   <h3 className="font-semibold flex items-center gap-2">
                     <Filter className="h-4 w-4" />
                     Filters
                   </h3>
+                  {activeFiltersCount > 0 && (
+                    <span className="text-xs bg-primary text-primary-foreground rounded-full px-2 py-0.5">
+                      {activeFiltersCount}
+                    </span>
+                  )}
                 </div>
                 <FiltersPanel 
                   filters={filters} 
                   onFilterChange={handleFilterChange}
+                  onToggleAmenity={toggleAmenity}
                   onReset={resetFilters}
                 />
               </CardContent>
@@ -206,6 +219,7 @@ export default function HostelsPage() {
         hostel={selectedHostel}
         open={detailDialogOpen}
         onOpenChange={setDetailDialogOpen}
+        onViewSimilar={handleViewSimilar}
       />
     </div>
   );

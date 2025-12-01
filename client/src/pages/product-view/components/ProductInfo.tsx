@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Heart, Share2, Check, Loader2 } from "lucide-react";
+import { MapPin, Heart, Share2, Check, Loader2, Flame, Zap, ShieldCheck, AlertCircle, Package } from "lucide-react";
 import type { ProductInfoProps } from "../types";
 
 export function ProductInfo({
@@ -17,6 +17,12 @@ export function ProductInfo({
   onWishlistToggle,
   isWishlistPending,
 }: ProductInfoProps) {
+  const isHotDeal = isOnSale && discountPercent > 20;
+  const stockQuantity = (product as any).stockQuantity ?? 0;
+  const isLowStock = stockQuantity > 0 && stockQuantity < 5;
+  const isOutOfStock = stockQuantity === 0 && (product as any).stockQuantity !== undefined && (product as any).stockQuantity !== null;
+  const sellerKycVerified = product.seller?.ninVerified || product.seller?.isVerified;
+
   return (
     <div className="space-y-6">
       <div>
@@ -60,10 +66,33 @@ export function ProductInfo({
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <Badge variant="secondary">{product.condition}</Badge>
+          
+          {product.isSold && (
+            <Badge className="bg-gray-500 text-white" data-testid="badge-sold">
+              <Package className="h-3 w-3 mr-1" />
+              Sold
+            </Badge>
+          )}
+          
+          {product.isFeatured && !product.isSold && (
+            <Badge className="bg-purple-500 text-white" data-testid="badge-flash-sale">
+              <Zap className="h-3 w-3 mr-1" />
+              Flash Sale
+            </Badge>
+          )}
+          
+          {isHotDeal && !product.isSold && (
+            <Badge className="bg-orange-500 text-white" data-testid="badge-hot-deal">
+              <Flame className="h-3 w-3 mr-1" />
+              Hot Deal
+            </Badge>
+          )}
+          
           {product.isBoosted && (
             <Badge className="bg-yellow-500">Featured</Badge>
           )}
-          {isOnSale && (
+          
+          {isOnSale && !product.isSold && (
             <Badge className="bg-red-500 text-white" data-testid="badge-sale">
               SALE
             </Badge>
@@ -73,7 +102,7 @@ export function ProductInfo({
 
       <div className="flex flex-col gap-1">
         <div className="flex items-baseline gap-3">
-          <p className={`text-4xl font-bold ${isOnSale ? "text-red-500 dark:text-red-400" : "text-primary"}`} data-testid="text-product-price">
+          <p className={`text-4xl font-bold ${isOnSale && !product.isSold ? "text-red-500 dark:text-red-400" : "text-primary"}`} data-testid="text-product-price">
             ₦{price.toLocaleString()}
           </p>
           {isOnSale && originalPrice && (
@@ -82,12 +111,35 @@ export function ProductInfo({
             </p>
           )}
         </div>
-        {isOnSale && discountPercent > 0 && (
+        {isOnSale && discountPercent > 0 && !product.isSold && (
           <p className="text-sm font-semibold text-green-600 dark:text-green-500" data-testid="text-discount-percent">
             You save {discountPercent}% off the original price
           </p>
         )}
       </div>
+
+      {isLowStock && !product.isSold && (
+        <div className="flex items-center gap-2 text-orange-600 dark:text-orange-400" data-testid="text-low-stock">
+          <AlertCircle className="h-4 w-4" />
+          <span className="text-sm font-semibold">Only {stockQuantity} left!</span>
+        </div>
+      )}
+
+      {isOutOfStock && !product.isSold && (
+        <div className="flex items-center gap-2 text-red-600 dark:text-red-400" data-testid="text-out-of-stock">
+          <AlertCircle className="h-4 w-4" />
+          <span className="text-sm font-semibold">Out of stock</span>
+        </div>
+      )}
+
+      {sellerKycVerified && (
+        <div className="flex items-center gap-2" data-testid="seller-verification-badge">
+          <Badge variant="outline" className="bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300">
+            <ShieldCheck className="h-3 w-3 mr-1" />
+            Verified Seller
+          </Badge>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
         {product.location && (

@@ -54,6 +54,27 @@ router.get("/users/muted", isAuthenticated, async (req: any, res) => {
   }
 });
 
+router.get("/users/search", isAuthenticated, async (req: any, res) => {
+  try {
+    const userId = getUserId(req);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const query = (req.query.q as string) || (req.query.query as string) || "";
+    if (query.length < 2) {
+      return res.json([]);
+    }
+
+    const users = await storage.searchUsers(query, 10);
+    const filteredUsers = users.filter(u => u.id !== userId);
+    res.json(filteredUsers);
+  } catch (error) {
+    console.error("Error searching users:", error);
+    res.status(500).json({ message: "Failed to search users" });
+  }
+});
+
 router.get("/users/username/:username", async (req, res) => {
   try {
     const username = req.params.username;

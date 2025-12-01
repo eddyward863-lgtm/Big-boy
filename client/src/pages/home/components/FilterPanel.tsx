@@ -6,9 +6,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { MapPin, Wallet, Search, Tag, X } from "lucide-react";
-import { EKSU_LOCATIONS, CONDITIONS, DEFAULT_MAX_PRICE, BROKE_STUDENT_MAX_PRICE } from "../constants";
+import { Switch } from "@/components/ui/switch";
+import { MapPin, Wallet, Search, Tag, X, Star, ShieldCheck, ArrowUpDown } from "lucide-react";
+import { EKSU_LOCATIONS, CONDITIONS, DEFAULT_MAX_PRICE, SORT_OPTIONS, RATING_OPTIONS } from "../constants";
 import type { Category } from "@shared/schema";
+import type { SortValue } from "../types";
 
 interface FilterPanelProps {
   categories: Category[] | undefined;
@@ -17,11 +19,17 @@ interface FilterPanelProps {
   locationFilter: string;
   priceRange: [number, number];
   isBrokeStudentMode: boolean;
+  sortBy: SortValue;
+  minRating: number;
+  verifiedSellerOnly: boolean;
   setSelectedCategory: (category: string) => void;
   setCondition: (condition: string) => void;
   setLocationFilter: (location: string) => void;
   setPriceRange: (range: [number, number]) => void;
   toggleBrokeStudentMode: () => void;
+  setSortBy: (sort: SortValue) => void;
+  setMinRating: (rating: number) => void;
+  setVerifiedSellerOnly: (verified: boolean) => void;
   handleSearch: () => void;
   clearFilters: () => void;
 }
@@ -33,11 +41,17 @@ export function FilterPanel({
   locationFilter,
   priceRange,
   isBrokeStudentMode,
+  sortBy,
+  minRating,
+  verifiedSellerOnly,
   setSelectedCategory,
   setCondition,
   setLocationFilter,
   setPriceRange,
   toggleBrokeStudentMode,
+  setSortBy,
+  setMinRating,
+  setVerifiedSellerOnly,
   handleSearch,
   clearFilters,
 }: FilterPanelProps) {
@@ -83,8 +97,39 @@ export function FilterPanel({
     }
   };
 
+  const renderStars = (rating: number) => {
+    return Array.from({ length: 5 }, (_, i) => (
+      <Star
+        key={i}
+        className={`h-3 w-3 ${i < rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground"}`}
+      />
+    ));
+  };
+
   return (
     <div className="space-y-6">
+      <div className="p-3 rounded-md bg-muted/50 border">
+        <div className="flex items-center gap-2 mb-2">
+          <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+          <Label className="font-semibold">Sort By</Label>
+        </div>
+        <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortValue)}>
+          <SelectTrigger 
+            data-testid="select-sort-by" 
+            className={sortBy !== "newest" ? "ring-2 ring-primary/50" : ""}
+          >
+            <SelectValue placeholder="Sort by" />
+          </SelectTrigger>
+          <SelectContent>
+            {SORT_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
       <div className="p-3 rounded-md bg-muted/50 border">
         <div className="flex items-center gap-2 mb-2">
           <MapPin className="h-4 w-4 text-muted-foreground" />
@@ -107,10 +152,56 @@ export function FilterPanel({
         </Select>
       </div>
 
+      <div className="p-3 rounded-md bg-muted/50 border">
+        <div className="flex items-center gap-2 mb-2">
+          <Star className="h-4 w-4 text-muted-foreground" />
+          <Label className="font-semibold">Seller Rating</Label>
+        </div>
+        <Select value={minRating.toString()} onValueChange={(value) => setMinRating(parseInt(value))}>
+          <SelectTrigger 
+            data-testid="select-rating" 
+            className={minRating > 0 ? "ring-2 ring-primary/50" : ""}
+          >
+            <SelectValue placeholder="All Ratings" />
+          </SelectTrigger>
+          <SelectContent>
+            {RATING_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value.toString()}>
+                <div className="flex items-center gap-2">
+                  {option.value > 0 && (
+                    <div className="flex">{renderStars(option.value)}</div>
+                  )}
+                  <span>{option.label}</span>
+                </div>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="p-3 rounded-md bg-muted/50 border">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-muted-foreground" />
+            <Label className="font-semibold">Verified Sellers Only</Label>
+          </div>
+          <Switch
+            checked={verifiedSellerOnly}
+            onCheckedChange={setVerifiedSellerOnly}
+            data-testid="switch-verified-seller"
+          />
+        </div>
+        {verifiedSellerOnly && (
+          <p className="text-xs text-muted-foreground mt-2">
+            Only showing products from verified sellers
+          </p>
+        )}
+      </div>
+
       <div>
         <Button
           variant={isBrokeStudentMode ? "default" : "outline"}
-          className={`w-full gap-2 ${isBrokeStudentMode ? "bg-green-600 hover:bg-green-700 text-white" : ""}`}
+          className={`w-full gap-2 ${isBrokeStudentMode ? "bg-green-600 text-white" : ""}`}
           onClick={toggleBrokeStudentMode}
           data-testid="button-broke-student-filter"
         >

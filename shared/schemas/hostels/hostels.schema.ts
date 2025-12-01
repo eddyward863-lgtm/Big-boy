@@ -30,13 +30,17 @@ export const hostels = pgTable("hostels", {
   address: text("address"),
   latitude: decimal("latitude", { precision: 10, scale: 7 }),
   longitude: decimal("longitude", { precision: 10, scale: 7 }),
+  distanceFromCampus: decimal("distance_from_campus", { precision: 4, scale: 2 }),
   price: decimal("price", { precision: 10, scale: 2 }).notNull(),
   priceType: varchar("price_type", { length: 20 }).default("yearly"),
   images: text("images").array().default(sql`ARRAY[]::text[]`),
   amenities: text("amenities").array().default(sql`ARRAY[]::text[]`),
+  amenitiesData: jsonb("amenities_data"),
   rules: text("rules").array().default(sql`ARRAY[]::text[]`),
   roomsAvailable: integer("rooms_available").default(1),
   totalRooms: integer("total_rooms").default(1),
+  bedrooms: integer("bedrooms").default(1),
+  bathrooms: integer("bathrooms").default(1),
   status: hostelStatusEnum("status").default("available"),
   rating: decimal("rating", { precision: 2, scale: 1 }).default("0.0"),
   totalReviews: integer("total_reviews").default(0),
@@ -45,6 +49,7 @@ export const hostels = pgTable("hostels", {
   isVerified: boolean("is_verified").default(false),
   isFeatured: boolean("is_featured").default(false),
   viewsCount: integer("views_count").default(0),
+  avgResponseTime: integer("avg_response_time"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -52,6 +57,7 @@ export const hostels = pgTable("hostels", {
   index("idx_hostels_location").on(table.location),
   index("idx_hostels_type").on(table.type),
   index("idx_hostels_status").on(table.status),
+  index("idx_hostels_distance").on(table.distanceFromCampus),
 ]);
 
 export const events = pgTable("events", {
@@ -141,7 +147,35 @@ export const createEventSchema = z.object({
   tags: z.array(z.string()).optional(),
 });
 
+export const hostelReviews = pgTable("hostel_reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  hostelId: varchar("hostel_id").notNull().references(() => hostels.id, { onDelete: "cascade" }),
+  reviewerId: varchar("reviewer_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  rating: integer("rating").notNull(),
+  comment: text("comment"),
+  pros: text("pros").array().default(sql`ARRAY[]::text[]`),
+  cons: text("cons").array().default(sql`ARRAY[]::text[]`),
+  isVerifiedTenant: boolean("is_verified_tenant").default(false),
+  landlordReply: text("landlord_reply"),
+  landlordReplyAt: timestamp("landlord_reply_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => [
+  index("idx_hostel_reviews_hostel").on(table.hostelId),
+  index("idx_hostel_reviews_reviewer").on(table.reviewerId),
+]);
+
+export const insertHostelReviewSchema = createInsertSchema(hostelReviews).omit({
+  id: true,
+  landlordReply: true,
+  landlordReplyAt: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export type Hostel = typeof hostels.$inferSelect;
 export type InsertHostel = z.infer<typeof insertHostelSchema>;
 export type Event = typeof events.$inferSelect;
 export type InsertEvent = z.infer<typeof insertEventSchema>;
+export type HostelReview = typeof hostelReviews.$inferSelect;
+export type InsertHostelReview = z.infer<typeof insertHostelReviewSchema>;

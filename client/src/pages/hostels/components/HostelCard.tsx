@@ -10,7 +10,8 @@ import {
   Eye, 
   ChevronLeft, 
   ChevronRight, 
-  ImageIcon 
+  ImageIcon,
+  BadgeCheck
 } from "lucide-react";
 import type { Hostel } from "@shared/schema";
 import { AMENITIES } from "../constants";
@@ -90,13 +91,21 @@ export function HostelCard({ hostel, onView }: HostelCardProps) {
               <ImageIcon className="h-12 w-12 text-muted-foreground/50" />
             </div>
           )}
-          <Badge className="absolute top-2 right-2 bg-background/90 text-foreground">
-            {"\u20A6"}{price.toLocaleString()}/yr
-          </Badge>
+          <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
+            <Badge className="bg-background/90 text-foreground">
+              {"\u20A6"}{price.toLocaleString()}/yr
+            </Badge>
+            {hostel.isVerified && (
+              <Badge className="bg-green-500/90 text-white gap-1" data-testid={`badge-verified-${hostel.id}`}>
+                <BadgeCheck className="h-3 w-3" />
+                Verified
+              </Badge>
+            )}
+          </div>
         </div>
         <CardContent className="p-4">
           <h3 className="font-semibold text-sm truncate" data-testid={`text-title-${hostel.id}`}>
-            {hostel.title}
+            {hostel.name || hostel.title}
           </h3>
           <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
             <MapPin className="h-3 w-3" />
@@ -118,7 +127,7 @@ export function HostelCard({ hostel, onView }: HostelCardProps) {
             )}
             <span className="flex items-center gap-1 ml-auto">
               <Eye className="h-3 w-3" />
-              {hostel.views || 0}
+              {hostel.viewsCount || 0}
             </span>
           </div>
 

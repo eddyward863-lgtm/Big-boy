@@ -2,9 +2,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Clock, Gamepad2, Gift, Info, Zap } from "lucide-react";
+import { Plus, Clock, Gamepad2, Gift, Info, Zap, Wallet2 } from "lucide-react";
 import { useTokenWallet } from "./hooks";
-import { TokenBalanceCard, TokenTransactionHistory, BuyTokensCard } from "./components";
+import { TokenBalanceCard, TokenTransactionHistory, BuyTokensCard, SendGiftCard, CashoutCard } from "./components";
 import { Link } from "wouter";
 
 export default function TokensPage() {
@@ -62,10 +62,18 @@ export default function TokensPage() {
       </div>
 
       <Tabs defaultValue="buy" className="mb-8">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="buy" data-testid="tab-buy-tokens">
             <Plus className="h-4 w-4 mr-2" />
-            Buy Tokens
+            Buy
+          </TabsTrigger>
+          <TabsTrigger value="gift" data-testid="tab-send-gift">
+            <Gift className="h-4 w-4 mr-2" />
+            Send Gift
+          </TabsTrigger>
+          <TabsTrigger value="cashout" data-testid="tab-cashout">
+            <Wallet2 className="h-4 w-4 mr-2" />
+            Cashout
           </TabsTrigger>
           <TabsTrigger value="history" data-testid="tab-token-history">
             <Clock className="h-4 w-4 mr-2" />
@@ -75,6 +83,14 @@ export default function TokensPage() {
 
         <TabsContent value="buy">
           <BuyTokensCard />
+        </TabsContent>
+
+        <TabsContent value="gift">
+          <SendGiftCard />
+        </TabsContent>
+
+        <TabsContent value="cashout">
+          <CashoutCard />
         </TabsContent>
 
         <TabsContent value="history">

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Zap, BookmarkCheck } from "lucide-react";
 import type { User } from "@shared/schema";
 import type { PostWithAuthor, Comment, FeedTab, SponsoredAd } from "../types";
+import type { ReactionType } from "../constants";
 import { FeedItem } from "./FeedItem";
 
 interface FeedListProps {
@@ -21,6 +22,7 @@ interface FeedListProps {
   isPostReposted: (post: PostWithAuthor) => boolean | undefined;
   isPostBookmarked: (post: PostWithAuthor) => boolean | undefined;
   isUserFollowed: (authorId: string, post: PostWithAuthor) => boolean | undefined;
+  getPostReaction: (post: PostWithAuthor) => ReactionType | undefined;
   onLike: (postId: string) => void;
   onRepost: (postId: string) => void;
   onBookmark: (postId: string) => void;
@@ -28,6 +30,8 @@ interface FeedListProps {
   onComment: (postId: string, content: string) => void;
   onDelete: (postId: string) => void;
   onFollow: (userId: string, isFollowing: boolean) => void;
+  onReact: (postId: string, reactionType: ReactionType) => void;
+  onVotePoll: (postId: string, optionId: string) => void;
   trackPostView: (postId: string) => void;
   viewedPostsRef: React.MutableRefObject<Set<string>>;
   repostMutationPending?: boolean;
@@ -116,6 +120,7 @@ export function FeedList({
   isPostReposted,
   isPostBookmarked,
   isUserFollowed,
+  getPostReaction,
   onLike,
   onRepost,
   onBookmark,
@@ -123,6 +128,8 @@ export function FeedList({
   onComment,
   onDelete,
   onFollow,
+  onReact,
+  onVotePoll,
   trackPostView,
   viewedPostsRef,
   repostMutationPending,
@@ -176,6 +183,7 @@ export function FeedList({
               isPostReposted={isPostReposted}
               isPostBookmarked={isPostBookmarked}
               isUserFollowed={isUserFollowed}
+              getPostReaction={getPostReaction}
               onLike={onLike}
               onRepost={onRepost}
               onBookmark={onBookmark}
@@ -183,6 +191,8 @@ export function FeedList({
               onComment={onComment}
               onDelete={onDelete}
               onFollow={onFollow}
+              onReact={onReact}
+              onVotePoll={onVotePoll}
               trackPostView={trackPostView}
               viewedPostsRef={viewedPostsRef}
               repostMutationPending={repostMutationPending}

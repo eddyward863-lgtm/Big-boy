@@ -5,22 +5,35 @@ import {
   confessionComments,
   confessionViews,
   confessionReports,
+  confessionMeToos,
   users,
   type Confession,
   type ConfessionVote,
   type ConfessionComment,
+  type ConfessionMeToo,
   type User,
 } from "../../../shared/schema";
-import { eq, and, desc, gt, sql } from "drizzle-orm";
+import { eq, and, desc, gt, sql, max } from "drizzle-orm";
 
 export class ConfessionsStorage {
-  async createConfession(data: { authorId?: string; content: string; category?: string; isAnonymous?: boolean }): Promise<Confession> {
+  async getNextConfessionNumber(): Promise<number> {
+    const result = await db
+      .select({ maxNum: max(confessions.confessionNumber) })
+      .from(confessions);
+    return (result[0]?.maxNum || 0) + 1;
+  }
+
+  async createConfession(data: { authorId?: string; content: string; category?: string; isAnonymous?: boolean; mood?: string; hasContentWarning?: boolean }): Promise<Confession> {
+    const confessionNumber = await this.getNextConfessionNumber();
     const [confession] = await db.insert(confessions).values({
       authorId: data.authorId || null,
       content: data.content,
       category: data.category || "general",
+      mood: data.mood || null,
+      hasContentWarning: data.hasContentWarning ?? false,
       isAnonymous: data.isAnonymous ?? true,
       status: "approved",
+      confessionNumber,
     }).returning();
     return confession;
   }
@@ -335,5 +348,41 @@ export class ConfessionsStorage {
       .from(confessionReports)
       .where(eq(confessionReports.confessionId, confessionId))
       .orderBy(desc(confessionReports.createdAt));
+  }
+
+  async toggleMeToo(confessionId: string, userId: string): Promise<{ meTooCount: number; userMeToo: boolean }> {
+    const existing = await this.getUserMeToo(confessionId, userId);
+    
+    if (existing) {
+      await db.delete(confessionMeToos).where(eq(confessionMeToos.id, existing.id));
+      await db.update(confessions).set({ 
+        meTooCount: sql`GREATEST(COALESCE(${confessions.meTooCount}, 0) - 1, 0)` 
+      }).where(eq(confessions.id, confessionId));
+      
+      const [confession] = await db.select().from(confessions).where(eq(confessions.id, confessionId));
+      return { meTooCount: confession?.meTooCount || 0, userMeToo: false };
+    } else {
+      await db.insert(confessionMeToos).values({
+        confessionId,
+        userId,
+      });
+      await db.update(confessions).set({ 
+        meTooCount: sql`COALESCE(${confessions.meTooCount}, 0) + 1` 
+      }).where(eq(confessions.id, confessionId));
+      
+      const [confession] = await db.select().from(confessions).where(eq(confessions.id, confessionId));
+      return { meTooCount: confession?.meTooCount || 0, userMeToo: true };
+    }
+  }
+
+  async getUserMeToo(confessionId: string, userId: string): Promise<ConfessionMeToo | undefined> {
+    const [meToo] = await db
+      .select()
+      .from(confessionMeToos)
+      .where(and(
+        eq(confessionMeToos.confessionId, confessionId),
+        eq(confessionMeToos.userId, userId)
+      ));
+    return meToo;
   }
 }

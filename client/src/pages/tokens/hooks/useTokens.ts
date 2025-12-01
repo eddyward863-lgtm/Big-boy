@@ -117,6 +117,7 @@ export function useRequestCashout() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tokens/wallet"] });
       queryClient.invalidateQueries({ queryKey: ["/api/tokens/cashout/info"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/tokens/cashout/history"] });
       queryClient.invalidateQueries({ queryKey: ["/api/tokens/transactions"] });
     },
   });
@@ -131,5 +132,40 @@ export function useReceivedGifts(limit = 50) {
 export function useSentGifts(limit = 50) {
   return useQuery({
     queryKey: ["/api/tokens/gifts/sent", limit],
+  });
+}
+
+export interface CashoutHistoryItem {
+  id: string;
+  tokenAmount: number;
+  nairaAmount: string;
+  bankName: string;
+  accountNumber: string;
+  accountName: string;
+  status: "pending" | "processing" | "completed" | "rejected";
+  adminNote: string | null;
+  requestedAt: string;
+  processedAt: string | null;
+}
+
+export function useCashoutHistory() {
+  return useQuery<CashoutHistoryItem[]>({
+    queryKey: ["/api/tokens/cashout/history"],
+  });
+}
+
+export interface SearchedUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  username: string | null;
+  profileImageUrl: string | null;
+}
+
+export function useUserSearch(query: string) {
+  return useQuery<SearchedUser[]>({
+    queryKey: ["/api/users/search", { q: query }],
+    enabled: query.length >= 2,
   });
 }

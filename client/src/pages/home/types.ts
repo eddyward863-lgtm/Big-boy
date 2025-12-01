@@ -1,5 +1,17 @@
 import type { Product, Category, SponsoredAd } from "@shared/schema";
 
+export type SortValue = "newest" | "price_low" | "price_high" | "most_popular" | "best_rated";
+
+export interface SortOption {
+  value: SortValue;
+  label: string;
+}
+
+export interface RatingOption {
+  value: number;
+  label: string;
+}
+
 export interface HomeFilters {
   searchQuery: string;
   debouncedSearch: string;
@@ -8,6 +20,9 @@ export interface HomeFilters {
   condition: string;
   locationFilter: string;
   isBrokeStudentMode: boolean;
+  sortBy: SortValue;
+  minRating: number;
+  verifiedSellerOnly: boolean;
 }
 
 export interface LocationOption {
@@ -31,6 +46,7 @@ export interface ProductWithSeller extends Product {
     username: string;
     avatarUrl?: string | null;
     isVerified?: boolean;
+    rating?: number;
   };
 }
 
@@ -48,6 +64,21 @@ export interface FilterActions {
   setCondition: (condition: string) => void;
   setLocationFilter: (location: string) => void;
   toggleBrokeStudentMode: () => void;
+  setSortBy: (sort: SortValue) => void;
+  setMinRating: (rating: number) => void;
+  setVerifiedSellerOnly: (verified: boolean) => void;
   clearFilters: () => void;
   handleSearch: () => void;
+}
+
+export interface SearchHistoryState {
+  searchHistory: string[];
+  addToSearchHistory: (query: string) => void;
+  clearSearchHistory: () => void;
+}
+
+export interface FilterPreferences {
+  sortBy: SortValue;
+  minRating: number;
+  verifiedSellerOnly: boolean;
 }

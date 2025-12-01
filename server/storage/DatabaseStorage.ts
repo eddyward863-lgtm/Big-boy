@@ -418,6 +418,13 @@ export class DatabaseStorage implements IStorage {
   async getFollowingCount(userId: string) { return this.socialStorage.getFollowingCount(userId); }
   async isFollowing(followerId: string, followingId: string) { return this.socialStorage.isFollowing(followerId, followingId); }
 
+  async reactToPost(postId: string, userId: string, reactionType: string) { return this.socialStorage.reactToPost(postId, userId, reactionType); }
+  async getPostReaction(postId: string, userId: string) { return this.socialStorage.getPostReaction(postId, userId); }
+  async createSocialPostWithPoll(post: { authorId: string; content: string; pollOptions: string[]; pollDuration: number }) {
+    return this.socialStorage.createSocialPostWithPoll(post);
+  }
+  async voteOnPoll(postId: string, userId: string, optionId: string) { return this.socialStorage.voteOnPoll(postId, userId, optionId); }
+
   async updatePostEngagementScore(postId: string): Promise<void> {
     // engagementScore field doesn't exist in schema - this is a stub
   }

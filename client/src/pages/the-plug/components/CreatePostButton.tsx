@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +14,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Send,
@@ -25,11 +33,12 @@ import {
   ChevronDown,
   Link2,
   Play,
+  BarChart3,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import type { User } from "@shared/schema";
-import type { Draft, MediaPreview, PostWithAuthor } from "../types";
-import { MAX_CHAR_COUNT } from "../constants";
+import type { Draft, MediaPreview, PostWithAuthor, PollOption } from "../types";
+import { MAX_CHAR_COUNT, MAX_IMAGES, MAX_POLL_OPTIONS, MIN_POLL_OPTIONS } from "../constants";
 import { getInitials } from "../hooks/utils";
 
 interface CreatePostButtonProps {
@@ -42,6 +51,15 @@ interface CreatePostButtonProps {
   drafts: Draft[];
   showDrafts: boolean;
   setShowDrafts: (show: boolean) => void;
+  showPollCreator: boolean;
+  setShowPollCreator: (show: boolean) => void;
+  pollOptions: PollOption[];
+  pollDuration: number;
+  setPollDuration: (duration: number) => void;
+  addPollOption: () => void;
+  removePollOption: (id: string) => void;
+  updatePollOption: (id: string, text: string) => void;
+  resetPoll: () => void;
   fileInputRef: React.RefObject<HTMLInputElement>;
   charCount: number;
   isOverLimit: boolean;
@@ -62,6 +80,27 @@ interface ShareDialogProps {
   onCopyLink: () => void;
 }
 
+function renderHighlightedText(text: string) {
+  const parts = text.split(/([@#][\w]+)/g);
+  return parts.map((part, index) => {
+    if (part.startsWith('#')) {
+      return (
+        <span key={index} className="text-primary font-medium">
+          {part}
+        </span>
+      );
+    }
+    if (part.startsWith('@')) {
+      return (
+        <span key={index} className="text-primary font-medium">
+          {part}
+        </span>
+      );
+    }
+    return part;
+  });
+}
+
 export function CreatePostButton({
   user,
   showComposeModal,
@@ -72,6 +111,15 @@ export function CreatePostButton({
   drafts,
   showDrafts,
   setShowDrafts,
+  showPollCreator,
+  setShowPollCreator,
+  pollOptions,
+  pollDuration,
+  setPollDuration,
+  addPollOption,
+  removePollOption,
+  updatePollOption,
+  resetPoll,
   fileInputRef,
   charCount,
   isOverLimit,
@@ -122,6 +170,7 @@ export function CreatePostButton({
                       onSaveDraft();
                     } else {
                       setShowComposeModal(false);
+                      resetPoll();
                     }
                   }}
                   data-testid="button-close-composer"
@@ -176,7 +225,7 @@ export function CreatePostButton({
 
                   <Button
                     onClick={onCreatePost}
-                    disabled={createPostPending || (!newPostContent.trim() && mediaPreviews.length === 0) || isOverLimit}
+                    disabled={createPostPending || (!newPostContent.trim() && mediaPreviews.length === 0 && !showPollCreator) || isOverLimit}
                     className="rounded-full px-5 font-semibold"
                     data-testid="button-post-submit"
                   >
@@ -203,14 +252,21 @@ export function CreatePostButton({
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
-                    <Textarea
-                      placeholder="What's happening?"
-                      value={newPostContent}
-                      onChange={(e) => setNewPostContent(e.target.value)}
-                      className="resize-none border-0 bg-transparent focus-visible:ring-0 text-xl min-h-[150px] placeholder:text-muted-foreground/50"
-                      autoFocus
-                      data-testid="input-post-content"
-                    />
+                    <div className="relative">
+                      <Textarea
+                        placeholder="What's happening?"
+                        value={newPostContent}
+                        onChange={(e) => setNewPostContent(e.target.value)}
+                        className="resize-none border-0 bg-transparent focus-visible:ring-0 text-xl min-h-[150px] placeholder:text-muted-foreground/50"
+                        autoFocus
+                        data-testid="input-post-content"
+                      />
+                      {newPostContent && (
+                        <div className="absolute inset-0 pointer-events-none text-xl p-3 whitespace-pre-wrap break-words opacity-0">
+                          {renderHighlightedText(newPostContent)}
+                        </div>
+                      )}
+                    </div>
 
                     <AnimatePresence>
                       {mediaPreviews.length > 0 && (
@@ -218,12 +274,19 @@ export function CreatePostButton({
                           initial={{ opacity: 0, height: 0 }}
                           animate={{ opacity: 1, height: "auto" }}
                           exit={{ opacity: 0, height: 0 }}
-                          className="grid grid-cols-2 gap-2 mt-4"
+                          className={`grid gap-2 mt-4 ${
+                            mediaPreviews.length === 1 ? 'grid-cols-1' : 
+                            mediaPreviews.length === 2 ? 'grid-cols-2' : 
+                            mediaPreviews.length === 3 ? 'grid-cols-2' : 
+                            'grid-cols-2'
+                          }`}
                         >
                           {mediaPreviews.map((preview, index) => (
                             <motion.div
                               key={index}
-                              className="relative group aspect-square"
+                              className={`relative group ${
+                                mediaPreviews.length === 3 && index === 0 ? 'row-span-2' : ''
+                              } ${mediaPreviews.length === 1 ? 'aspect-video' : 'aspect-square'}`}
                               initial={{ opacity: 0, scale: 0.8 }}
                               animate={{ opacity: 1, scale: 1 }}
                               exit={{ opacity: 0, scale: 0.8 }}
@@ -259,6 +322,87 @@ export function CreatePostButton({
                         </motion.div>
                       )}
                     </AnimatePresence>
+
+                    <AnimatePresence>
+                      {showPollCreator && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          className="mt-4 p-4 rounded-xl border bg-muted/30"
+                        >
+                          <div className="flex items-center justify-between mb-3">
+                            <span className="font-medium text-sm">Create Poll</span>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6"
+                              onClick={resetPoll}
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          
+                          <div className="space-y-2">
+                            {pollOptions.map((option, index) => (
+                              <div key={option.id} className="flex gap-2">
+                                <Input
+                                  placeholder={`Option ${index + 1}`}
+                                  value={option.text}
+                                  onChange={(e) => updatePollOption(option.id, e.target.value)}
+                                  className="flex-1"
+                                  maxLength={50}
+                                  data-testid={`input-poll-option-${index}`}
+                                />
+                                {pollOptions.length > MIN_POLL_OPTIONS && (
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => removePollOption(option.id)}
+                                    className="flex-shrink-0"
+                                  >
+                                    <X className="h-4 w-4" />
+                                  </Button>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+
+                          {pollOptions.length < MAX_POLL_OPTIONS && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={addPollOption}
+                              className="mt-2 text-primary"
+                              data-testid="button-add-poll-option"
+                            >
+                              <Plus className="h-4 w-4 mr-1" />
+                              Add option
+                            </Button>
+                          )}
+
+                          <div className="mt-4 flex items-center gap-2">
+                            <span className="text-sm text-muted-foreground">Duration:</span>
+                            <Select
+                              value={String(pollDuration)}
+                              onValueChange={(v) => setPollDuration(Number(v))}
+                            >
+                              <SelectTrigger className="w-32">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="1">1 hour</SelectItem>
+                                <SelectItem value="6">6 hours</SelectItem>
+                                <SelectItem value="12">12 hours</SelectItem>
+                                <SelectItem value="24">1 day</SelectItem>
+                                <SelectItem value="72">3 days</SelectItem>
+                                <SelectItem value="168">7 days</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </div>
               </div>
@@ -280,6 +424,7 @@ export function CreatePostButton({
                       size="icon"
                       className="rounded-full text-primary"
                       onClick={() => fileInputRef.current?.click()}
+                      disabled={mediaPreviews.length >= MAX_IMAGES || showPollCreator}
                       data-testid="button-add-image"
                     >
                       <ImageIcon className="h-5 w-5" />
@@ -289,9 +434,20 @@ export function CreatePostButton({
                       size="icon"
                       className="rounded-full text-primary"
                       onClick={() => fileInputRef.current?.click()}
+                      disabled={mediaPreviews.length >= MAX_IMAGES || showPollCreator}
                       data-testid="button-add-video"
                     >
                       <Video className="h-5 w-5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className={`rounded-full ${showPollCreator ? 'text-primary bg-primary/10' : 'text-primary'}`}
+                      onClick={() => setShowPollCreator(!showPollCreator)}
+                      disabled={mediaPreviews.length > 0}
+                      data-testid="button-add-poll"
+                    >
+                      <BarChart3 className="h-5 w-5" />
                     </Button>
                     {newPostContent.trim() && (
                       <Button

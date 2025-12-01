@@ -6,13 +6,23 @@ import {
   SEARCH_DEBOUNCE_MS, 
   MIN_SEARCH_CHARS 
 } from "../constants";
-import { countActiveFilters, buildSearchParams } from "../utils";
-import type { HomeFilters, FilterActions } from "../types";
+import { 
+  countActiveFilters, 
+  buildSearchParams, 
+  getFilterPreferences, 
+  saveFilterPreferences,
+  getSearchHistory,
+  addToSearchHistory as addToHistory,
+  clearSearchHistory as clearHistory
+} from "../utils";
+import type { HomeFilters, FilterActions, SortValue, SearchHistoryState } from "../types";
 
-export function useHomeFilters(): HomeFilters & FilterActions & { activeFilterCount: number } {
+export function useHomeFilters(): HomeFilters & FilterActions & SearchHistoryState & { activeFilterCount: number } {
   const [, setLocation] = useLocation();
   const search = useSearch();
   const searchParams = new URLSearchParams(search);
+
+  const savedPrefs = getFilterPreferences();
 
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
@@ -21,6 +31,12 @@ export function useHomeFilters(): HomeFilters & FilterActions & { activeFilterCo
   const [condition, setCondition] = useState(searchParams.get("condition") || "all");
   const [locationFilter, setLocationFilter] = useState(searchParams.get("location") || "all");
   const [isBrokeStudentMode, setIsBrokeStudentMode] = useState(false);
+  
+  const [sortBy, setSortByState] = useState<SortValue>(savedPrefs.sortBy);
+  const [minRating, setMinRatingState] = useState(savedPrefs.minRating);
+  const [verifiedSellerOnly, setVerifiedSellerOnlyState] = useState(savedPrefs.verifiedSellerOnly);
+  
+  const [searchHistory, setSearchHistory] = useState<string[]>(() => getSearchHistory());
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -42,6 +58,31 @@ export function useHomeFilters(): HomeFilters & FilterActions & { activeFilterCo
     }
   }, [isBrokeStudentMode]);
 
+  const setSortBy = useCallback((sort: SortValue) => {
+    setSortByState(sort);
+    saveFilterPreferences({ sortBy: sort });
+  }, []);
+
+  const setMinRating = useCallback((rating: number) => {
+    setMinRatingState(rating);
+    saveFilterPreferences({ minRating: rating });
+  }, []);
+
+  const setVerifiedSellerOnly = useCallback((verified: boolean) => {
+    setVerifiedSellerOnlyState(verified);
+    saveFilterPreferences({ verifiedSellerOnly: verified });
+  }, []);
+
+  const addToSearchHistory = useCallback((query: string) => {
+    const newHistory = addToHistory(query);
+    setSearchHistory(newHistory);
+  }, []);
+
+  const clearSearchHistory = useCallback(() => {
+    clearHistory();
+    setSearchHistory([]);
+  }, []);
+
   const filters: HomeFilters = useMemo(() => ({
     searchQuery,
     debouncedSearch,
@@ -50,14 +91,20 @@ export function useHomeFilters(): HomeFilters & FilterActions & { activeFilterCo
     condition,
     locationFilter,
     isBrokeStudentMode,
-  }), [searchQuery, debouncedSearch, selectedCategory, priceRange, condition, locationFilter, isBrokeStudentMode]);
+    sortBy,
+    minRating,
+    verifiedSellerOnly,
+  }), [searchQuery, debouncedSearch, selectedCategory, priceRange, condition, locationFilter, isBrokeStudentMode, sortBy, minRating, verifiedSellerOnly]);
 
   const activeFilterCount = useMemo(() => countActiveFilters(filters), [filters]);
 
   const handleSearch = useCallback(() => {
+    if (searchQuery.length >= MIN_SEARCH_CHARS) {
+      addToSearchHistory(searchQuery);
+    }
     const params = buildSearchParams(filters);
     setLocation(params ? `/?${params}` : "/");
-  }, [filters, setLocation]);
+  }, [filters, setLocation, searchQuery, addToSearchHistory]);
 
   const clearFilters = useCallback(() => {
     setSearchQuery("");
@@ -67,6 +114,10 @@ export function useHomeFilters(): HomeFilters & FilterActions & { activeFilterCo
     setLocationFilter("all");
     setPriceRange([0, DEFAULT_MAX_PRICE]);
     setIsBrokeStudentMode(false);
+    setSortByState("newest");
+    setMinRatingState(0);
+    setVerifiedSellerOnlyState(false);
+    saveFilterPreferences({ sortBy: "newest", minRating: 0, verifiedSellerOnly: false });
     setLocation("/");
   }, [setLocation]);
 
@@ -80,12 +131,18 @@ export function useHomeFilters(): HomeFilters & FilterActions & { activeFilterCo
   return {
     ...filters,
     activeFilterCount,
+    searchHistory,
     setSearchQuery,
     setSelectedCategory,
     setPriceRange: handlePriceRangeChange,
     setCondition,
     setLocationFilter,
     toggleBrokeStudentMode,
+    setSortBy,
+    setMinRating,
+    setVerifiedSellerOnly,
+    addToSearchHistory,
+    clearSearchHistory,
     clearFilters,
     handleSearch,
   };

@@ -22,10 +22,14 @@ export const confessions = pgTable("confessions", {
   isAnonymous: boolean("is_anonymous").default(true),
   displayName: varchar("display_name", { length: 100 }),
   category: varchar("category", { length: 50 }),
+  mood: varchar("mood", { length: 20 }),
+  hasContentWarning: boolean("has_content_warning").default(false),
   upvotes: integer("upvotes").default(0),
   downvotes: integer("downvotes").default(0),
   commentsCount: integer("comments_count").default(0),
   viewsCount: integer("views_count").default(0),
+  meTooCount: integer("me_too_count").default(0),
+  confessionNumber: integer("confession_number"),
   status: confessionStatusEnum("status").default("approved"),
   isFeatured: boolean("is_featured").default(false),
   createdAt: timestamp("created_at").defaultNow(),
@@ -84,20 +88,34 @@ export const confessionViews = pgTable("confession_views", {
   index("idx_confession_views_confession").on(table.confessionId),
 ]);
 
+export const confessionMeToos = pgTable("confession_me_toos", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  confessionId: varchar("confession_id").notNull().references(() => confessions.id, { onDelete: "cascade" }),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_confession_me_toos_confession").on(table.confessionId),
+  index("idx_confession_me_toos_user").on(table.userId),
+]);
+
 export const insertConfessionSchema = createInsertSchema(confessions).omit({
   id: true,
   upvotes: true,
   downvotes: true,
   commentsCount: true,
   viewsCount: true,
+  meTooCount: true,
+  confessionNumber: true,
   createdAt: true,
 });
 
 export const createConfessionSchema = z.object({
-  content: z.string().min(10, "Confession must be at least 10 characters").max(2000),
+  content: z.string().min(10, "Confession must be at least 10 characters").max(500),
   isAnonymous: z.boolean().optional().default(true),
   displayName: z.string().max(100).optional(),
   category: z.string().max(50).optional(),
+  mood: z.enum(["happy", "sad", "angry", "confused", "excited"]).optional(),
+  hasContentWarning: z.boolean().optional().default(false),
 });
 
 export type Confession = typeof confessions.$inferSelect;
@@ -106,3 +124,4 @@ export type ConfessionVote = typeof confessionVotes.$inferSelect;
 export type ConfessionComment = typeof confessionComments.$inferSelect;
 export type ConfessionReport = typeof confessionReports.$inferSelect;
 export type ConfessionView = typeof confessionViews.$inferSelect;
+export type ConfessionMeToo = typeof confessionMeToos.$inferSelect;

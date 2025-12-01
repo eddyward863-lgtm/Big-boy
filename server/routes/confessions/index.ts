@@ -53,23 +53,28 @@ export function registerConfessionsRoutes(app: Express) {
         return res.status(401).json({ message: "Unauthorized" });
       }
 
-      const { content, category, isAnonymous } = req.body;
+      const { content, category, isAnonymous, mood, hasContentWarning } = req.body;
 
       if (!content || content.trim().length < 10) {
         return res.status(400).json({ message: "Confession must be at least 10 characters" });
       }
 
-      if (content.length > 2000) {
-        return res.status(400).json({ message: "Confession must not exceed 2000 characters" });
+      if (content.length > 500) {
+        return res.status(400).json({ message: "Confession must not exceed 500 characters" });
       }
 
-      const validCategories = ["general", "love", "academics", "drama", "advice", "funny", "secrets"];
-      const selectedCategory = category && validCategories.includes(category) ? category : "general";
+      const validCategories = ["campus_life", "relationships", "academic", "funny", "serious"];
+      const selectedCategory = category && validCategories.includes(category) ? category : "campus_life";
+
+      const validMoods = ["happy", "sad", "angry", "confused", "excited"];
+      const selectedMood = mood && validMoods.includes(mood) ? mood : null;
 
       const confession = await storage.createConfession({
         authorId: userId,
         content: content.trim(),
         category: selectedCategory,
+        mood: selectedMood,
+        hasContentWarning: hasContentWarning === true,
         isAnonymous: isAnonymous !== false,
       });
 
@@ -97,9 +102,11 @@ export function registerConfessionsRoutes(app: Express) {
         const enrichedConfessions = await Promise.all(
           result.confessions.map(async (confession) => {
             const userVote = await storage.getUserVote(confession.id, userId);
+            const userMeToo = await storage.getUserMeToo(confession.id, userId);
             return {
               ...confession,
               userVote: userVote?.voteType || null,
+              userMeToo: !!userMeToo,
               isOwner: confession.authorId === userId,
             };
           })
@@ -109,6 +116,7 @@ export function registerConfessionsRoutes(app: Express) {
         const guestConfessions = result.confessions.map(confession => ({
           ...confession,
           userVote: null,
+          userMeToo: false,
           isOwner: false,
         }));
         res.json({ ...result, confessions: guestConfessions });
@@ -244,6 +252,29 @@ export function registerConfessionsRoutes(app: Express) {
     } catch (error: any) {
       console.error("Error voting on confession:", error);
       res.status(500).json({ message: error.message || "Failed to vote on confession" });
+    }
+  });
+
+  // POST /api/confessions/:id/me-too - Toggle "Me Too" on a confession
+  app.post("/api/confessions/:id/me-too", isAuthenticated, async (req, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized - please login to relate to confessions" });
+      }
+
+      const { id } = req.params;
+
+      const confession = await storage.getConfession(id);
+      if (!confession || confession.status !== "approved") {
+        return res.status(404).json({ message: "Confession not found" });
+      }
+
+      const result = await storage.toggleMeToo(id, userId);
+      res.json(result);
+    } catch (error: any) {
+      console.error("Error toggling me too:", error);
+      res.status(500).json({ message: error.message || "Failed to update me too" });
     }
   });
 

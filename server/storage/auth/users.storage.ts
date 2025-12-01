@@ -7,7 +7,7 @@ import {
   type UpsertUser,
   type Follow,
 } from "../../../shared/schema";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql, or, ilike } from "drizzle-orm";
 import { generateReferralCode } from "../utils";
 
 export class UsersStorage {
@@ -105,6 +105,33 @@ export class UsersStorage {
 
   async getAllUsers(): Promise<User[]> {
     return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+
+  async searchUsers(query: string, limit = 10): Promise<Pick<User, 'id' | 'firstName' | 'lastName' | 'email' | 'username' | 'profileImageUrl'>[]> {
+    const searchPattern = `%${query}%`;
+    const results = await db
+      .select({
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        email: users.email,
+        username: users.username,
+        profileImageUrl: users.profileImageUrl,
+      })
+      .from(users)
+      .where(
+        and(
+          eq(users.isBanned, false),
+          or(
+            ilike(users.firstName, searchPattern),
+            ilike(users.lastName, searchPattern),
+            ilike(users.email, searchPattern),
+            ilike(users.username, searchPattern)
+          )
+        )
+      )
+      .limit(limit);
+    return results;
   }
 
   async verifyUser(id: string): Promise<User> {

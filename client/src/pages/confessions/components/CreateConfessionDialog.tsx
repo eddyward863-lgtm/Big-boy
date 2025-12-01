@@ -18,9 +18,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Eye, AlertTriangle } from "lucide-react";
-import { CATEGORIES } from "../constants";
+import { Eye, AlertTriangle, ShieldAlert } from "lucide-react";
+import { MOODS, MOOD_COLORS } from "../constants";
 import { useCreateConfession } from "../hooks";
+import type { MoodValue } from "../types";
+
+const CREATE_CATEGORIES = [
+  { value: "campus_life", label: "Campus Life" },
+  { value: "relationships", label: "Relationships" },
+  { value: "academic", label: "Academic" },
+  { value: "funny", label: "Funny" },
+  { value: "serious", label: "Serious" },
+];
+
+const MAX_CHARACTERS = 500;
 
 interface CreateConfessionDialogProps {
   open: boolean;
@@ -29,24 +40,37 @@ interface CreateConfessionDialogProps {
 
 export function CreateConfessionDialog({ open, onOpenChange }: CreateConfessionDialogProps) {
   const [newContent, setNewContent] = useState("");
-  const [newCategory, setNewCategory] = useState("general");
+  const [newCategory, setNewCategory] = useState("campus_life");
+  const [selectedMood, setSelectedMood] = useState<MoodValue | null>(null);
   const [isAnonymous, setIsAnonymous] = useState(true);
+  const [hasContentWarning, setHasContentWarning] = useState(false);
   
   const createMutation = useCreateConfession();
 
   const handleSubmit = () => {
     createMutation.mutate(
-      { content: newContent, category: newCategory, isAnonymous },
+      { 
+        content: newContent, 
+        category: newCategory, 
+        isAnonymous,
+        mood: selectedMood || undefined,
+        hasContentWarning,
+      },
       {
         onSuccess: () => {
           onOpenChange(false);
           setNewContent("");
-          setNewCategory("general");
+          setNewCategory("campus_life");
+          setSelectedMood(null);
           setIsAnonymous(true);
+          setHasContentWarning(false);
         },
       }
     );
   };
+
+  const charactersRemaining = MAX_CHARACTERS - newContent.length;
+  const isOverLimit = charactersRemaining < 0;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -61,23 +85,40 @@ export function CreateConfessionDialog({ open, onOpenChange }: CreateConfessionD
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div>
-            <Label htmlFor="category">Category</Label>
-            <Select value={newCategory} onValueChange={setNewCategory}>
-              <SelectTrigger data-testid="select-category">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {CATEGORIES.filter(c => c.value !== "all").map((cat) => (
-                  <SelectItem key={cat.value} value={cat.value}>
-                    <span className="flex items-center gap-2">
-                      <cat.icon className="h-4 w-4" />
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="category">Category</Label>
+              <Select value={newCategory} onValueChange={setNewCategory}>
+                <SelectTrigger data-testid="select-category">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {CREATE_CATEGORIES.map((cat) => (
+                    <SelectItem key={cat.value} value={cat.value}>
                       {cat.label}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="mood">Mood (optional)</Label>
+              <Select value={selectedMood || ""} onValueChange={(v) => setSelectedMood(v as MoodValue || null)}>
+                <SelectTrigger data-testid="select-mood">
+                  <SelectValue placeholder="Select mood" />
+                </SelectTrigger>
+                <SelectContent>
+                  {MOODS.map((mood) => (
+                    <SelectItem key={mood.value} value={mood.value}>
+                      <span className="flex items-center gap-2">
+                        <mood.icon className={`h-4 w-4 ${MOOD_COLORS[mood.value]}`} />
+                        {mood.label}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
           <div>
             <Label htmlFor="content">Your Confession</Label>
@@ -87,27 +128,49 @@ export function CreateConfessionDialog({ open, onOpenChange }: CreateConfessionD
               value={newContent}
               onChange={(e) => setNewContent(e.target.value)}
               className="min-h-[120px] resize-none"
-              maxLength={2000}
+              maxLength={MAX_CHARACTERS}
               data-testid="textarea-confession"
             />
-            <p className="text-xs text-muted-foreground mt-1 text-right">
-              {newContent.length}/2000
+            <p className={`text-xs mt-1 text-right ${isOverLimit ? "text-red-500" : charactersRemaining <= 50 ? "text-yellow-500" : "text-muted-foreground"}`}>
+              {newContent.length}/{MAX_CHARACTERS}
             </p>
           </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Switch 
-                id="anonymous" 
-                checked={isAnonymous} 
-                onCheckedChange={setIsAnonymous}
-                data-testid="switch-anonymous"
-              />
-              <Label htmlFor="anonymous" className="flex items-center gap-1.5">
-                <Eye className="h-4 w-4" />
-                Post Anonymously
-              </Label>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Switch 
+                  id="anonymous" 
+                  checked={isAnonymous} 
+                  onCheckedChange={setIsAnonymous}
+                  data-testid="switch-anonymous"
+                />
+                <Label htmlFor="anonymous" className="flex items-center gap-1.5">
+                  <Eye className="h-4 w-4" />
+                  Post Anonymously
+                </Label>
+              </div>
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Switch 
+                  id="content-warning" 
+                  checked={hasContentWarning} 
+                  onCheckedChange={setHasContentWarning}
+                  data-testid="switch-content-warning"
+                />
+                <Label htmlFor="content-warning" className="flex items-center gap-1.5">
+                  <ShieldAlert className="h-4 w-4" />
+                  Content Warning
+                </Label>
+              </div>
             </div>
           </div>
+          {hasContentWarning && (
+            <div className="flex items-center gap-2 p-2 rounded-md bg-orange-500/10 text-orange-600 dark:text-orange-400">
+              <ShieldAlert className="h-4 w-4 flex-shrink-0" />
+              <span className="text-xs">This confession will be marked with a content warning for sensitive topics</span>
+            </div>
+          )}
           {!isAnonymous && (
             <div className="flex items-center gap-2 p-2 rounded-md bg-yellow-500/10 text-yellow-600 dark:text-yellow-400">
               <AlertTriangle className="h-4 w-4 flex-shrink-0" />
@@ -116,12 +179,12 @@ export function CreateConfessionDialog({ open, onOpenChange }: CreateConfessionD
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" onClick={() => onOpenChange(false)} data-testid="button-cancel-confession">
             Cancel
           </Button>
           <Button 
             onClick={handleSubmit}
-            disabled={newContent.trim().length < 10 || createMutation.isPending}
+            disabled={newContent.trim().length < 10 || isOverLimit || createMutation.isPending}
             className="bg-purple-600 hover:bg-purple-700"
             data-testid="button-submit-confession"
           >

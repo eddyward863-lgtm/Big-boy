@@ -40,10 +40,9 @@ export const CATEGORIES: CategoryItem[] = [
 export const MOODS: MoodItem[] = [
   { value: "happy", label: "Happy", icon: Smile },
   { value: "sad", label: "Sad", icon: Frown },
-  { value: "excited", label: "Excited", icon: Zap },
+  { value: "angry", label: "Angry", icon: Flame },
   { value: "confused", label: "Confused", icon: CircleHelp },
-  { value: "nervous", label: "Nervous", icon: Meh },
-  { value: "relieved", label: "Relieved", icon: ThumbsUp },
+  { value: "excited", label: "Excited", icon: Zap },
 ];
 
 export const REACTIONS: ReactionItem[] = [
@@ -88,10 +87,9 @@ export const CATEGORY_GRADIENTS: Record<string, string> = {
 export const MOOD_COLORS: Record<string, string> = {
   happy: "text-yellow-500",
   sad: "text-blue-500",
-  excited: "text-orange-500",
+  angry: "text-red-500",
   confused: "text-purple-500",
-  nervous: "text-gray-500",
-  relieved: "text-green-500",
+  excited: "text-orange-500",
 };
 
 export const REPORT_REASONS: ReportReason[] = [

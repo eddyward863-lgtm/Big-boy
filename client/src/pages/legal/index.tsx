@@ -314,11 +314,12 @@ export default function LegalPage() {
                   </AccordionItem>
 
                   <AccordionItem value="games">
-                    <AccordionTrigger>Can I win real money playing games?</AccordionTrigger>
+                    <AccordionTrigger>How do games and tokens work?</AccordionTrigger>
                     <AccordionContent className="text-muted-foreground">
-                      Yes! You can stake money on games like Ludo, Word Battle, and Trivia. 
-                      Winnings are credited to your wallet and can be withdrawn. 
-                      You can also practice for free before staking real money.
+                      You use Campus Tokens to play games like Ludo, Word Battle, and Trivia. 
+                      Win tokens from games and use them for gifts, VTU purchases, or save them. 
+                      Creators with 50,000+ tokens can request monthly cashouts. You can also 
+                      practice games for free before staking tokens.
                     </AccordionContent>
                   </AccordionItem>
 
@@ -369,9 +370,12 @@ export default function LegalPage() {
                   <section>
                     <h3 className="font-semibold text-base mb-2">Platform Role</h3>
                     <p className="text-muted-foreground">
-                      EKSU Marketplace is a platform that connects buyers and sellers. 
+                      EKSU Marketplace acts only as a facilitator for marketplace connections. 
                       We do not own, manufacture, or sell any products listed on the platform. 
-                      We are not responsible for the quality, safety, legality, or accuracy of listings.
+                      All transactions between buyers and sellers occur outside our platform - 
+                      we only connect interested parties. We are not responsible for the quality, 
+                      safety, legality, or accuracy of listings, nor for any transactions that 
+                      occur between users.
                     </p>
                   </section>
 
@@ -394,11 +398,29 @@ export default function LegalPage() {
                   </section>
 
                   <section>
-                    <h3 className="font-semibold text-base mb-2">Games & Staking</h3>
+                    <h3 className="font-semibold text-base mb-2">Campus Tokens</h3>
+                    <p className="text-muted-foreground mb-2">
+                      Campus Tokens are digital items used within the platform for games, gifts, 
+                      and other features. Important terms:
+                    </p>
+                    <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
+                      <li>Tokens have no cash value except when redeemed monthly by verified creators</li>
+                      <li>Token rate: 10 tokens = N1 (for purchase and creator cashout)</li>
+                      <li>Creators can request cashout with minimum 50,000 tokens balance</li>
+                      <li>All cashouts are subject to 7.5% VAT and 5% WHT where applicable</li>
+                      <li>Platform takes 30% fee on gift transactions; creators receive 70%</li>
+                      <li>Tokens are non-refundable once purchased</li>
+                      <li>Cashout requests are processed on 1st-5th of each month</li>
+                    </ul>
+                  </section>
+
+                  <section>
+                    <h3 className="font-semibold text-base mb-2">Games & Entertainment</h3>
                     <p className="text-muted-foreground">
-                      Games with staking involve real money and risk. Only stake what you can 
-                      afford to lose. We are not responsible for losses incurred through gaming. 
-                      Please gamble responsibly and within legal limits.
+                      Games on the platform use Campus Tokens for staking, not real money. 
+                      Winners receive tokens which can be used within the platform. Only stake 
+                      tokens you can afford to lose. We are not responsible for losses incurred 
+                      through gaming.
                     </p>
                   </section>
 

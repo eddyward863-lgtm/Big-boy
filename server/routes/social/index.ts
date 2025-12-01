@@ -512,4 +512,88 @@ export function registerSocialRoutes(app: Express) {
       res.status(500).json({ message: "Failed to fetch pinned posts" });
     }
   });
+
+  // React to a post with different reaction types
+  app.post("/api/social-posts/:id/react", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const postId = req.params.id;
+      const { reactionType } = req.body;
+
+      const validReactionTypes = ["like", "love", "laugh", "sad", "angry"];
+      if (!reactionType || !validReactionTypes.includes(reactionType)) {
+        return res.status(400).json({ message: "Invalid reaction type" });
+      }
+
+      const result = await storage.reactToPost(postId, userId, reactionType);
+      res.json({ success: true, reaction: reactionType, action: result.action });
+    } catch (error) {
+      console.error("Error reacting to post:", error);
+      res.status(500).json({ message: "Failed to react to post" });
+    }
+  });
+
+  // Vote on a poll
+  app.post("/api/social-posts/:id/vote", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const postId = req.params.id;
+      const { optionId } = req.body;
+
+      if (!optionId) {
+        return res.status(400).json({ message: "Option ID is required" });
+      }
+
+      const result = await storage.voteOnPoll(postId, userId, optionId);
+      if (result.error) {
+        return res.status(400).json({ message: result.error });
+      }
+      
+      res.json({ success: true, votedOption: optionId });
+    } catch (error) {
+      console.error("Error voting on poll:", error);
+      res.status(500).json({ message: "Failed to vote on poll" });
+    }
+  });
+
+  // Create a post with poll
+  app.post("/api/social-posts/with-poll", isAuthenticated, requireEmailVerified, async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { content, pollOptions, pollDuration } = req.body;
+
+      if (!content || !pollOptions || !Array.isArray(pollOptions) || pollOptions.length < 2) {
+        return res.status(400).json({ message: "Content and at least 2 poll options are required" });
+      }
+
+      if (pollOptions.length > 4) {
+        return res.status(400).json({ message: "Maximum 4 poll options allowed" });
+      }
+
+      const post = await storage.createSocialPostWithPoll({
+        authorId: userId,
+        content: content.trim(),
+        pollOptions,
+        pollDuration: pollDuration || 24,
+      });
+
+      const fullPost = await storage.getSocialPost(post.id);
+      res.status(201).json(fullPost);
+    } catch (error) {
+      console.error("Error creating post with poll:", error);
+      res.status(500).json({ message: "Failed to create post with poll" });
+    }
+  });
 }

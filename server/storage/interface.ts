@@ -483,6 +483,14 @@ export interface IStorage {
   hasUserReportedPost(postId: string, userId: string): Promise<boolean>;
   hideSocialPost(postId: string): Promise<void>;
   
+  // Social post reaction operations
+  reactToPost(postId: string, userId: string, reactionType: string): Promise<{ action: 'added' | 'updated' | 'removed' }>;
+  getPostReaction(postId: string, userId: string): Promise<string | undefined>;
+  
+  // Poll operations
+  createSocialPostWithPoll(post: { authorId: string; content: string; pollOptions: string[]; pollDuration: number }): Promise<SocialPost>;
+  voteOnPoll(postId: string, userId: string, optionId: string): Promise<{ error?: string }>;
+  
   // VTU (Virtual Top-Up) operations
   getVtuPlans(network?: string): Promise<VtuPlan[]>;
   getAllVtuPlans(): Promise<VtuPlan[]>;

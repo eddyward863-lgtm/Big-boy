@@ -9,6 +9,7 @@ import {
   decimal,
   boolean,
   pgEnum,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -40,6 +41,8 @@ export const products = pgTable("products", {
   inquiries: integer("inquiries").default(0),
   isBoosted: boolean("is_boosted").default(false),
   boostedUntil: timestamp("boosted_until"),
+  stockQuantity: integer("stock_quantity").default(0),
+  productVariants: jsonb("product_variants"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -81,6 +84,15 @@ export const insertProductSchema = createInsertSchema(products, {
   isBoosted: z.boolean().optional().default(false),
   boostedUntil: z.date().optional().nullable(),
   inquiries: z.number().optional().default(0),
+  stockQuantity: z.number().int().min(0).optional().default(0),
+  productVariants: z.object({
+    sizes: z.array(z.string()).optional(),
+    colors: z.array(z.string()).optional(),
+    customOptions: z.array(z.object({
+      name: z.string(),
+      values: z.array(z.string()),
+    })).optional(),
+  }).optional().nullable(),
 }).omit({
   id: true,
   sellerId: true,

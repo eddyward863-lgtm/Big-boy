@@ -1,6 +1,7 @@
+import { useMemo } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useHomeFilters, useHomeData } from "./hooks";
-import { filterProductsByPrice } from "./utils";
+import { filterProductsByPrice, sortProducts, filterByRating, filterByVerifiedSeller } from "./utils";
 import {
   QuickServices,
   FilterSidebar,
@@ -23,13 +24,22 @@ export default function Home() {
     condition,
     locationFilter,
     isBrokeStudentMode,
+    sortBy,
+    minRating,
+    verifiedSellerOnly,
     activeFilterCount,
+    searchHistory,
     setSearchQuery,
     setSelectedCategory,
     setPriceRange,
     setCondition,
     setLocationFilter,
     toggleBrokeStudentMode,
+    setSortBy,
+    setMinRating,
+    setVerifiedSellerOnly,
+    addToSearchHistory,
+    clearSearchHistory,
     clearFilters,
     handleSearch,
   } = useHomeFilters();
@@ -41,7 +51,13 @@ export default function Home() {
     locationFilter,
   });
 
-  const filteredProducts = filterProductsByPrice(products, priceRange);
+  const filteredProducts = useMemo(() => {
+    let result = filterProductsByPrice(products, priceRange);
+    result = filterByRating(result, minRating);
+    result = filterByVerifiedSeller(result, verifiedSellerOnly);
+    result = sortProducts(result, sortBy);
+    return result;
+  }, [products, priceRange, minRating, verifiedSellerOnly, sortBy]);
 
   const filterProps = {
     categories,
@@ -50,11 +66,17 @@ export default function Home() {
     locationFilter,
     priceRange,
     isBrokeStudentMode,
+    sortBy,
+    minRating,
+    verifiedSellerOnly,
     setSelectedCategory,
     setCondition,
     setLocationFilter,
     setPriceRange,
     toggleBrokeStudentMode,
+    setSortBy,
+    setMinRating,
+    setVerifiedSellerOnly,
     handleSearch,
     clearFilters,
   };
@@ -78,6 +100,9 @@ export default function Home() {
               searchQuery={searchQuery}
               setSearchQuery={setSearchQuery}
               handleSearch={handleSearch}
+              searchHistory={searchHistory}
+              addToSearchHistory={addToSearchHistory}
+              clearSearchHistory={clearSearchHistory}
             />
 
             <ActiveFilters

@@ -1,5 +1,5 @@
-import { EKSU_LOCATIONS, DEFAULT_MAX_PRICE, MIN_SEARCH_CHARS } from "./constants";
-import type { HomeFilters } from "./types";
+import { EKSU_LOCATIONS, DEFAULT_MAX_PRICE, MIN_SEARCH_CHARS, STORAGE_KEYS, MAX_SEARCH_HISTORY } from "./constants";
+import type { HomeFilters, FilterPreferences, SortValue, ProductWithSeller } from "./types";
 
 export function getLocationLabel(value: string): string {
   return EKSU_LOCATIONS.find(loc => loc.value === value)?.label || value;
@@ -12,6 +12,9 @@ export function countActiveFilters(filters: HomeFilters): number {
   if (filters.locationFilter !== "all") count++;
   if (filters.priceRange[0] > 0 || filters.priceRange[1] < DEFAULT_MAX_PRICE) count++;
   if (filters.debouncedSearch.length >= MIN_SEARCH_CHARS) count++;
+  if (filters.minRating > 0) count++;
+  if (filters.verifiedSellerOnly) count++;
+  if (filters.sortBy !== "newest") count++;
   return count;
 }
 
@@ -43,4 +46,98 @@ export function filterProductsByPrice<T extends { price: string | number }>(
     const price = parseFloat(p.price as string);
     return price >= priceRange[0] && price <= priceRange[1];
   });
+}
+
+export function getSearchHistory(): string[] {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEYS.SEARCH_HISTORY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addToSearchHistory(query: string): string[] {
+  const trimmedQuery = query.trim();
+  if (trimmedQuery.length < MIN_SEARCH_CHARS) return getSearchHistory();
+  
+  try {
+    const history = getSearchHistory();
+    const filtered = history.filter(h => h.toLowerCase() !== trimmedQuery.toLowerCase());
+    const newHistory = [trimmedQuery, ...filtered].slice(0, MAX_SEARCH_HISTORY);
+    localStorage.setItem(STORAGE_KEYS.SEARCH_HISTORY, JSON.stringify(newHistory));
+    return newHistory;
+  } catch {
+    return [];
+  }
+}
+
+export function clearSearchHistory(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEYS.SEARCH_HISTORY);
+  } catch {
+    // Silent fail for localStorage errors
+  }
+}
+
+export function getFilterPreferences(): FilterPreferences {
+  const defaultPrefs: FilterPreferences = {
+    sortBy: "newest",
+    minRating: 0,
+    verifiedSellerOnly: false,
+  };
+  
+  try {
+    const stored = localStorage.getItem(STORAGE_KEYS.FILTER_PREFERENCES);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      return { ...defaultPrefs, ...parsed };
+    }
+    return defaultPrefs;
+  } catch {
+    return defaultPrefs;
+  }
+}
+
+export function saveFilterPreferences(prefs: Partial<FilterPreferences>): void {
+  try {
+    const current = getFilterPreferences();
+    const updated = { ...current, ...prefs };
+    localStorage.setItem(STORAGE_KEYS.FILTER_PREFERENCES, JSON.stringify(updated));
+  } catch {
+    // Silent fail for localStorage errors
+  }
+}
+
+export function sortProducts(products: ProductWithSeller[], sortBy: SortValue): ProductWithSeller[] {
+  const sorted = [...products];
+  
+  switch (sortBy) {
+    case "price_low":
+      return sorted.sort((a, b) => parseFloat(a.price as string) - parseFloat(b.price as string));
+    case "price_high":
+      return sorted.sort((a, b) => parseFloat(b.price as string) - parseFloat(a.price as string));
+    case "newest":
+      return sorted.sort((a, b) => {
+        const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return dateB - dateA;
+      });
+    case "most_popular":
+      return sorted.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
+    case "best_rated":
+      return sorted.sort((a, b) => (b.seller?.rating || 0) - (a.seller?.rating || 0));
+    default:
+      return sorted;
+  }
+}
+
+export function filterByRating(products: ProductWithSeller[], minRating: number): ProductWithSeller[] {
+  if (minRating === 0) return products;
+  return products.filter(p => (p.seller?.rating || 0) >= minRating);
+}
+
+export function filterByVerifiedSeller(products: ProductWithSeller[], verifiedOnly: boolean): ProductWithSeller[] {
+  if (!verifiedOnly) return products;
+  return products.filter(p => p.seller?.isVerified === true);
 }
