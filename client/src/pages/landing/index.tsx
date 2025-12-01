@@ -398,7 +398,115 @@ export default function Landing() {
         </div>
       </section>
 
-      <section id="how-it-works" className="py-16 px-4">
+      <section className="py-16 px-4">
+        <div className="container mx-auto">
+          <h2 className="text-center text-3xl font-bold mb-4">
+            More Than Just a Marketplace
+          </h2>
+          <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
+            Discover all the features that make EKSU your complete campus companion
+          </p>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <Card className="overflow-visible">
+              <CardContent className="pt-6">
+                <div className="flex items-start gap-4">
+                  <div className="rounded-full bg-orange-500/10 p-3 flex-shrink-0">
+                    <Flame className="h-6 w-6 text-orange-500" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-1">The Plug</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Campus social feed. Share updates, discover trending topics, and connect with fellow students.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="overflow-visible">
+              <CardContent className="pt-6">
+                <div className="flex items-start gap-4">
+                  <div className="rounded-full bg-pink-500/10 p-3 flex-shrink-0">
+                    <Heart className="h-6 w-6 text-pink-500" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-1">Confessions</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Share anonymous confessions with the campus community. Express yourself freely.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="overflow-visible">
+              <CardContent className="pt-6">
+                <div className="flex items-start gap-4">
+                  <div className="rounded-full bg-purple-500/10 p-3 flex-shrink-0">
+                    <Mail className="h-6 w-6 text-purple-500" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-1">Secret Messages</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Send anonymous messages to anyone on campus. No account required to send.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="overflow-visible">
+              <CardContent className="pt-6">
+                <div className="flex items-start gap-4">
+                  <div className="rounded-full bg-blue-500/10 p-3 flex-shrink-0">
+                    <BookOpen className="h-6 w-6 text-blue-500" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-1">Novel Library</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Read and publish novels. Track your reading progress and discover new stories.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="overflow-visible">
+              <CardContent className="pt-6">
+                <div className="flex items-start gap-4">
+                  <div className="rounded-full bg-green-500/10 p-3 flex-shrink-0">
+                    <Smartphone className="h-6 w-6 text-green-500" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-1">VTU Services</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Buy airtime and data bundles at discounted rates. All networks supported.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="overflow-visible">
+              <CardContent className="pt-6">
+                <div className="flex items-start gap-4">
+                  <div className="rounded-full bg-amber-500/10 p-3 flex-shrink-0">
+                    <Gamepad2 className="h-6 w-6 text-amber-500" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold mb-1">Games</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Play fun games and compete with friends. Win tokens and rewards.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" className="py-16 px-4 bg-muted/30">
         <div className="container mx-auto">
           <h2 className="text-center text-3xl font-bold mb-4">
             How It Works

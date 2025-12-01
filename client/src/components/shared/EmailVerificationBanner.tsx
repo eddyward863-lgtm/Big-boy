@@ -49,11 +49,17 @@ export function EmailVerificationBanner({ email, onDismiss }: EmailVerificationB
   const handleResendVerification = async () => {
     setIsResending(true);
     try {
-      await apiRequest("POST", "/api/auth/resend-verification");
-      toast({
-        title: "Verification email sent",
-        description: "Please check your inbox for the verification link.",
-      });
+      const response = await apiRequest("POST", "/api/auth/send-verification-email", {});
+      const data = await response.json();
+      
+      if (data.success) {
+        toast({
+          title: "Verification email sent",
+          description: "Please check your inbox for the verification link or code.",
+        });
+      } else {
+        throw new Error(data.message || "Failed to send verification email");
+      }
     } catch (error: any) {
       toast({
         title: "Failed to send verification",
