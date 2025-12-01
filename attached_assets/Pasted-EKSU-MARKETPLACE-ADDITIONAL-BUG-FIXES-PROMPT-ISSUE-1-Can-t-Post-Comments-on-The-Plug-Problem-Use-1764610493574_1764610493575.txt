@@ -1,0 +1,208 @@
+EKSU MARKETPLACE - ADDITIONAL BUG FIXES PROMPT
+ISSUE 1: Can't Post Comments on The Plug
+Problem: Users cannot post comments on social posts in The Plug
+Fix:
+
+Check the /api/social-posts/[id]/comments POST endpoint
+Verify the comment form submission is working
+Ensure the comments table exists with correct columns
+Add proper error handling and show error toast if comment fails
+After successful comment, refresh the comments list
+Test the full flow: type comment → submit → see comment appear
+ISSUE 2: Hashtags Not Working (Mock Data)
+Problem: Hashtags shown are mock/fake data, not functional
+Fix:
+
+Implement real hashtag extraction from posts (parse #word patterns)
+Save hashtags to database when posts are created
+Create /api/hashtags/trending endpoint that queries actual hashtag usage
+Display real hashtag counts based on how many posts use each hashtag
+Make hashtags clickable - clicking shows all posts with that hashtag
+Remove any hardcoded/mock hashtag data
+ISSUE 3: Like Button Shows Multiple Reactions
+Problem: When trying to like a post, various reactions show up (like Facebook)
+Fix (choose one approach):
+
+Option A (Simple like X/Twitter): Remove reactions, keep only simple like/unlike toggle. Single heart icon, red when liked.
+Option B (Keep reactions): Make sure reactions panel works properly, user can select one reaction, it saves correctly
+If user wants Twitter-style: Remove the reaction picker entirely, make it a simple like button that toggles on/off.
+
+ISSUE 4: Easy Sharing to The Plug from Other Features
+Problem: Want to easily share content from games, novels, communities, products, study materials, hostels to The Plug
+Fix:
+
+Add "Share to Plug" button on:
+Game results screen (share score)
+Novel pages (share novel you're reading)
+Community posts
+Products (share product listing)
+Study materials
+Hostel listings
+When clicked, open The Plug post composer pre-filled with:
+Link to the content
+Auto-generated text like "Check out this product!" or "I just scored X in [game]!"
+Preview card of the shared content
+The shared post should display as a rich link card in the feed
+ISSUE 5: Confessions Should Post Without Moderation
+Problem: Confessions require moderation before appearing
+Fix:
+
+In confession submission, set is_approved: true by default (instant publish)
+Remove admin approval requirement for confessions
+Confessions should appear immediately after posting
+Keep report functionality so users can flag inappropriate content
+Only moderate AFTER if reported (post-moderation, not pre-moderation)
+ISSUE 6: Secret Messages - Public Access Without Account
+Problem: Secret message links require login to view/respond. Should work for anyone.
+Fix:
+
+Secret message viewing page (/secret/[linkId]) should be PUBLIC (no auth required)
+Anyone with the link can:
+See the prompt/question
+Submit an anonymous message
+WITHOUT creating an account or logging in
+Only the link CREATOR needs an account to:
+Create the link
+View received messages
+Update the secret message page to not redirect to login
+Same for seller catalogue - public access without login
+ISSUE 7: Revise Public/Landing Page Content
+Problem: The landing page, legal pages need updating
+Fix:
+
+Update landing page with:
+Clear value proposition for EKSU students
+Features overview (marketplace, social, games, VTU, etc.)
+How it works section
+Student testimonials (if available)
+Download/sign up CTA
+Create/update legal pages:
+/privacy - Privacy Policy (NDPR compliant for Nigeria)
+/terms - Terms of Service
+/about - About Us
+/contact - Contact information
+/faq - Frequently Asked Questions
+Footer should link to all these pages
+Make sure these pages are accessible without login
+ISSUE 8: Number Input Fields Are Not Editable
+Problem: In token amounts, filters, prices - number inputs feel "fixed" and hard to edit
+Fix:
+
+Replace any custom number steppers with standard text inputs for amounts
+Allow free typing of numbers (not just +/- buttons)
+Support Naira and Kobo (e.g., ₦1,500.50)
+Format display with commas for thousands (1,000 not 1000)
+Allow decimal points for kobo
+Remove any input restrictions that prevent editing
+Test on mobile keyboards (should open numeric keyboard)
+ISSUE 9: Categories Missing Everywhere
+Problem: No categories showing in product listing, home page filters
+Fix:
+
+Check if categories exist in database
+If empty, seed the database with categories:
+INSERT INTO categories (id, name, slug, icon) VALUES
+  (gen_random_uuid(), 'Electronics', 'electronics', 'smartphone'),
+  (gen_random_uuid(), 'Phones & Tablets', 'phones-tablets', 'phone'),
+  (gen_random_uuid(), 'Laptops & Computers', 'laptops-computers', 'laptop'),
+  (gen_random_uuid(), 'Fashion - Men', 'fashion-men', 'shirt'),
+  (gen_random_uuid(), 'Fashion - Women', 'fashion-women', 'dress'),
+  (gen_random_uuid(), 'Shoes & Footwear', 'shoes', 'shoe'),
+  (gen_random_uuid(), 'Bags & Accessories', 'bags-accessories', 'bag'),
+  (gen_random_uuid(), 'Books & Textbooks', 'books', 'book'),
+  (gen_random_uuid(), 'Study Materials', 'study-materials', 'file-text'),
+  (gen_random_uuid(), 'Food & Groceries', 'food', 'utensils'),
+  (gen_random_uuid(), 'Health & Beauty', 'health-beauty', 'heart'),
+  (gen_random_uuid(), 'Home & Living', 'home-living', 'home'),
+  (gen_random_uuid(), 'Sports & Fitness', 'sports', 'dumbbell'),
+  (gen_random_uuid(), 'Services', 'services', 'briefcase'),
+  (gen_random_uuid(), 'Tickets & Events', 'tickets', 'ticket'),
+  (gen_random_uuid(), 'Others', 'others', 'package');
+Verify /api/categories endpoint returns the list
+Display categories in filter panel and product creation form
+Add category icons for visual recognition
+ISSUE 10: Location Not Accurate
+Problem: Distance showing wrong (e.g., 200km when in Ekiti)
+Fix:
+
+Check if user location is being captured correctly (latitude/longitude)
+Use browser Geolocation API properly
+Calculate distance using Haversine formula correctly
+If coordinates seem wrong, default to "Location unavailable"
+Add manual location selection as fallback
+For EKSU campus, use known coordinates:
+EKSU Main Campus: approximately 7.7194° N, 5.2664° E
+Verify distance calculations from this reference point
+ISSUE 11: Add Specific EKSU Location Options
+Problem: Need specific campus areas as location options
+Fix:
+
+Add predefined location options for EKSU area:
+School Gate
+Osekita
+Yemkem
+Satellite
+Phase 2
+Iworoko
+Town (Ado-Ekiti)
+Faculty Areas (Engineering, Science, Arts, etc.)
+Hostels (specific hostel names)
+Users can select from dropdown OR type custom location
+Use these in:
+Product listing (seller location)
+User profile
+Meetup point selection
+Hostel listings
+Show these as quick filters on home page
+ISSUE 12: Email Verification Not Sending + Skip If Already Verified
+Problem:
+
+Verification code emails not being sent
+Should skip verification if email already verified
+Fix for email not sending:
+
+Check email service credentials (Resend API key or SMTP settings)
+Verify email sending function is being called
+Add logging to see if emails are attempted
+Check spam/junk folder instructions are shown
+Test with a known working email address
+Verify sender domain is configured properly
+Fix for already verified users:
+
+Before showing verification screen, check user.emailVerified or user.email_verified
+If already verified, skip verification step entirely
+Don't show "Enter 6-digit code" if email is already verified
+Redirect verified users directly to the app
+// Pseudocode
+if (user.emailVerified) {
+  // Skip verification, go to home/dashboard
+  redirect('/home');
+} else {
+  // Show verification code input
+  showVerificationScreen();
+}
+
+Remaining Work for Novel Library:
+1. Chapter Management - Authors need to create, edit, ano delete chapters within their novels
+• Chapter creation form (title, content)
+• Chapter editor interface
+• Chapter ordering/sequencing
+• Chapter preview
+2. Chapter Content Editor - A proper editor for writing chapter content
+• Rich text editor or markdown support
+• Save drafts
+• Auto-save functionality
+3. Chapter Pricing/Locking - If using the chapterUnlocks and unlockPrice schema
+• Set unlock prices for specific chapters
+• Manage which chapters are locked
+Novel Publishing - Mark novels as published/drafted
+• Publish/unpublish state management
+• Set publication date
+5. Reader Features - Complement the author side with reader features
+• Continue reading tracking (partially implemented)
+• Bookmarks and likes for chapters
+• Ratings and reviews
+
+
+Also add editor for posting , photo editor a good one and fast normally and on stories 
+Implement music on story and posts too 
