@@ -4,3 +4,4 @@ export * from './analytics.schema';
 export * from './settings.schema';
 export * from './chatbot.schema';
 export * from './secret-messages.schema';
+export * from './location.schema';

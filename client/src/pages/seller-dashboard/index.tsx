@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -39,6 +39,11 @@ import {
   Clock,
   ArrowRight,
   ListOrdered,
+  Upload,
+  FileSpreadsheet,
+  X,
+  Check,
+  AlertCircle,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import type { Product } from "@shared/schema";
@@ -54,6 +59,15 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -61,6 +75,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatDistanceToNow } from "date-fns";
+import * as XLSX from "xlsx";
 
 interface SellerStats {
   totalListings: number;
@@ -130,6 +145,238 @@ interface RecentOrder {
     lastName: string | null;
     profileImageUrl: string | null;
   } | null;
+}
+
+interface ParsedProduct {
+  title: string;
+  description: string;
+  price: string;
+  category: string;
+  condition: string;
+  location: string;
+  negotiable: boolean;
+  sizes?: string;
+  colors?: string;
+}
+
+function BulkUploadDialog() {
+  const [open, setOpen] = useState(false);
+  const [parsedProducts, setParsedProducts] = useState<ParsedProduct[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  const importMutation = useMutation({
+    mutationFn: async (products: ParsedProduct[]) => {
+      return await apiRequest("POST", "/api/products/bulk-import", { products });
+    },
+    onSuccess: (data: any) => {
+      toast({
+        title: "Import Complete",
+        description: `Successfully imported ${data.imported} products. ${data.failed} failed.`,
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/products/my-listings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/seller/stats"] });
+      setOpen(false);
+      setParsedProducts([]);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Import Failed",
+        description: error.message || "Failed to import products",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setError(null);
+    const fileExtension = file.name.split('.').pop()?.toLowerCase();
+
+    if (!['csv', 'xlsx', 'xls'].includes(fileExtension || '')) {
+      setError('Please upload a CSV or Excel file (.csv, .xlsx, .xls)');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = e.target?.result;
+        const workbook = XLSX.read(data, { type: 'binary' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet) as any[];
+
+        if (jsonData.length === 0) {
+          setError('No data found in the file');
+          return;
+        }
+
+        if (jsonData.length > 50) {
+          setError('Maximum 50 products can be imported at once');
+          return;
+        }
+
+        const products: ParsedProduct[] = jsonData.map((row) => ({
+          title: row.title || row.name || row.productName || '',
+          description: row.description || row.desc || '',
+          price: String(row.price || '0'),
+          category: row.category || row.categoryName || '',
+          condition: row.condition || 'new',
+          location: row.location || 'EKSU Campus',
+          negotiable: row.negotiable === true || row.negotiable === 'yes' || row.negotiable === 'true',
+          sizes: row.sizes || row.size || '',
+          colors: row.colors || row.color || '',
+        }));
+
+        setParsedProducts(products);
+      } catch (err: any) {
+        setError('Failed to parse file: ' + (err.message || 'Unknown error'));
+      }
+    };
+    reader.onerror = () => setError('Failed to read file');
+    reader.readAsBinaryString(file);
+  };
+
+  const handleImport = () => {
+    if (parsedProducts.length === 0) return;
+    importMutation.mutate(parsedProducts);
+  };
+
+  const clearUpload = () => {
+    setParsedProducts([]);
+    setError(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline" data-testid="button-bulk-upload">
+          <Upload className="mr-2 h-4 w-4" />
+          Bulk Upload
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <FileSpreadsheet className="h-5 w-5" />
+            Bulk Product Upload
+          </DialogTitle>
+          <DialogDescription>
+            Upload a CSV or Excel file with your products. Required columns: title, price, category.
+            Optional: description, condition, location, negotiable, sizes, colors
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="flex items-center justify-center w-full">
+            <label
+              htmlFor="bulk-upload-file"
+              className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-md cursor-pointer hover-elevate transition-colors"
+              data-testid="drop-zone-bulk-upload"
+            >
+              <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                <Upload className="w-8 h-8 mb-2 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">
+                  Click to upload CSV or Excel file
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Max 50 products per import
+                </p>
+              </div>
+              <input
+                id="bulk-upload-file"
+                ref={fileInputRef}
+                type="file"
+                className="hidden"
+                accept=".csv,.xlsx,.xls"
+                onChange={handleFileUpload}
+                data-testid="input-file-bulk-upload"
+              />
+            </label>
+          </div>
+
+          {error && (
+            <div className="flex items-center gap-2 p-3 rounded-md bg-destructive/10 text-destructive text-sm">
+              <AlertCircle className="h-4 w-4" />
+              {error}
+            </div>
+          )}
+
+          {parsedProducts.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-medium">
+                  Preview ({parsedProducts.length} products)
+                </h4>
+                <Button variant="ghost" size="sm" onClick={clearUpload} data-testid="button-clear-upload">
+                  <X className="h-4 w-4 mr-1" />
+                  Clear
+                </Button>
+              </div>
+
+              <div className="max-h-60 overflow-y-auto border rounded-md">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-8">#</TableHead>
+                      <TableHead>Title</TableHead>
+                      <TableHead>Price</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {parsedProducts.map((product, index) => {
+                      const isValid = product.title.length >= 3 && parseFloat(product.price) > 0;
+                      return (
+                        <TableRow key={index} data-testid={`row-preview-${index}`}>
+                          <TableCell className="text-muted-foreground">{index + 1}</TableCell>
+                          <TableCell className="font-medium truncate max-w-[150px]">
+                            {product.title || '-'}
+                          </TableCell>
+                          <TableCell>
+                            {parseFloat(product.price) > 0 ? `₦${parseFloat(product.price).toLocaleString()}` : '-'}
+                          </TableCell>
+                          <TableCell>{product.category || '-'}</TableCell>
+                          <TableCell>
+                            {isValid ? (
+                              <Check className="h-4 w-4 text-green-500" />
+                            ) : (
+                              <AlertCircle className="h-4 w-4 text-yellow-500" />
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} data-testid="button-cancel-bulk">
+            Cancel
+          </Button>
+          <Button
+            onClick={handleImport}
+            disabled={parsedProducts.length === 0 || importMutation.isPending}
+            data-testid="button-confirm-import"
+          >
+            {importMutation.isPending ? "Importing..." : `Import ${parsedProducts.length} Products`}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 function StatsCard({
@@ -539,6 +786,7 @@ export default function SellerDashboard() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <BulkUploadDialog />
           <Button variant="outline" asChild data-testid="button-view-products">
             <Link href="/products">
               <Package className="mr-2 h-4 w-4" />

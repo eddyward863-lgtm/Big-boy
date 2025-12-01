@@ -1,7 +1,14 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Heart, Share2, Check, Loader2, Flame, Zap, ShieldCheck, AlertCircle, Package } from "lucide-react";
+import { MapPin, Heart, Share2, Check, Loader2, Flame, Zap, ShieldCheck, AlertCircle, Package, Ruler, Palette } from "lucide-react";
 import type { ProductInfoProps } from "../types";
+
+interface ProductVariants {
+  size?: string[];
+  color?: string[];
+  [key: string]: string[] | undefined;
+}
 
 export function ProductInfo({
   product,
@@ -17,11 +24,37 @@ export function ProductInfo({
   onWishlistToggle,
   isWishlistPending,
 }: ProductInfoProps) {
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
+  
   const isHotDeal = isOnSale && discountPercent > 20;
   const stockQuantity = (product as any).stockQuantity ?? 0;
   const isLowStock = stockQuantity > 0 && stockQuantity < 5;
   const isOutOfStock = stockQuantity === 0 && (product as any).stockQuantity !== undefined && (product as any).stockQuantity !== null;
   const sellerKycVerified = product.seller?.ninVerified || product.seller?.isVerified;
+  
+  const variants: ProductVariants | null = (product as any).productVariants || (product as any).variants || null;
+  const hasVariants = variants && Object.keys(variants).some(key => {
+    const arr = variants[key];
+    return Array.isArray(arr) && arr.length > 0;
+  });
+
+  const handleVariantSelect = (variantType: string, value: string) => {
+    setSelectedVariants(prev => ({
+      ...prev,
+      [variantType]: prev[variantType] === value ? '' : value
+    }));
+  };
+
+  const getVariantIcon = (type: string) => {
+    switch (type.toLowerCase()) {
+      case 'size':
+        return Ruler;
+      case 'color':
+        return Palette;
+      default:
+        return null;
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -162,6 +195,53 @@ export function ProductInfo({
           {product.description}
         </p>
       </div>
+
+      {hasVariants && variants && (
+        <div className="space-y-4" data-testid="section-product-variants">
+          <h2 className="font-semibold">Product Options</h2>
+          {Object.entries(variants).map(([variantType, options]) => {
+            if (!Array.isArray(options) || options.length === 0) return null;
+            const Icon = getVariantIcon(variantType);
+            return (
+              <div key={variantType} className="space-y-2">
+                <div className="flex items-center gap-2 text-sm font-medium capitalize">
+                  {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
+                  {variantType}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {options.map((option) => {
+                    const isSelected = selectedVariants[variantType] === option;
+                    return (
+                      <Button
+                        key={option}
+                        variant={isSelected ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => handleVariantSelect(variantType, option)}
+                        className={`min-w-[60px] ${isSelected ? "" : ""}`}
+                        data-testid={`button-variant-${variantType}-${option}`}
+                      >
+                        {option}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+          {Object.values(selectedVariants).some(Boolean) && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="text-selected-variants">
+              <span>Selected:</span>
+              {Object.entries(selectedVariants)
+                .filter(([, value]) => value)
+                .map(([type, value]) => (
+                  <Badge key={type} variant="secondary" className="capitalize">
+                    {type}: {value}
+                  </Badge>
+                ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

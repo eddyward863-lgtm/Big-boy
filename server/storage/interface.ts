@@ -125,6 +125,7 @@ import type {
   FlashSale,
   InsertFlashSale,
   UpdateFlashSale,
+  CampusPickupPoint,
 } from "../../shared/schema";
 
 export interface IStorage {
@@ -422,7 +423,14 @@ export interface IStorage {
   recordUniquePostView(postId: string, viewerId: string): Promise<boolean>;
   
   // User location operations
-  updateUserLocation(userId: string, latitude: string, longitude: string): Promise<User>;
+  updateUserLocation(userId: string, latitude: string, longitude: string, locationName?: string): Promise<User>;
+  updateUserLocationPrivacy(userId: string, privacy: 'exact' | 'area' | 'hidden'): Promise<User>;
+  getUserLocation(userId: string): Promise<{ latitude: string | null; longitude: string | null; location: string | null; lastLocationUpdate: Date | null; locationPrivacy: string | null } | undefined>;
+  
+  // Campus pickup points operations
+  getActivePickupPoints(): Promise<CampusPickupPoint[]>;
+  getPickupPoint(id: string): Promise<CampusPickupPoint | undefined>;
+  getAllPickupPoints(): Promise<CampusPickupPoint[]>;
   
   // Username and system account operations
   getUserByUsername(username: string): Promise<User | undefined>;
@@ -538,6 +546,11 @@ export interface IStorage {
   getKycVerificationById(id: string): Promise<KycVerification | undefined>;
   updateKycVerification(id: string, data: Partial<KycVerification>): Promise<KycVerification>;
   getPendingKycVerifications(): Promise<KycVerification[]>;
+  getUserKycVerifications(userId: string): Promise<KycVerification[]>;
+  
+  // Vacation mode operations
+  hideAllUserProducts(userId: string): Promise<void>;
+  showAllUserProducts(userId: string): Promise<void>;
   
   // Scheduled VTU Purchase operations
   getUserScheduledPurchases(userId: string): Promise<ScheduledVtuPurchase[]>;

@@ -69,7 +69,7 @@ export function useGeolocation(options?: UseGeolocationOptions): UseGeolocationR
   }, []);
 
   // Send location to server
-  const sendLocationToServer = useCallback(async (lat: number, lng: number) => {
+  const sendLocationToServer = useCallback(async (lat: number, lng: number, locationName?: string) => {
     if (!isAuthenticated || !mergedOptions.sendToServer) return;
     
     // Throttle server updates to at most once per minute
@@ -80,6 +80,7 @@ export function useGeolocation(options?: UseGeolocationOptions): UseGeolocationR
       await apiRequest('PATCH', '/api/users/me/location', {
         latitude: lat,
         longitude: lng,
+        locationName,
       });
       lastServerUpdateRef.current = now;
     } catch (err) {
@@ -105,7 +106,7 @@ export function useGeolocation(options?: UseGeolocationOptions): UseGeolocationR
 
       // Send to server if we got valid coordinates
       if (locationInfo.latitude && locationInfo.longitude) {
-        sendLocationToServer(locationInfo.latitude, locationInfo.longitude);
+        sendLocationToServer(locationInfo.latitude, locationInfo.longitude, locationInfo.locationName);
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to get location';

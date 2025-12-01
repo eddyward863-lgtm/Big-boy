@@ -13,6 +13,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const userRoleEnum = pgEnum("user_role", ["buyer", "seller", "both", "admin"]);
+export const locationPrivacyEnumType = pgEnum("location_privacy", ["exact", "area", "hidden"]);
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -64,6 +65,9 @@ export const users = pgTable("users", {
   transactionPinSet: boolean("transaction_pin_set").default(false),
   pinAttempts: integer("pin_attempts").default(0),
   pinLockUntil: timestamp("pin_lock_until"),
+  vacationMode: boolean("vacation_mode").default(false),
+  vacationEndDate: timestamp("vacation_end_date"),
+  vacationMessage: text("vacation_message"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -211,3 +215,11 @@ export type SetupPinInput = z.infer<typeof setupPinSchema>;
 export type ChangePinInput = z.infer<typeof changePinSchema>;
 export type VerifyPinInput = z.infer<typeof verifyPinSchema>;
 export type ResetPinConfirmInput = z.infer<typeof resetPinConfirmSchema>;
+
+export const vacationModeSchema = z.object({
+  enabled: z.boolean(),
+  endDate: z.string().optional().nullable(),
+  message: z.string().max(500).optional().nullable(),
+});
+
+export type VacationModeInput = z.infer<typeof vacationModeSchema>;

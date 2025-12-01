@@ -191,7 +191,13 @@ export class DatabaseStorage implements IStorage {
   }
   async awardTrustBadge(userId: string) { return this.usersStorage.awardTrustBadge(userId); }
   async revokeTrustBadge(userId: string) { return this.usersStorage.revokeTrustBadge(userId); }
-  async updateUserLocation(userId: string, latitude: string, longitude: string) { return this.usersStorage.updateUserLocation(userId, latitude, longitude); }
+  async updateUserLocation(userId: string, latitude: string, longitude: string, locationName?: string) { return this.usersStorage.updateUserLocation(userId, latitude, longitude, locationName); }
+  async updateUserLocationPrivacy(userId: string, privacy: 'exact' | 'area' | 'hidden') { return this.usersStorage.updateUserLocationPrivacy(userId, privacy); }
+  async getUserLocation(userId: string) { return this.usersStorage.getUserLocation(userId); }
+  
+  async getActivePickupPoints() { return this.miscStorage.getActivePickupPoints(); }
+  async getPickupPoint(id: string) { return this.miscStorage.getPickupPoint(id); }
+  async getAllPickupPoints() { return this.miscStorage.getAllPickupPoints(); }
   async updateUserPassword(userId: string, hashedPassword: string) { return this.usersStorage.updateUserPassword(userId, hashedPassword); }
 
   async upsertUser(user: UpsertUser): Promise<User> {
@@ -808,6 +814,8 @@ export class DatabaseStorage implements IStorage {
   async getSellerReviews(sellerId: string) { return this.miscStorage.getSellerReviews(sellerId); }
   async getSellerProductInquiries(sellerId: string, limit?: number) { return this.messagesStorage.getSellerProductInquiries(sellerId, limit); }
   async getSellerOrders(sellerId: string) { return this.walletStorage.getSellerOrders(sellerId); }
+  async getTrendingSearches(limit?: number) { return this.miscStorage.getTrendingSearches(limit); }
+  async incrementTrendingSearch(query: string) { return this.miscStorage.incrementTrendingSearch(query); }
 
   // ==================== ADMIN OPERATIONS ====================
   async getAllPlatformSettings() { return this.adminStorage.getAllPlatformSettings(); }
@@ -818,6 +826,15 @@ export class DatabaseStorage implements IStorage {
   async getKycVerificationById(id: string) { return this.adminStorage.getKycVerificationById(id); }
   async updateKycVerification(id: string, data: Partial<KycVerification>) { return this.adminStorage.updateKycVerification(id, data); }
   async getPendingKycVerifications() { return this.adminStorage.getPendingKycVerifications(); }
+  async getUserKycVerifications(userId: string): Promise<KycVerification[]> {
+    return this.adminStorage.getUserKycVerifications(userId);
+  }
+  async hideAllUserProducts(userId: string): Promise<void> {
+    await this.productsStorage.hideAllUserProducts(userId);
+  }
+  async showAllUserProducts(userId: string): Promise<void> {
+    await this.productsStorage.showAllUserProducts(userId);
+  }
   async getActiveAnnouncements() { return this.adminStorage.getActiveAnnouncements(); }
   async getAnnouncement(id: string) { return this.adminStorage.getAnnouncement(id) as any; }
   async createAnnouncement(data: CreateAnnouncementInput & { authorId: string }) { return this.adminStorage.createAnnouncement(data as any); }

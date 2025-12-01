@@ -305,6 +305,118 @@ router.delete("/products/:id", isAuthenticated, async (req: any, res) => {
   }
 });
 
+router.post("/products/bulk-import", isAuthenticated, async (req: any, res) => {
+  try {
+    const userId = getUserId(req);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
+    }
+    
+    if (user.role !== "seller" && user.role !== "admin") {
+      return res.status(403).json({ 
+        message: "Only sellers can import products" 
+      });
+    }
+
+    const { products: productsData } = req.body;
+    
+    if (!Array.isArray(productsData) || productsData.length === 0) {
+      return res.status(400).json({ message: "No products provided for import" });
+    }
+
+    if (productsData.length > 50) {
+      return res.status(400).json({ message: "Maximum 50 products can be imported at once" });
+    }
+
+    const categories = await storage.getCategories();
+    const categoryMap = new Map(categories.map(c => [c.name.toLowerCase(), c.id]));
+
+    const results: { success: any[]; failed: { row: number; error: string }[] } = {
+      success: [],
+      failed: []
+    };
+
+    for (let i = 0; i < productsData.length; i++) {
+      const item = productsData[i];
+      
+      try {
+        const title = item.title || item.name || item.productName || '';
+        const description = item.description || item.desc || '';
+        const priceStr = String(item.price || '0').replace(/[^0-9.]/g, '');
+        const price = parseFloat(priceStr) || 0;
+        const condition = item.condition || 'new';
+        const category = item.category || item.categoryName || '';
+        const location = item.location || 'EKSU Campus';
+        const negotiable = item.negotiable === true || item.negotiable === 'yes' || item.negotiable === 'true';
+        
+        if (!title || title.length < 3) {
+          results.failed.push({ row: i + 1, error: 'Title is required (min 3 characters)' });
+          continue;
+        }
+        
+        if (price <= 0) {
+          results.failed.push({ row: i + 1, error: 'Valid price is required' });
+          continue;
+        }
+        
+        const categoryId = categoryMap.get(category.toLowerCase()) || categories[0]?.id;
+        
+        if (!categoryId) {
+          results.failed.push({ row: i + 1, error: 'No valid category found' });
+          continue;
+        }
+
+        let variants = null;
+        if (item.sizes || item.colors) {
+          variants = {};
+          if (item.sizes) {
+            variants.size = String(item.sizes).split(',').map((s: string) => s.trim()).filter(Boolean);
+          }
+          if (item.colors) {
+            variants.color = String(item.colors).split(',').map((s: string) => s.trim()).filter(Boolean);
+          }
+        }
+
+        const product = await storage.createProduct({
+          title,
+          description: description || `${title} - Available for sale`,
+          price: price.toString(),
+          categoryId,
+          condition: ['new', 'like-new', 'good', 'fair'].includes(condition.toLowerCase()) 
+            ? condition.toLowerCase() 
+            : 'new',
+          location,
+          negotiable,
+          sellerId: userId,
+          images: ['/placeholder-product.png'],
+          productVariants: variants,
+          isApproved: true,
+          isAvailable: true,
+        });
+
+        results.success.push({ id: product.id, title: product.title });
+      } catch (itemError: any) {
+        results.failed.push({ row: i + 1, error: itemError.message || 'Failed to create product' });
+      }
+    }
+
+    res.json({
+      message: `Imported ${results.success.length} products, ${results.failed.length} failed`,
+      imported: results.success.length,
+      failed: results.failed.length,
+      results
+    });
+  } catch (error: any) {
+    console.error("Error importing products:", error);
+    res.status(500).json({ message: error.message || "Failed to import products" });
+  }
+});
+
 router.post("/products/:id/sold", isAuthenticated, async (req: any, res) => {
   try {
     const userId = getUserId(req);
@@ -474,6 +586,38 @@ router.delete("/flash-sales/:id", isAuthenticated, requireAdmin, async (req: any
   } catch (error) {
     console.error("Error deleting flash sale:", error);
     res.status(500).json({ message: "Failed to delete flash sale" });
+  }
+});
+
+router.get("/trending-searches", async (req, res) => {
+  try {
+    const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
+    const trendingSearches = await storage.getTrendingSearches(limit);
+    res.json(trendingSearches);
+  } catch (error) {
+    console.error("Error fetching trending searches:", error);
+    res.status(500).json({ message: "Failed to fetch trending searches" });
+  }
+});
+
+router.post("/trending-searches", async (req, res) => {
+  try {
+    const { query } = req.body;
+    
+    if (!query || typeof query !== "string") {
+      return res.status(400).json({ message: "Query is required" });
+    }
+    
+    const trimmedQuery = query.trim();
+    if (trimmedQuery.length < 2) {
+      return res.status(400).json({ message: "Query must be at least 2 characters" });
+    }
+    
+    const trendingSearch = await storage.incrementTrendingSearch(trimmedQuery);
+    res.json(trendingSearch);
+  } catch (error) {
+    console.error("Error tracking search:", error);
+    res.status(500).json({ message: "Failed to track search" });
   }
 });
 

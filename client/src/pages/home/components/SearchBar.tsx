@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +9,8 @@ import {
   PopoverTrigger 
 } from "@/components/ui/popover";
 import { Search, Mic, MicOff, History, X, TrendingUp } from "lucide-react";
-import { MIN_SEARCH_CHARS, TRENDING_SEARCHES } from "../constants";
+import { MIN_SEARCH_CHARS } from "../constants";
+import { apiRequest } from "@/lib/queryClient";
 
 interface SearchBarProps {
   searchQuery: string;
@@ -17,7 +19,10 @@ interface SearchBarProps {
   searchHistory: string[];
   addToSearchHistory: (query: string) => void;
   clearSearchHistory: () => void;
+  trendingSearches?: string[];
 }
+
+const DEFAULT_TRENDING = ["iPhone", "Laptop", "Textbooks", "Room Decor", "Shoes", "Chargers", "Headphones", "Mattress"];
 
 export function SearchBar({ 
   searchQuery, 
@@ -26,12 +31,19 @@ export function SearchBar({
   searchHistory,
   addToSearchHistory,
   clearSearchHistory,
+  trendingSearches = DEFAULT_TRENDING,
 }: SearchBarProps) {
   const [isListening, setIsListening] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const trackSearchMutation = useMutation({
+    mutationFn: async (query: string) => {
+      await apiRequest("POST", "/api/trending-searches", { query });
+    },
+  });
 
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -73,6 +85,7 @@ export function SearchBar({
   const handleHistoryClick = (query: string) => {
     setSearchQuery(query);
     setShowDropdown(false);
+    trackSearchMutation.mutate(query);
     setTimeout(() => handleSearch(), 0);
   };
 
@@ -80,13 +93,21 @@ export function SearchBar({
     setSearchQuery(query);
     setShowDropdown(false);
     addToSearchHistory(query);
+    trackSearchMutation.mutate(query);
     setTimeout(() => handleSearch(), 0);
   };
 
   const handleInputFocus = () => {
-    if (searchHistory.length > 0 || TRENDING_SEARCHES.length > 0) {
+    if (searchHistory.length > 0 || trendingSearches.length > 0) {
       setShowDropdown(true);
     }
+  };
+
+  const handleSearchSubmit = () => {
+    if (searchQuery.trim().length >= MIN_SEARCH_CHARS) {
+      trackSearchMutation.mutate(searchQuery.trim());
+    }
+    handleSearch();
   };
 
   const handleInputBlur = () => {
@@ -105,7 +126,7 @@ export function SearchBar({
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
-              handleSearch();
+              handleSearchSubmit();
               setShowDropdown(false);
             }
           }}
@@ -131,7 +152,7 @@ export function SearchBar({
           </Button>
         )}
 
-        {showDropdown && (searchHistory.length > 0 || TRENDING_SEARCHES.length > 0) && (
+        {showDropdown && (searchHistory.length > 0 || trendingSearches.length > 0) && (
           <div 
             className="absolute z-50 w-full mt-1 bg-popover border rounded-md shadow-md"
             data-testid="dropdown-search-suggestions"
@@ -174,25 +195,27 @@ export function SearchBar({
               </div>
             )}
 
-            <div className="p-2">
-              <div className="flex items-center gap-1 text-xs text-muted-foreground mb-2">
-                <TrendingUp className="h-3 w-3" />
-                <span>Trending Searches</span>
+            {trendingSearches.length > 0 && (
+              <div className="p-2">
+                <div className="flex items-center gap-1 text-xs text-muted-foreground mb-2">
+                  <TrendingUp className="h-3 w-3" />
+                  <span>Trending Searches</span>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {trendingSearches.map((query, index) => (
+                    <Badge
+                      key={`trending-${index}`}
+                      variant="secondary"
+                      className="cursor-pointer"
+                      onClick={() => handleTrendingClick(query)}
+                      data-testid={`trending-search-${index}`}
+                    >
+                      {query}
+                    </Badge>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-1">
-                {TRENDING_SEARCHES.map((query, index) => (
-                  <Badge
-                    key={`trending-${index}`}
-                    variant="secondary"
-                    className="cursor-pointer"
-                    onClick={() => handleTrendingClick(query)}
-                    data-testid={`trending-search-${index}`}
-                  >
-                    {query}
-                  </Badge>
-                ))}
-              </div>
-            </div>
+            )}
           </div>
         )}
       </div>

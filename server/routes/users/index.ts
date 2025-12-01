@@ -3,7 +3,7 @@ import { storage } from "../../storage";
 import { isAuthenticated } from "../../auth";
 import { uploadToObjectStorage } from "../../object-storage";
 import { sendNewFollowerEmail } from "../../email-service";
-import { roleUpdateSchema } from "../../../shared/schema";
+import { roleUpdateSchema, vacationModeSchema } from "../../../shared/schema";
 import {
   getUserId,
   upload,
@@ -554,7 +554,7 @@ router.patch("/users/me/location", isAuthenticated, async (req: any, res) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
     
-    const { latitude, longitude } = req.body;
+    const { latitude, longitude, locationName } = req.body;
     
     if (latitude === undefined || longitude === undefined) {
       return res.status(400).json({ message: "Latitude and longitude are required" });
@@ -567,12 +567,108 @@ router.patch("/users/me/location", isAuthenticated, async (req: any, res) => {
       return res.status(400).json({ message: "Invalid coordinates" });
     }
     
-    const user = await storage.updateUserLocation(userId, lat.toString(), lng.toString());
+    const user = await storage.updateUserLocation(userId, lat.toString(), lng.toString(), locationName);
     const { password, ...safeUser } = user;
     res.json(safeUser);
   } catch (error) {
     console.error("Error updating location:", error);
     res.status(500).json({ message: "Failed to update location" });
+  }
+});
+
+router.put("/users/me/location", isAuthenticated, async (req: any, res) => {
+  try {
+    const userId = getUserId(req);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const { latitude, longitude, locationName } = req.body;
+    
+    if (latitude === undefined || longitude === undefined) {
+      return res.status(400).json({ message: "Latitude and longitude are required" });
+    }
+    
+    const lat = parseFloat(latitude);
+    const lng = parseFloat(longitude);
+    
+    if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+      return res.status(400).json({ message: "Invalid coordinates" });
+    }
+    
+    const user = await storage.updateUserLocation(userId, lat.toString(), lng.toString(), locationName);
+    const { password, ...safeUser } = user;
+    res.json(safeUser);
+  } catch (error) {
+    console.error("Error updating location:", error);
+    res.status(500).json({ message: "Failed to update location" });
+  }
+});
+
+router.patch("/users/me/location-privacy", isAuthenticated, async (req: any, res) => {
+  try {
+    const userId = getUserId(req);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const { privacy } = req.body;
+    
+    if (!privacy || !['exact', 'area', 'hidden'].includes(privacy)) {
+      return res.status(400).json({ message: "Privacy must be 'exact', 'area', or 'hidden'" });
+    }
+    
+    const user = await storage.updateUserLocationPrivacy(userId, privacy);
+    const { password, ...safeUser } = user;
+    res.json(safeUser);
+  } catch (error) {
+    console.error("Error updating location privacy:", error);
+    res.status(500).json({ message: "Failed to update location privacy" });
+  }
+});
+
+router.get("/users/:id/location", async (req: any, res) => {
+  try {
+    const targetUserId = req.params.id;
+    const location = await storage.getUserLocation(targetUserId);
+    
+    if (!location) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    const privacy = (location.locationPrivacy as 'exact' | 'area' | 'hidden') || 'hidden';
+    
+    if (privacy === 'hidden') {
+      return res.json({
+        latitude: null,
+        longitude: null,
+        locationName: null,
+        canShowDistance: false,
+        privacy: 'hidden',
+      });
+    }
+    
+    if (privacy === 'area') {
+      return res.json({
+        latitude: null,
+        longitude: null,
+        locationName: location.location,
+        canShowDistance: false,
+        privacy: 'area',
+      });
+    }
+    
+    res.json({
+      latitude: location.latitude,
+      longitude: location.longitude,
+      locationName: location.location,
+      lastLocationUpdate: location.lastLocationUpdate,
+      canShowDistance: true,
+      privacy: 'exact',
+    });
+  } catch (error) {
+    console.error("Error fetching user location:", error);
+    res.status(500).json({ message: "Failed to fetch user location" });
   }
 });
 
@@ -599,6 +695,152 @@ router.patch("/users/me/username", isAuthenticated, async (req: any, res) => {
   } catch (error) {
     console.error("Error updating username:", error);
     res.status(500).json({ message: "Failed to update username" });
+  }
+});
+
+router.get("/users/:id/badges", async (req, res) => {
+  try {
+    const userId = req.params.id;
+    const user = await storage.getUser(userId);
+    
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    const badges: { type: string; label: string; description: string }[] = [];
+    
+    if (user.role === 'admin') {
+      badges.push({
+        type: 'admin',
+        label: 'Admin',
+        description: 'Platform administrator'
+      });
+    }
+    
+    if (user.ninVerified || user.isVerified) {
+      badges.push({
+        type: 'verified',
+        label: 'Verified User',
+        description: 'Identity has been verified'
+      });
+    }
+    
+    const kycVerifications = await storage.getUserKycVerifications(userId);
+    const hasStudentIdVerification = kycVerifications.some(
+      (kyc: any) => kyc.documentType === 'student_id' && kyc.status === 'approved'
+    );
+    
+    if (hasStudentIdVerification) {
+      badges.push({
+        type: 'verified_student',
+        label: 'Verified Student',
+        description: 'Student status has been verified'
+      });
+    }
+    
+    const totalSales = user.totalSales || 0;
+    if (totalSales >= 100) {
+      badges.push({
+        type: 'top_seller',
+        label: 'Top Seller',
+        description: '100+ successful sales on the marketplace'
+      });
+    } else if (totalSales >= 50) {
+      badges.push({
+        type: 'trusted_seller',
+        label: 'Trusted Seller',
+        description: '50+ successful sales on the marketplace'
+      });
+    }
+    
+    if (user.isTrustedSeller) {
+      if (!badges.some(b => b.type === 'trusted_seller' || b.type === 'top_seller')) {
+        badges.push({
+          type: 'trusted_seller',
+          label: 'Trusted Seller',
+          description: 'Recognized for excellent service'
+        });
+      }
+    }
+    
+    res.json({
+      userId,
+      badges,
+      stats: {
+        totalSales: user.totalSales || 0,
+        trustScore: user.trustScore || '5.0',
+        totalRatings: user.totalRatings || 0,
+      }
+    });
+  } catch (error) {
+    console.error("Error fetching user badges:", error);
+    res.status(500).json({ message: "Failed to fetch user badges" });
+  }
+});
+
+router.put("/users/me/vacation-mode", isAuthenticated, async (req: any, res) => {
+  try {
+    const userId = getUserId(req);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const validationResult = vacationModeSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      const errors = validationResult.error.flatten();
+      return res.status(400).json({ 
+        message: "Validation failed",
+        errors: errors.fieldErrors
+      });
+    }
+    
+    const { enabled, endDate, message } = validationResult.data;
+    
+    const updateData: any = {
+      vacationMode: enabled,
+      vacationMessage: message || null,
+      vacationEndDate: endDate ? new Date(endDate) : null,
+    };
+    
+    const updatedUser = await storage.updateUserProfile(userId, updateData);
+    
+    if (enabled) {
+      await storage.hideAllUserProducts(userId);
+    } else {
+      await storage.showAllUserProducts(userId);
+    }
+    
+    const { password, ...safeUser } = updatedUser;
+    res.json({
+      message: enabled ? "Vacation mode enabled" : "Vacation mode disabled",
+      user: safeUser
+    });
+  } catch (error) {
+    console.error("Error updating vacation mode:", error);
+    res.status(500).json({ message: "Failed to update vacation mode" });
+  }
+});
+
+router.get("/users/me/vacation-mode", isAuthenticated, async (req: any, res) => {
+  try {
+    const userId = getUserId(req);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    res.json({
+      enabled: user.vacationMode || false,
+      endDate: user.vacationEndDate?.toISOString() || null,
+      message: user.vacationMessage || null,
+    });
+  } catch (error) {
+    console.error("Error fetching vacation mode:", error);
+    res.status(500).json({ message: "Failed to fetch vacation mode" });
   }
 });
 

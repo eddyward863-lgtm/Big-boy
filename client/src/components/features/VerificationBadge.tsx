@@ -1,8 +1,8 @@
-import { BadgeCheck, Crown, Store, Shield } from "lucide-react";
+import { BadgeCheck, Crown, Store, Shield, GraduationCap, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-export type VerificationType = "verified" | "official" | "seller" | "admin";
+export type VerificationType = "verified" | "official" | "seller" | "admin" | "verified_student" | "top_seller";
 
 interface VerificationBadgeProps {
   type: VerificationType;
@@ -39,6 +39,20 @@ const badgeConfig = {
     bgColor: "bg-red-500/10",
     label: "Admin",
     description: "Platform administrator",
+  },
+  verified_student: {
+    icon: GraduationCap,
+    color: "text-green-500",
+    bgColor: "bg-green-500/10",
+    label: "Verified Student",
+    description: "Student ID verified by EKSU",
+  },
+  top_seller: {
+    icon: Trophy,
+    color: "text-yellow-500",
+    bgColor: "bg-yellow-500/10",
+    label: "Top Seller",
+    description: "100+ successful sales on the platform",
   },
 };
 

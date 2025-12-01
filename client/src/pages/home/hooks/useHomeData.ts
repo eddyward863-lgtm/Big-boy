@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { MIN_SEARCH_CHARS } from "../constants";
-import type { Category, SponsoredAd } from "@shared/schema";
+import { MIN_SEARCH_CHARS, TRENDING_SEARCHES } from "../constants";
+import type { Category, SponsoredAd, TrendingSearch } from "@shared/schema";
 import type { ProductWithSeller, HomeDataResult } from "../types";
 
 interface UseHomeDataParams {
@@ -10,12 +10,16 @@ interface UseHomeDataParams {
   locationFilter: string;
 }
 
+interface ExtendedHomeDataResult extends HomeDataResult {
+  trendingSearches: string[];
+}
+
 export function useHomeData({
   debouncedSearch,
   selectedCategory,
   condition,
   locationFilter,
-}: UseHomeDataParams): HomeDataResult {
+}: UseHomeDataParams): ExtendedHomeDataResult {
   const { data: categories } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
   });
@@ -33,10 +37,20 @@ export function useHomeData({
     queryKey: ["/api/ads/active", { type: "marketplace" }],
   });
 
+  const { data: trendingSearchesData } = useQuery<TrendingSearch[]>({
+    queryKey: ["/api/trending-searches"],
+    staleTime: 60000,
+  });
+
+  const trendingSearches = trendingSearchesData 
+    ? trendingSearchesData.map(ts => ts.query)
+    : TRENDING_SEARCHES;
+
   return {
     categories,
     products,
     sponsoredAds,
     isLoading,
+    trendingSearches,
   };
 }

@@ -800,4 +800,29 @@ export function registerMiscRoutes(app: Express) {
       res.status(500).json({ message: "Failed to mark announcement as read" });
     }
   });
+
+  // ==================== CAMPUS PICKUP POINTS ====================
+
+  app.get("/api/pickup-points", async (req, res) => {
+    try {
+      const pickupPoints = await storage.getActivePickupPoints();
+      res.json(pickupPoints);
+    } catch (error) {
+      console.error("Error fetching pickup points:", error);
+      res.status(500).json({ message: "Failed to fetch pickup points" });
+    }
+  });
+
+  app.get("/api/pickup-points/:id", async (req, res) => {
+    try {
+      const pickupPoint = await storage.getPickupPoint(req.params.id);
+      if (!pickupPoint) {
+        return res.status(404).json({ message: "Pickup point not found" });
+      }
+      res.json(pickupPoint);
+    } catch (error) {
+      console.error("Error fetching pickup point:", error);
+      res.status(500).json({ message: "Failed to fetch pickup point" });
+    }
+  });
 }

@@ -257,17 +257,54 @@ export class UsersStorage {
     return created;
   }
 
-  async updateUserLocation(userId: string, latitude: string, longitude: string): Promise<User> {
+  async updateUserLocation(userId: string, latitude: string, longitude: string, locationName?: string): Promise<User> {
     const [updated] = await db
       .update(users)
       .set({ 
         latitude, 
-        longitude, 
+        longitude,
+        location: locationName ?? undefined,
+        lastLocationUpdate: new Date(),
         updatedAt: new Date() 
       })
       .where(eq(users.id, userId))
       .returning();
     return updated;
+  }
+
+  async updateUserLocationPrivacy(userId: string, privacy: 'exact' | 'area' | 'hidden'): Promise<User> {
+    const [updated] = await db
+      .update(users)
+      .set({ 
+        locationPrivacy: privacy,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return updated;
+  }
+
+  async getUserLocation(userId: string): Promise<{ latitude: string | null; longitude: string | null; location: string | null; lastLocationUpdate: Date | null; locationPrivacy: string | null } | undefined> {
+    const [user] = await db
+      .select({
+        latitude: users.latitude,
+        longitude: users.longitude,
+        location: users.location,
+        lastLocationUpdate: users.lastLocationUpdate,
+        locationPrivacy: users.locationPrivacy,
+      })
+      .from(users)
+      .where(eq(users.id, userId));
+    
+    if (!user) return undefined;
+    
+    return {
+      latitude: user.latitude,
+      longitude: user.longitude,
+      location: user.location,
+      lastLocationUpdate: user.lastLocationUpdate,
+      locationPrivacy: user.locationPrivacy,
+    };
   }
 
   async updateUserPassword(userId: string, hashedPassword: string): Promise<User> {

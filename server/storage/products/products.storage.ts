@@ -214,4 +214,18 @@ export class ProductsStorage {
     const [created] = await db.insert(categories).values(category).returning();
     return created;
   }
+
+  async hideAllUserProducts(userId: string): Promise<void> {
+    await db
+      .update(products)
+      .set({ isAvailable: false, updatedAt: new Date() })
+      .where(eq(products.sellerId, userId));
+  }
+
+  async showAllUserProducts(userId: string): Promise<void> {
+    await db
+      .update(products)
+      .set({ isAvailable: true, updatedAt: new Date() })
+      .where(eq(products.sellerId, userId));
+  }
 }

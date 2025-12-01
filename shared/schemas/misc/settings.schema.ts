@@ -32,6 +32,10 @@ export const userSettings = pgTable("user_settings", {
   theme: varchar("theme", { length: 20 }).default("system"),
   currency: varchar("currency", { length: 10 }).default("NGN"),
   preferences: jsonb("preferences"),
+  latitude: varchar("latitude", { length: 50 }),
+  longitude: varchar("longitude", { length: 50 }),
+  locationVisible: boolean("location_visible").default(false),
+  lastLocationUpdate: timestamp("last_location_update"),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
   index("idx_user_settings_user").on(table.userId),

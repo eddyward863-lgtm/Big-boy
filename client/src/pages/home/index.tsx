@@ -49,7 +49,7 @@ export default function Home() {
     handleSearch,
   } = useHomeFilters();
 
-  const { categories, products, sponsoredAds, isLoading } = useHomeData({
+  const { categories, products, sponsoredAds, isLoading, trendingSearches } = useHomeData({
     debouncedSearch,
     selectedCategory,
     condition,
@@ -114,6 +114,7 @@ export default function Home() {
               searchHistory={searchHistory}
               addToSearchHistory={addToSearchHistory}
               clearSearchHistory={clearSearchHistory}
+              trendingSearches={trendingSearches}
             />
 
             <ActiveFilters

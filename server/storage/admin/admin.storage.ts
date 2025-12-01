@@ -98,6 +98,14 @@ export class AdminStorage {
       .orderBy(kycVerifications.createdAt);
   }
 
+  async getUserKycVerifications(userId: string): Promise<KycVerification[]> {
+    return await db
+      .select()
+      .from(kycVerifications)
+      .where(eq(kycVerifications.userId, userId))
+      .orderBy(desc(kycVerifications.createdAt));
+  }
+
   async createKycLog(data: {
     verificationId: string;
     action: string;

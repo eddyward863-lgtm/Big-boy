@@ -3,6 +3,7 @@ import {
   reviews,
   watchlist,
   savedSearches,
+  trendingSearches,
   reports,
   hostels,
   events,
@@ -18,11 +19,13 @@ import {
   passwordResetTokens,
   users,
   products,
+  campusPickupPoints,
   type Review,
   type InsertReview,
   type Watchlist,
   type SavedSearch,
   type InsertSavedSearch,
+  type TrendingSearch,
   type Report,
   type Hostel,
   type InsertHostel,
@@ -41,6 +44,7 @@ import {
   type Product,
   type PasswordResetToken,
   type User,
+  type CampusPickupPoint,
 } from "../../../shared/schema";
 import { eq, and, desc, gt, like, sql } from "drizzle-orm";
 
@@ -553,5 +557,71 @@ export class MiscStorage {
     }, [] as Review[]);
     
     return uniqueReviews;
+  }
+
+  async getTrendingSearches(limit: number = 10): Promise<TrendingSearch[]> {
+    return await db
+      .select()
+      .from(trendingSearches)
+      .orderBy(desc(trendingSearches.searchCount))
+      .limit(limit);
+  }
+
+  async incrementTrendingSearch(query: string): Promise<TrendingSearch> {
+    const normalizedQuery = query.toLowerCase().trim();
+    
+    if (!normalizedQuery || normalizedQuery.length < 2) {
+      throw new Error("Query must be at least 2 characters");
+    }
+    
+    const [existing] = await db
+      .select()
+      .from(trendingSearches)
+      .where(eq(trendingSearches.query, normalizedQuery));
+    
+    if (existing) {
+      const [updated] = await db
+        .update(trendingSearches)
+        .set({
+          searchCount: sql`${trendingSearches.searchCount} + 1`,
+          lastSearched: new Date(),
+        })
+        .where(eq(trendingSearches.id, existing.id))
+        .returning();
+      return updated;
+    }
+    
+    const [created] = await db
+      .insert(trendingSearches)
+      .values({
+        query: normalizedQuery,
+        searchCount: 1,
+        lastSearched: new Date(),
+      })
+      .returning();
+    return created;
+  }
+
+  async getActivePickupPoints(): Promise<CampusPickupPoint[]> {
+    return await db
+      .select()
+      .from(campusPickupPoints)
+      .where(eq(campusPickupPoints.isActive, true))
+      .orderBy(campusPickupPoints.name);
+  }
+
+  async getPickupPoint(id: string): Promise<CampusPickupPoint | undefined> {
+    const [point] = await db
+      .select()
+      .from(campusPickupPoints)
+      .where(eq(campusPickupPoints.id, id));
+    return point;
+  }
+
+  async getAllPickupPoints(): Promise<CampusPickupPoint[]> {
+    return await db
+      .select()
+      .from(campusPickupPoints)
+      .orderBy(campusPickupPoints.name);
   }
 }

@@ -5,6 +5,7 @@ import {
   timestamp,
   varchar,
   integer,
+  boolean,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -34,7 +35,16 @@ export const savedSearches = pgTable("saved_searches", {
   index("idx_saved_searches_user").on(table.userId),
 ]);
 
-import { boolean } from 'drizzle-orm/pg-core';
+export const trendingSearches = pgTable("trending_searches", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  query: varchar("query", { length: 200 }).notNull().unique(),
+  searchCount: integer("search_count").default(1).notNull(),
+  lastSearched: timestamp("last_searched").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_trending_searches_query").on(table.query),
+  index("idx_trending_searches_count").on(table.searchCount),
+]);
 
 export const insertSearchHistorySchema = createInsertSchema(searchHistory).omit({
   id: true,
@@ -46,6 +56,13 @@ export const insertSavedSearchSchema = createInsertSchema(savedSearches).omit({
   createdAt: true,
 });
 
+export const insertTrendingSearchSchema = createInsertSchema(trendingSearches).omit({
+  id: true,
+  searchCount: true,
+  lastSearched: true,
+  createdAt: true,
+});
+
 export const createSavedSearchSchema = insertSavedSearchSchema.extend({
   query: z.string().min(1, "Search query is required"),
 });
@@ -54,3 +71,5 @@ export type SearchHistory = typeof searchHistory.$inferSelect;
 export type InsertSearchHistory = z.infer<typeof insertSearchHistorySchema>;
 export type SavedSearch = typeof savedSearches.$inferSelect;
 export type InsertSavedSearch = z.infer<typeof insertSavedSearchSchema>;
+export type TrendingSearch = typeof trendingSearches.$inferSelect;
+export type InsertTrendingSearch = z.infer<typeof insertTrendingSearchSchema>;
