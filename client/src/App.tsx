@@ -22,6 +22,7 @@ import { MobileKeyboardContext, useMobileKeyboardProvider } from "@/hooks/useMob
 import { PageSkeleton, AuthLoadingSkeleton } from "@/components/shared/PageSkeleton";
 import { ConnectionStatus } from "@/components/shared/ConnectionStatus";
 import { AnimatePresence, motion } from "framer-motion";
+import { GiftAnimationQueue } from "@/components/features/GiftAnimation";
 
 // Redirect component for backwards compatibility
 function RedirectToVtuTab({ tab }: { tab: string }) {
@@ -591,6 +592,7 @@ function App() {
               <TooltipProvider>
                 <OfflineIndicator />
                 <Toaster />
+                <GiftAnimationQueue />
                 <Router />
                 <ChatBot />
                 <CompareFloatingButton />
