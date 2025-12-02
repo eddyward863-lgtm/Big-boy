@@ -1,0 +1,39 @@
+1. The refresh rate is so crazy that if I'm scrolling everywhere turns blank, let it be like X Twitter please 
+2. What's with the constant connecting icon showing at the top it's too common wtf 
+3. My following folkowers etc is not showing 
+3. When I went to admin panel , all the functions are not working at all
+5. Also in campus token 
+If I click on gift it takes me back to stats and I can say none of the functions there are even working , the gifts are not displaying 
+6. To buy tokens highest should be 800k tokens and people can also try to type in their own number that they want to buy 
+Gift animation etc not showing at all 
+Error Report
+Error Report: Frontend Error Report
+
+An error occurred in the EksuMarketPlace application
+Error Message
+
+URL: https://eksu-digital-marketplace.onrender.com/admin Error: 'text/html' is not a valid JavaScript MIME type. Stack: undefined
+Timestamp
+
+2025-12-02T04:55:33.096Z
+Technical Details
+
+{
+  "componentStack": "\nLazy\nF@https://eksu-digital-marketplace.onrender.com/assets/index-C-YgWexK.js:414:63353\ncomponent\n$@https://eksu-digital-marketplace.onrender.com/assets/index-C-YgWexK.js:49:3321\nRr@https://eksu-digital-marketplace.onrender.com/assets/index-C-YgWexK.js:49:4167\nSuspense\nmain\nqF@https://eksu-digital-marketplace.onrender.com/assets/index-C-YgWexK.js:470:31781\nTooltipProviderProvider@https://eksu-digital-marketplace.onrender.com/assets/index-C-YgWexK.js:49:45820\nTooltipProvider@https://eksu-digital-marketplace.onrender.com/assets/index-C-YgWexK.js:414:50978\nsN@https://eksu-digital-marketplace.onrender.com/assets/index-C-YgWexK.js:414:60066\ntN@https://eksu-digital-marketplace.onrender.com/assets/index-C-YgWexK.js:414:59336\nF2@https://eksu-digital-marketplace.onrender.com/assets/index-C-YgWexK.js:49:40360\nF@https://eksu-digital-marketplace.onrender.com/assets/index-C-YgWexK.js:414:63353\nXF@https://eksu-digital-marketplace.onrender.com/assets/index-C-YgWexK.js:470:38443
+",
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Mobile/15E148 Safari/604.1",
+  "timestamp": "2025-12-02T04:55:32.326Z"
+
+
+
+  Also let it be fast to load icons and the site should be fast 
+
+  Please reduce those annoying stuffs 
+  Also when o go to messages , enter it, it takes me back, I enter a chat again my friend it takes me back to where I'll see list of names 
+  Also when I click on a message the pin stuff apply let it be like archive when when I move stuff 
+  Also add editors to stories and posts including adding music too etc 
+  Set limit to stories to be 40 secs 
+  Let all medias be clear 
+  Also movies and anime I thought we said it would be other people that would be posting it and not me if we can't find a way maybe you remove it 
+  Novel too not working 
+  For novels let a book cover be mandatory and other details too you think 
