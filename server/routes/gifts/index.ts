@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { z } from "zod";
 import { storage } from "../../storage";
 import { isAuthenticated } from "../../auth";
-import { getUserId } from "../common";
+import { getUserId, createAndBroadcastNotification, broadcastToUser } from "../common";
 import { ALL_GIFTS, REVENUE_SPLITS, SUPPORTER_TIER_THRESHOLDS } from "../../../shared/schema";
 
 export function registerGiftRoutes(app: Express) {
@@ -137,6 +137,37 @@ export function registerGiftRoutes(app: Express) {
         contentId: validated.contentId,
         createdAt: new Date().toISOString(),
       };
+
+      const senderDisplayName = validated.isAnonymous 
+        ? "Someone" 
+        : (sender ? `${sender.firstName} ${sender.lastName}` : "Someone");
+      
+      await createAndBroadcastNotification({
+        userId: validated.recipientId,
+        type: "gift",
+        title: isMysteryBonus ? "Gift Received with MYSTERY BONUS!" : "You received a gift!",
+        message: isMysteryBonus 
+          ? `${senderDisplayName} sent you a ${gift.name}! You got ${bonusMultiplier - 100}% bonus tokens!`
+          : `${senderDisplayName} sent you a ${gift.name}${validated.message ? `: "${validated.message}"` : ""}`,
+        link: "/wallet",
+        relatedUserId: validated.isAnonymous ? undefined : senderId,
+      });
+
+      broadcastToUser(validated.recipientId, {
+        type: "gift_received",
+        gift: {
+          name: gift.name,
+          tier: gift.tier,
+          price: gift.price,
+          icon: gift.icon,
+          animation: gift.animation,
+        },
+        senderName: senderDisplayName,
+        message: validated.message,
+        isMysteryBonus,
+        bonusMultiplier,
+        creatorShare: actualCreatorShare,
+      });
 
       res.json({
         success: true,

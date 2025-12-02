@@ -1,4 +1,4 @@
-import { eq, and, lte, gte, lt, desc, asc, sql } from "drizzle-orm";
+import { eq, and, lte, gte, lt, desc, asc, sql, count } from "drizzle-orm";
 import { db } from "../../db";
 import {
   promoFlashSales,
@@ -9,6 +9,8 @@ import {
   emergencySales,
   seasonalGuides,
   seasonalGuideItems,
+  promotedContent,
+  promotionAnalytics,
   products,
   users,
   type PromoFlashSale,
@@ -31,6 +33,11 @@ import {
   type UpdateSeasonalGuide,
   type SeasonalGuideItem,
   type InsertSeasonalGuideItem,
+  type PromotedContent,
+  type InsertPromotedContent,
+  type UpdatePromotedContent,
+  type PromotionAnalytics,
+  type InsertPromotionAnalytics,
   type Product,
   type User,
 } from "../../../shared/schema";
@@ -749,5 +756,218 @@ export const promotionsMethods = {
 
   async removeSeasonalGuideItem(itemId: string): Promise<void> {
     await db.delete(seasonalGuideItems).where(eq(seasonalGuideItems.id, itemId));
+  },
+
+  // ==================== PROMOTED CONTENT METHODS ====================
+
+  async getPromotedContent(filters?: { 
+    status?: string; 
+    contentType?: string; 
+    promotionType?: string;
+    promotedBy?: string;
+  }): Promise<(PromotedContent & { promoter: User })[]> {
+    const results = await db
+      .select()
+      .from(promotedContent)
+      .leftJoin(users, eq(promotedContent.promotedBy, users.id))
+      .orderBy(desc(promotedContent.createdAt));
+
+    return results
+      .filter(r => r.promoted_content && r.users)
+      .filter(r => {
+        if (filters?.status && r.promoted_content!.status !== filters.status) return false;
+        if (filters?.contentType && r.promoted_content!.contentType !== filters.contentType) return false;
+        if (filters?.promotionType && r.promoted_content!.promotionType !== filters.promotionType) return false;
+        if (filters?.promotedBy && r.promoted_content!.promotedBy !== filters.promotedBy) return false;
+        return true;
+      })
+      .map(r => ({
+        ...r.promoted_content!,
+        promoter: r.users!,
+      }));
+  },
+
+  async getActivePromotedContent(contentType?: string): Promise<(PromotedContent & { promoter: User })[]> {
+    const now = new Date();
+    const results = await db
+      .select()
+      .from(promotedContent)
+      .leftJoin(users, eq(promotedContent.promotedBy, users.id))
+      .where(
+        and(
+          eq(promotedContent.status, "active"),
+          lte(promotedContent.startsAt, now),
+          gte(promotedContent.expiresAt, now)
+        )
+      )
+      .orderBy(desc(promotedContent.createdAt));
+
+    return results
+      .filter(r => r.promoted_content && r.users)
+      .filter(r => !contentType || r.promoted_content!.contentType === contentType)
+      .map(r => ({
+        ...r.promoted_content!,
+        promoter: r.users!,
+      }));
+  },
+
+  async getPromotedContentById(id: string): Promise<(PromotedContent & { promoter: User }) | undefined> {
+    const results = await db
+      .select()
+      .from(promotedContent)
+      .leftJoin(users, eq(promotedContent.promotedBy, users.id))
+      .where(eq(promotedContent.id, id))
+      .limit(1);
+
+    if (results.length === 0 || !results[0].promoted_content || !results[0].users) {
+      return undefined;
+    }
+
+    return {
+      ...results[0].promoted_content,
+      promoter: results[0].users,
+    };
+  },
+
+  async createPromotedContent(data: InsertPromotedContent): Promise<PromotedContent> {
+    const [created] = await db.insert(promotedContent).values(data).returning();
+    return created;
+  },
+
+  async updatePromotedContent(id: string, data: UpdatePromotedContent): Promise<PromotedContent | undefined> {
+    const [updated] = await db
+      .update(promotedContent)
+      .set(data)
+      .where(eq(promotedContent.id, id))
+      .returning();
+    return updated;
+  },
+
+  async updatePromotedContentStatus(id: string, status: "pending" | "active" | "paused" | "completed" | "cancelled"): Promise<PromotedContent | undefined> {
+    const [updated] = await db
+      .update(promotedContent)
+      .set({ status })
+      .where(eq(promotedContent.id, id))
+      .returning();
+    return updated;
+  },
+
+  async incrementPromotionImpressions(id: string): Promise<void> {
+    await db
+      .update(promotedContent)
+      .set({ impressions: sql`${promotedContent.impressions} + 1` })
+      .where(eq(promotedContent.id, id));
+  },
+
+  async incrementPromotionClicks(id: string): Promise<void> {
+    await db
+      .update(promotedContent)
+      .set({ clicks: sql`${promotedContent.clicks} + 1` })
+      .where(eq(promotedContent.id, id));
+  },
+
+  async getPromotionAnalytics(promotionId: string): Promise<{
+    totalImpressions: number;
+    totalClicks: number;
+    totalConversions: number;
+    events: PromotionAnalytics[];
+    ctr: number;
+    conversionRate: number;
+  }> {
+    const events = await db
+      .select()
+      .from(promotionAnalytics)
+      .where(eq(promotionAnalytics.promotionId, promotionId))
+      .orderBy(desc(promotionAnalytics.createdAt));
+
+    const impressions = events.filter(e => e.eventType === "impression").length;
+    const clicks = events.filter(e => e.eventType === "click").length;
+    const conversions = events.filter(e => e.eventType === "conversion").length;
+
+    return {
+      totalImpressions: impressions,
+      totalClicks: clicks,
+      totalConversions: conversions,
+      events,
+      ctr: impressions > 0 ? (clicks / impressions) * 100 : 0,
+      conversionRate: clicks > 0 ? (conversions / clicks) * 100 : 0,
+    };
+  },
+
+  async getPromotionAnalyticsSummary(promotionId: string): Promise<{
+    impressions: number;
+    clicks: number;
+    conversions: number;
+  }> {
+    const impressionsResult = await db
+      .select({ count: count() })
+      .from(promotionAnalytics)
+      .where(and(
+        eq(promotionAnalytics.promotionId, promotionId),
+        eq(promotionAnalytics.eventType, "impression")
+      ));
+
+    const clicksResult = await db
+      .select({ count: count() })
+      .from(promotionAnalytics)
+      .where(and(
+        eq(promotionAnalytics.promotionId, promotionId),
+        eq(promotionAnalytics.eventType, "click")
+      ));
+
+    const conversionsResult = await db
+      .select({ count: count() })
+      .from(promotionAnalytics)
+      .where(and(
+        eq(promotionAnalytics.promotionId, promotionId),
+        eq(promotionAnalytics.eventType, "conversion")
+      ));
+
+    return {
+      impressions: impressionsResult[0]?.count ?? 0,
+      clicks: clicksResult[0]?.count ?? 0,
+      conversions: conversionsResult[0]?.count ?? 0,
+    };
+  },
+
+  async recordPromotionEvent(data: InsertPromotionAnalytics): Promise<PromotionAnalytics> {
+    const [created] = await db.insert(promotionAnalytics).values(data).returning();
+    
+    if (data.eventType === "impression") {
+      await this.incrementPromotionImpressions(data.promotionId);
+    } else if (data.eventType === "click") {
+      await this.incrementPromotionClicks(data.promotionId);
+    }
+    
+    return created;
+  },
+
+  async updateExpiredPromotions(): Promise<void> {
+    const now = new Date();
+    await db
+      .update(promotedContent)
+      .set({ status: "completed" })
+      .where(
+        and(
+          eq(promotedContent.status, "active"),
+          lt(promotedContent.expiresAt, now)
+        )
+      );
+
+    await db
+      .update(promotedContent)
+      .set({ status: "active" })
+      .where(
+        and(
+          eq(promotedContent.status, "pending"),
+          lte(promotedContent.startsAt, now),
+          gte(promotedContent.expiresAt, now)
+        )
+      );
+  },
+
+  async deletePromotedContent(id: string): Promise<void> {
+    await db.delete(promotionAnalytics).where(eq(promotionAnalytics.promotionId, id));
+    await db.delete(promotedContent).where(eq(promotedContent.id, id));
   },
 };

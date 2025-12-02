@@ -12,7 +12,8 @@ import {
   SettingsTab, 
   MetricsTab,
   FlashSalesTab,
-  ModerationTab
+  ModerationTab,
+  PromotionsTab
 } from "./tabs";
 import { useUsers, useProducts, useAdminStats } from "./hooks";
 
@@ -60,6 +61,7 @@ export default function AdminPanel() {
           <TabsTrigger value="products" data-testid="tab-products">Products</TabsTrigger>
           <TabsTrigger value="moderation" data-testid="tab-moderation">Moderation</TabsTrigger>
           <TabsTrigger value="flash-sales" data-testid="tab-flash-sales">Flash Sales</TabsTrigger>
+          <TabsTrigger value="promotions" data-testid="tab-promotions">Promotions</TabsTrigger>
           <TabsTrigger value="announcements" data-testid="tab-announcements">Campus Updates</TabsTrigger>
           <TabsTrigger value="kyc" data-testid="tab-kyc">KYC Review</TabsTrigger>
           <TabsTrigger value="settings" data-testid="tab-settings">Settings</TabsTrigger>
@@ -80,6 +82,10 @@ export default function AdminPanel() {
 
         <TabsContent value="flash-sales">
           <FlashSalesTab />
+        </TabsContent>
+
+        <TabsContent value="promotions">
+          <PromotionsTab />
         </TabsContent>
 
         <TabsContent value="announcements">

@@ -29,6 +29,7 @@ import {
   Play,
   MessageSquare,
 } from "lucide-react";
+import { ShareToFeedButton } from "@/components/features/ShareToFeed";
 import {
   useNovel,
   useNovelChapters,
@@ -217,6 +218,18 @@ export default function NovelDetailPage() {
               <Button variant="outline" size="icon" onClick={handleShare} data-testid="button-share">
                 <Share2 className="h-4 w-4" />
               </Button>
+              <ShareToFeedButton
+                content={{
+                  id: novel.id,
+                  type: "novel",
+                  title: novel.title,
+                  description: novel.description || undefined,
+                  imageUrl: novel.coverUrl || undefined,
+                  authorName: novel.authorName || undefined,
+                }}
+                variant="outline"
+                size="icon"
+              />
             </div>
           </div>
 

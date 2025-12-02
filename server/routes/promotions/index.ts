@@ -13,6 +13,9 @@ import {
   insertSeasonalGuideSchema,
   updateSeasonalGuideSchema,
   insertSeasonalGuideItemSchema,
+  insertPromotedContentSchema,
+  updatePromotedContentSchema,
+  insertPromotionAnalyticsSchema,
 } from "../../../shared/schema";
 
 const router = Router();
@@ -596,3 +599,151 @@ adminRouter.delete("/seasonal-guides/:id/items/:itemId", isAuthenticated, isAdmi
     res.status(500).json({ error: "Failed to remove seasonal guide item" });
   }
 });
+
+// ==================== PROMOTED CONTENT ADMIN ROUTES ====================
+
+adminRouter.get("/promotions", isAuthenticated, isAdmin, async (req: Request, res: Response) => {
+  try {
+    const { status, contentType, promotionType } = req.query;
+    const promotions = await storage.getPromotedContent({
+      status: status as string | undefined,
+      contentType: contentType as string | undefined,
+      promotionType: promotionType as string | undefined,
+    });
+    res.json(promotions);
+  } catch (error: any) {
+    console.error("Error fetching promotions:", error);
+    res.status(500).json({ error: "Failed to fetch promotions" });
+  }
+});
+
+adminRouter.get("/promotions/:id", isAuthenticated, isAdmin, async (req: Request, res: Response) => {
+  try {
+    const promotion = await storage.getPromotedContentById(req.params.id);
+    if (!promotion) {
+      return res.status(404).json({ error: "Promotion not found" });
+    }
+    res.json(promotion);
+  } catch (error: any) {
+    console.error("Error fetching promotion:", error);
+    res.status(500).json({ error: "Failed to fetch promotion" });
+  }
+});
+
+adminRouter.post("/promotions", isAuthenticated, isAdmin, async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
+  try {
+    const validatedData = insertPromotedContentSchema.parse({
+      ...req.body,
+      promotedBy: authReq.user!.id,
+    });
+    const promotion = await storage.createPromotedContent(validatedData);
+    res.status(201).json(promotion);
+  } catch (error: any) {
+    console.error("Error creating promotion:", error);
+    res.status(400).json({ error: error.message || "Failed to create promotion" });
+  }
+});
+
+adminRouter.patch("/promotions/:id", isAuthenticated, isAdmin, async (req: Request, res: Response) => {
+  try {
+    const existing = await storage.getPromotedContentById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ error: "Promotion not found" });
+    }
+    const validatedData = updatePromotedContentSchema.parse(req.body);
+    const updated = await storage.updatePromotedContent(req.params.id, validatedData);
+    res.json(updated);
+  } catch (error: any) {
+    console.error("Error updating promotion:", error);
+    res.status(400).json({ error: error.message || "Failed to update promotion" });
+  }
+});
+
+adminRouter.patch("/promotions/:id/status", isAuthenticated, isAdmin, async (req: Request, res: Response) => {
+  try {
+    const { status } = req.body;
+    if (!["pending", "active", "paused", "completed", "cancelled"].includes(status)) {
+      return res.status(400).json({ error: "Invalid status" });
+    }
+    const existing = await storage.getPromotedContentById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ error: "Promotion not found" });
+    }
+    const updated = await storage.updatePromotedContentStatus(req.params.id, status);
+    res.json(updated);
+  } catch (error: any) {
+    console.error("Error updating promotion status:", error);
+    res.status(500).json({ error: "Failed to update promotion status" });
+  }
+});
+
+adminRouter.get("/promotions/:id/analytics", isAuthenticated, isAdmin, async (req: Request, res: Response) => {
+  try {
+    const existing = await storage.getPromotedContentById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ error: "Promotion not found" });
+    }
+    const analytics = await storage.getPromotionAnalytics(req.params.id);
+    res.json(analytics);
+  } catch (error: any) {
+    console.error("Error fetching promotion analytics:", error);
+    res.status(500).json({ error: "Failed to fetch promotion analytics" });
+  }
+});
+
+adminRouter.delete("/promotions/:id", isAuthenticated, isAdmin, async (req: Request, res: Response) => {
+  try {
+    const existing = await storage.getPromotedContentById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ error: "Promotion not found" });
+    }
+    await storage.deletePromotedContent(req.params.id);
+    res.status(204).send();
+  } catch (error: any) {
+    console.error("Error deleting promotion:", error);
+    res.status(500).json({ error: "Failed to delete promotion" });
+  }
+});
+
+// ==================== PROMOTED CONTENT PUBLIC ROUTES ====================
+
+router.get("/promoted-content", async (req: Request, res: Response) => {
+  try {
+    const { contentType } = req.query;
+    const promotions = await storage.getActivePromotedContent(contentType as string | undefined);
+    res.json(promotions);
+  } catch (error: any) {
+    console.error("Error fetching active promoted content:", error);
+    res.status(500).json({ error: "Failed to fetch promoted content" });
+  }
+});
+
+router.post("/promoted-content/:id/event", async (req: Request, res: Response) => {
+  const authReq = req as AuthenticatedRequest;
+  try {
+    const { eventType } = req.body;
+    if (!["impression", "click", "conversion"].includes(eventType)) {
+      return res.status(400).json({ error: "Invalid event type" });
+    }
+    const promotion = await storage.getPromotedContentById(req.params.id);
+    if (!promotion) {
+      return res.status(404).json({ error: "Promotion not found" });
+    }
+    const validatedData = insertPromotionAnalyticsSchema.parse({
+      promotionId: req.params.id,
+      eventType,
+      userId: authReq.user?.id,
+    });
+    const event = await storage.recordPromotionEvent(validatedData);
+    res.status(201).json(event);
+  } catch (error: any) {
+    console.error("Error recording promotion event:", error);
+    res.status(400).json({ error: error.message || "Failed to record event" });
+  }
+});
+
+export function registerPromotionsRoutes(app: import("express").Express) {
+  app.use("/api/promotions", router);
+  app.use("/api/admin", adminRouter);
+}

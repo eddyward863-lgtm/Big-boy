@@ -34,6 +34,7 @@ import {
   ArrowRight,
   ImageIcon
 } from "lucide-react";
+import { ShareToFeedButton } from "@/components/features/ShareToFeed";
 import { formatDistanceToNow } from "date-fns";
 import type { Hostel, HostelReview, User } from "@shared/schema";
 import type { HostelWithAgent, HostelWithReviews } from "../types";
@@ -410,6 +411,18 @@ export function HostelDetailDialog({
             </div>
 
             <DialogFooter className="flex-col sm:flex-row gap-2 mt-6">
+              <ShareToFeedButton
+                content={{
+                  id: hostel.id,
+                  type: "hostel",
+                  title: hostel.name || "Hostel",
+                  description: hostel.description || undefined,
+                  imageUrl: images[0] || undefined,
+                  price: price,
+                }}
+                variant="outline"
+                showLabel
+              />
               {agent && (
                 <Link href={`/messages/${agent.id}`} className="w-full sm:w-auto">
                   <Button className="w-full" data-testid="button-contact-agent">

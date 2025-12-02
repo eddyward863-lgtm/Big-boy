@@ -704,4 +704,46 @@ export function registerTokenRoutes(app: Express) {
       res.status(500).json({ message: "Failed to fetch burns" });
     }
   });
+
+  app.get("/api/users/:userId/creator-stats", async (req: any, res) => {
+    try {
+      const userId = req.params.userId;
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+
+      const wallet = await storage.getTokenWallet(userId);
+      
+      if (!wallet) {
+        return res.json({
+          totalReceived: 0,
+          totalGifted: 0,
+          giftsReceivedCount: 0,
+          topGiftsReceived: [],
+        });
+      }
+
+      const receivedGifts = await storage.getReceivedGifts(userId, 100);
+      
+      const topGifts = receivedGifts.slice(0, 5).map(g => ({
+        giftName: g.giftItem.name,
+        giftEmoji: g.giftItem.emoji,
+        amount: g.creatorShare,
+        isAnonymous: g.isAnonymous,
+        senderName: g.sender && !g.isAnonymous 
+          ? `${g.sender.firstName || ''} ${g.sender.lastName || ''}`.trim() || 'User'
+          : null,
+      }));
+
+      res.json({
+        totalReceived: wallet.totalReceived,
+        totalGifted: wallet.totalGifted,
+        giftsReceivedCount: receivedGifts.length,
+        topGiftsReceived: topGifts,
+      });
+    } catch (error) {
+      console.error("Error fetching creator stats:", error);
+      res.status(500).json({ message: "Failed to fetch creator stats" });
+    }
+  });
 }
