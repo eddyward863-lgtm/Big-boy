@@ -1,0 +1,609 @@
+Enterprise Enhancements Explained
+🧪 Unit Tests (Jest/Vitest)
+What: Automated tests for individual functions/components in isolation
+Use:
+
+Catch bugs before deployment
+Verify business logic (calculations, validations)
+Prevent regressions when refactoring
+Example: Test that revenue split calculation (70/30) works correctly
+🎬 E2E Tests (Cypress/Playwright)
+What: Full workflow tests simulating real user actions
+Use:
+
+Test complete user journeys (login → create post → like → checkout)
+Catch integration bugs (frontend + backend working together)
+Automate quality assurance
+Example: Verify entire purchase flow from product view to payment confirmation
+🔄 CI/CD Pipeline (GitHub Actions)
+What: Automated build, test, and deployment system
+Use:
+
+Run tests automatically on every code push
+Block bad code from going to production
+Auto-deploy when tests pass
+Catch issues before users see them
+Example: Dev pushes code → Tests run → If pass → Deploy to production
+📊 APM Monitoring (Datadog/New Relic)
+What: Real-time performance tracking of live application
+Use:
+
+Monitor response times (is API slow?)
+Track errors in production (which endpoints are breaking?)
+User experience metrics (page load times)
+Resource usage (CPU, memory)
+Example: Alert if API takes >2 seconds to respond
+📈 Load Testing
+What: Simulate thousands of users hitting your app simultaneously
+Use:
+
+Find breaking points (app crashes at 10,000 users?)
+Identify performance bottlenecks
+Capacity planning (do we need more servers?)
+Example: Verify flash sale can handle 50,000 concurrent shoppers
+🚫 API Rate Limiting (Distributed)
+What: Prevent abuse by limiting requests per user across multiple servers
+Use:
+
+Stop DDoS attacks
+Prevent scraping of data
+Fair resource allocation
+Example: Allow 100 API calls/minute per user, block if exceeded
+🗄️ Database Read Replicas
+What: Duplicate database copies that handle read-only queries
+Use:
+
+Distribute load (main DB for writes, replicas for reads)
+Improve performance (queries don't compete with updates)
+High availability (if one DB fails, replicas still work)
+Example: 1 main database + 3 read replicas for faster queries
+🌐 CDN (Content Delivery Network)
+What: Distributed servers worldwide caching static assets
+Use:
+
+Faster image/video loading globally
+Reduce server load
+Reduce bandwidth costs
+Example: User in Nigeria gets images from nearby CDN server instead of traveling to US server
+🔗 GraphQL Layer
+What: Alternative to REST API allowing clients to request exactly what data they need
+Use:
+
+Reduce over-fetching (don't send unused data)
+Single query instead of multiple API calls
+Better performance on mobile
+More flexible client queries
+Example: Instead of 5 REST calls, do 1 GraphQL query
+⚡ Server-Side Rendering (SSR)
+What: Generate HTML on server instead of in browser
+Use:
+
+Better SEO (search engines see full content)
+Faster initial page load
+Better for low-end devices
+Social media previews work correctly
+Example: Post preview shows correctly when shared on WhatsApp/Instagram
+
+
+EKSU DIGITAL MARKETPLACE - COMPLETE DEVELOPMENT PROMPT
+
+SECTION 1: BUG FIXES (DO THESE FIRST)
+
+Fix 1 - Entertainment Page Crash
+File: client/src/pages/entertainment/components/MediaFilters.tsx
+Problem: SelectItem components have empty string values causing React errors
+Solution: Change all value="" to value="all" on lines 68, 83, and 98
+
+Fix 2 - Flash Sales Router Error
+Problem: View All button links to /flash-sales but page does not exist
+Solution: Create client/src/pages/flash-sales/index.tsx and register route in App.tsx
+
+Fix 3 - AI ChatBot Transparent Background
+File: client/src/components/features/ChatBot/index.tsx line 158
+Solution: Change bg-background/80 backdrop-blur-xl to bg-background
+
+Fix 4 - AI ChatBot Overlapping Post Button
+File: client/src/components/features/ChatBot/index.tsx line 111
+Solution: Change bottom-20 to bottom-36
+
+Fix 5 - Post Comments Not Showing
+File: client/src/pages/post-detail/index.tsx
+Solution: Fix comment fetching and display threaded replies
+
+Fix 6 - Secret Messages Scroll Issues
+File: client/src/pages/secret-messages/components/MessagesList.tsx
+Solution: Wrap in ScrollArea component
+
+Fix 7 - Confessions Not Publishing
+File: server/routes/confessions/index.ts
+Solution: Remove approval requirement for immediate publishing
+
+Fix 8 - Chat Keyboard Layout Breaking
+Solution: Use 100dvh instead of 100vh, add visualViewport API listener, hide bottom nav when keyboard opens
+
+SECTION 2: SMARTER ALGORITHM
+
+Location Priority System (500km radius expanding outward):
+
+0 to 5km from campus: Add 2000 ranking points
+5 to 50km: Add 1500 ranking points
+50 to 100km: Add 1000 ranking points
+100 to 250km: Add 500 ranking points
+250 to 500km: Add 200 ranking points
+Beyond 500km: Add 50 ranking points
+User Interest Tracking:
+
+Track hashtags user engages with
+Track categories user likes and comments on
+Store as JSON in userSettings.preferences
+Content Recommendations:
+
+Match posts to user interests
+Show content from similar users
+Boost posts matching user's department
+Engagement Decay:
+
+Posts lose score over time with 12-hour half-life
+Recent engagement worth more than old engagement
+Feed Diversity:
+
+70% content from followed accounts
+30% discovery content
+Never show same author twice in a row
+SECTION 3: UNIFIED FEED WITH CROSS-CONTENT
+
+Content Types That Appear In Feed:
+
+Social posts always appear from followed users plus discovery
+Products appear when promoted or shared to feed or randomly discovered
+Novels appear when trending or promoted or shared to feed
+Entertainment appears when popular or promoted
+Hostels appear when near user or promoted
+Study materials appear when matching department or promoted
+Lucky Discovery System:
+
+Every 10th item is random discovery from another section
+30% chance trending product
+25% chance popular novel
+20% chance trending entertainment
+15% chance nearby hostel
+10% chance department study material
+Share To Feed Feature:
+
+Add "Share to Feed" button on products, novels, hostels, study materials
+Creates social post with embedded preview
+Only appears in feed when explicitly shared
+SECTION 4: ADMIN PROMOTION PLATFORM
+
+Create promoted_content database table with fields:
+
+id, content_type (product/novel/entertainment/hostel/study_material), content_id
+promoted_by, promotion_type (featured/spotlight/banner/boosted)
+budget, spent, impressions, clicks, starts_at, expires_at
+target_location, target_departments, status, created_at
+Create promotion_analytics table with fields:
+
+id, promotion_id, event_type (impression/click/conversion), user_id, created_at
+Admin Dashboard at /admin/promotions:
+
+Promote any content type
+Set budget and target audience
+View analytics with impressions, clicks, conversions
+Bulk promotion for multiple items
+Self-Service Promotion for Sellers:
+
+Pay 100 tokens per 1000 impressions
+Set daily and total budget limits
+Track performance in seller dashboard
+SECTION 5: PAYMENT AND TOKEN SYSTEM
+
+Token Pricing:
+
+5,000 tokens equals 500 Naira (no bonus, minimum purchase)
+10,000 tokens equals 900 Naira with 10% bonus
+25,000 tokens equals 2,000 Naira with 15% bonus
+50,000 tokens equals 3,750 Naira with 20% bonus
+100,000 tokens equals 7,000 Naira with 25% bonus
+500,000 tokens equals 32,500 Naira with 30% bonus
+Revenue Splits:
+
+Gifts: Creator 70%, Platform 30%
+Products: Seller 90%, Platform 10%
+Novels: Creator 80%, Platform 20%
+Tips: Creator 85%, Platform 15%
+Promotions: Platform 100%
+Withdrawal Rules:
+
+Minimum 5,000 Naira
+Processing 24-48 hours
+KYC required over 50,000 Naira
+SECTION 6: GIFT SYSTEM WITH 200+ GIFTS
+
+Gift Categories and Pricing (All rewards come from platform's 30% cut only):
+
+APPRECIATION GIFTS (500-2,000 Naira / 5,000-20,000 tokens):
+
+Thank You Note - 5,000 tokens - floating paper animation
+Clapping Hands - 5,000 tokens - hands clapping from sides
+Thumbs Up - 5,000 tokens - rising thumb with sparkle
+High Five - 6,000 tokens - two hands meeting
+Fist Bump - 6,000 tokens - fists colliding with impact
+Standing Ovation - 7,000 tokens - crowd silhouette clapping
+Respect Bow - 7,000 tokens - bowing figure
+Salute - 8,000 tokens - military salute gesture
+Hat Tip - 8,000 tokens - tipping hat animation
+Graceful Curtsy - 9,000 tokens - elegant curtsy
+Peace Sign - 10,000 tokens - peace fingers with glow
+Cheers Toast - 10,000 tokens - clinking glasses
+Golf Clap - 12,000 tokens - subtle refined clapping
+Round of Applause - 15,000 tokens - full applause effect
+Standing O - 20,000 tokens - crowd rising animation
+LOVE AND AFFECTION GIFTS (2,000-10,000 Naira / 20,000-100,000 tokens):
+16. Single Rose - 20,000 tokens - one rose floating up
+
+Rose Bouquet - 25,000 tokens - bunch of roses
+Heart - 20,000 tokens - pulsing heart
+Double Hearts - 25,000 tokens - two hearts orbiting
+Heart Explosion - 30,000 tokens - heart bursting into many
+Flying Kiss - 25,000 tokens - lips with kiss floating
+Love Letter - 30,000 tokens - envelope opening with hearts
+Cupid Arrow - 35,000 tokens - arrow with heart trail
+Teddy Bear - 40,000 tokens - cute bear hugging
+Chocolate Box - 35,000 tokens - heart box opening
+Love Potion - 45,000 tokens - bubbling pink bottle
+Romantic Dinner - 50,000 tokens - candle and wine
+Sunset Beach - 60,000 tokens - romantic sunset scene
+Eternal Flame - 70,000 tokens - undying fire heart
+Soulmate Ring - 80,000 tokens - glowing engagement ring
+Forever Rose - 90,000 tokens - crystallized rose
+True Love - 100,000 tokens - two figures embracing
+CELEBRATION GIFTS (3,000-15,000 Naira / 30,000-150,000 tokens):
+33. Party Popper - 30,000 tokens - confetti explosion
+
+Balloon Bundle - 35,000 tokens - colorful balloons rising
+Confetti Cannon - 40,000 tokens - massive confetti burst
+Champagne Pop - 45,000 tokens - bottle cork flying
+Fireworks - 50,000 tokens - colorful sky explosions
+Disco Ball - 55,000 tokens - spinning reflective ball
+Party Hat - 35,000 tokens - festive hat bouncing
+Cake Slice - 40,000 tokens - birthday cake piece
+Full Cake - 60,000 tokens - whole cake with candles
+Birthday Banner - 50,000 tokens - happy birthday text
+Age Counter - 45,000 tokens - counting numbers
+Wish Upon Star - 70,000 tokens - shooting star
+Celebration Dance - 80,000 tokens - dancing figure
+Victory Lap - 90,000 tokens - winner running
+Grand Finale - 120,000 tokens - massive firework show
+Ultimate Party - 150,000 tokens - full celebration scene
+NATURE GIFTS (2,500-12,000 Naira / 25,000-120,000 tokens):
+49. Flower - 25,000 tokens - single blooming flower
+
+Butterfly - 30,000 tokens - butterfly fluttering
+Rainbow - 40,000 tokens - colorful arc appearing
+Sunshine - 35,000 tokens - bright sun rays
+Moonlight - 40,000 tokens - glowing moon
+Starry Night - 50,000 tokens - twinkling stars
+Northern Lights - 80,000 tokens - aurora borealis
+Ocean Wave - 45,000 tokens - crashing wave
+Waterfall - 60,000 tokens - cascading water
+Cherry Blossom - 55,000 tokens - pink petals falling
+Autumn Leaves - 50,000 tokens - falling orange leaves
+Snowflake - 35,000 tokens - crystalline snowflake
+Snowfall - 60,000 tokens - gentle snow scene
+Tropical Paradise - 90,000 tokens - palm trees beach
+Mountain Peak - 70,000 tokens - majestic mountain
+Garden of Eden - 120,000 tokens - lush garden scene
+FOOD AND DRINKS GIFTS (1,500-8,000 Naira / 15,000-80,000 tokens):
+65. Coffee Cup - 15,000 tokens - steaming coffee
+
+Tea Time - 18,000 tokens - elegant teacup
+Bubble Tea - 20,000 tokens - boba drink
+Smoothie - 22,000 tokens - blended fruit drink
+Pizza Slice - 25,000 tokens - cheesy pizza
+Burger - 28,000 tokens - juicy hamburger
+Sushi Roll - 30,000 tokens - japanese sushi
+Jollof Rice - 35,000 tokens - nigerian jollof
+Suya Skewer - 30,000 tokens - grilled meat
+Puff Puff - 20,000 tokens - nigerian snack
+Ice Cream - 25,000 tokens - melting cone
+Cupcake - 28,000 tokens - frosted cupcake
+Donut - 22,000 tokens - glazed donut
+Fruit Basket - 40,000 tokens - assorted fruits
+Wine Glass - 45,000 tokens - swirling wine
+Cocktail - 50,000 tokens - fancy mixed drink
+Feast Table - 80,000 tokens - full dinner spread
+MOTIVATION GIFTS (3,000-20,000 Naira / 30,000-200,000 tokens):
+82. Lightning Bolt - 30,000 tokens - electric energy
+
+Fire Flame - 35,000 tokens - burning fire
+Rocket Launch - 50,000 tokens - rocket blasting off
+Rising Sun - 45,000 tokens - sunrise motivation
+Mountain Climber - 60,000 tokens - reaching summit
+Finish Line - 55,000 tokens - crossing ribbon
+Trophy Cup - 70,000 tokens - golden trophy
+Medal - 50,000 tokens - gold medal spinning
+Crown - 80,000 tokens - royal crown descending
+Champion Belt - 90,000 tokens - wrestling belt
+Hall of Fame - 100,000 tokens - star on ground
+Legend Status - 150,000 tokens - legendary aura
+GOAT - 200,000 tokens - greatest of all time badge
+LUXURY GIFTS (10,000-50,000 Naira / 100,000-500,000 tokens):
+95. Diamond - 100,000 tokens - sparkling diamond
+
+Diamond Ring - 120,000 tokens - engagement ring
+Gold Bar - 150,000 tokens - shining gold ingot
+Money Rain - 100,000 tokens - cash falling
+Treasure Chest - 180,000 tokens - chest opening gold
+Luxury Watch - 200,000 tokens - rolex style watch
+Sports Car - 250,000 tokens - racing car
+Yacht - 300,000 tokens - luxury boat
+Private Jet - 400,000 tokens - jet flying
+Mansion - 350,000 tokens - luxury house
+Castle - 450,000 tokens - grand castle
+Crown Jewels - 500,000 tokens - royal jewelry set
+GAMING GIFTS (2,000-15,000 Naira / 20,000-150,000 tokens):
+107. Controller - 20,000 tokens - game controller
+
+Power Up - 25,000 tokens - mario style mushroom
+Extra Life - 30,000 tokens - heart container
+Level Up - 35,000 tokens - level increase effect
+XP Boost - 40,000 tokens - experience points
+Rare Loot - 50,000 tokens - glowing chest
+Epic Drop - 70,000 tokens - purple glow item
+Legendary Item - 100,000 tokens - orange glow
+Boss Defeated - 80,000 tokens - victory fanfare
+Achievement Unlocked - 60,000 tokens - xbox style popup
+High Score - 90,000 tokens - arcade numbers
+Game Winner - 120,000 tokens - victory royale
+Hall of Gamer - 150,000 tokens - gaming legend
+MUSIC GIFTS (2,500-12,000 Naira / 25,000-120,000 tokens):
+120. Musical Note - 25,000 tokens - floating note
+
+Treble Clef - 30,000 tokens - music symbol
+Guitar - 40,000 tokens - strumming guitar
+Piano Keys - 45,000 tokens - playing piano
+Drums - 50,000 tokens - drum kit beating
+Microphone - 55,000 tokens - singing mic
+Headphones - 35,000 tokens - DJ headphones
+Vinyl Record - 60,000 tokens - spinning record
+Concert Stage - 80,000 tokens - stage lights
+Music Festival - 100,000 tokens - crowd scene
+Grammy Award - 120,000 tokens - music trophy
+SPIRITUAL GIFTS (3,000-25,000 Naira / 30,000-250,000 tokens):
+131. Praying Hands - 30,000 tokens - hands in prayer
+
+Halo - 40,000 tokens - angel ring glow
+Angel Wings - 60,000 tokens - white wings
+Blessing - 50,000 tokens - light from above
+Divine Light - 80,000 tokens - heavenly rays
+Guardian Angel - 100,000 tokens - protective angel
+Miracle - 150,000 tokens - supernatural glow
+Heavenly Choir - 120,000 tokens - singing angels
+Stairway to Heaven - 200,000 tokens - golden stairs
+Ultimate Blessing - 250,000 tokens - divine presence
+NIGERIAN CULTURE GIFTS (2,000-20,000 Naira / 20,000-200,000 tokens):
+141. Gele - 20,000 tokens - headtie floating
+
+Agbada - 30,000 tokens - flowing agbada
+Aso Oke - 35,000 tokens - traditional fabric
+Fila Cap - 25,000 tokens - yoruba cap
+Talking Drum - 40,000 tokens - beating drum
+Palm Wine - 30,000 tokens - calabash drink
+Kola Nut - 25,000 tokens - breaking kola
+Naira Bundle - 50,000 tokens - nigerian money
+Ankara Pattern - 45,000 tokens - colorful print
+Masquerade - 80,000 tokens - traditional mask
+Royal Stool - 100,000 tokens - traditional throne
+Elephant Tusk - 120,000 tokens - ceremonial tusk
+Oba Crown - 150,000 tokens - yoruba king crown
+Cultural Festival - 200,000 tokens - full celebration
+ACADEMIC GIFTS (1,500-10,000 Naira / 15,000-100,000 tokens):
+155. Book - 15,000 tokens - opening book
+
+Graduation Cap - 30,000 tokens - flying cap
+Diploma - 40,000 tokens - rolled certificate
+Dean's List - 50,000 tokens - honor roll
+Scholarship - 60,000 tokens - award letter
+First Class - 80,000 tokens - top grade badge
+Professor Hat - 70,000 tokens - academic cap
+Research Award - 90,000 tokens - science trophy
+Valedictorian - 100,000 tokens - top graduate
+ANIMAL GIFTS (2,000-15,000 Naira / 20,000-150,000 tokens):
+164. Cute Puppy - 20,000 tokens - wagging tail dog
+
+Kitten - 22,000 tokens - playful cat
+Bunny - 25,000 tokens - hopping rabbit
+Panda - 30,000 tokens - eating bamboo
+Lion - 50,000 tokens - roaring lion
+Eagle - 45,000 tokens - soaring eagle
+Dolphin - 40,000 tokens - jumping dolphin
+Unicorn - 80,000 tokens - magical horse
+Dragon - 100,000 tokens - fire breathing
+Phoenix - 150,000 tokens - rising from ashes
+WEATHER GIFTS (2,000-8,000 Naira / 20,000-80,000 tokens):
+174. Sunny Day - 20,000 tokens - bright sunshine
+
+Cloudy - 22,000 tokens - fluffy clouds
+Rain Shower - 25,000 tokens - gentle rain
+Thunderstorm - 40,000 tokens - lightning strike
+Tornado - 50,000 tokens - spinning funnel
+Blizzard - 45,000 tokens - heavy snow
+Heatwave - 35,000 tokens - wavy heat lines
+Perfect Weather - 80,000 tokens - ideal conditions
+SPACE GIFTS (5,000-50,000 Naira / 50,000-500,000 tokens):
+182. Star - 50,000 tokens - twinkling star
+
+Shooting Star - 60,000 tokens - wish upon star
+Moon - 70,000 tokens - full moon glow
+Planet - 80,000 tokens - orbiting planet
+Saturn Rings - 100,000 tokens - ringed planet
+Galaxy - 150,000 tokens - spiral galaxy
+Black Hole - 200,000 tokens - swirling void
+Supernova - 300,000 tokens - exploding star
+Universe - 500,000 tokens - cosmic everything
+EMOTION GIFTS (1,500-5,000 Naira / 15,000-50,000 tokens):
+191. Smile - 15,000 tokens - happy face
+
+Laughing - 18,000 tokens - LOL effect
+Crying Happy - 20,000 tokens - tears of joy
+Mind Blown - 25,000 tokens - exploding head
+Shocked - 22,000 tokens - surprised face
+Cool - 20,000 tokens - sunglasses face
+Thinking - 18,000 tokens - pondering
+Sleepy - 15,000 tokens - drowsy face
+Angry - 20,000 tokens - steam from ears
+In Love - 25,000 tokens - heart eyes
+ULTIMATE GIFTS (50,000+ Naira / 500,000+ tokens):
+201. Diamond Throne - 500,000 tokens - crystalline throne descending with light beams
+
+Billionaire Status - 500,000 tokens - money tornado surrounding user
+Planet Owner - 600,000 tokens - user claims a planet
+Galaxy Ruler - 800,000 tokens - controlling entire galaxy
+Universal Champion - 1,000,000 tokens - crowned by the universe
+Eternal Legend - 1,500,000 tokens - name written in stars forever
+God Mode - 2,000,000 tokens - ultimate divine power effect
+Infinity Gift - 5,000,000 tokens - infinity symbol with all previous gifts combined
+SECTION 7: GIFT ANIMATIONS (UI Implementation)
+
+Animation Placement:
+
+Small gifts (under 50k tokens): Show small icon floating from bottom right for 2 seconds
+Medium gifts (50k-200k tokens): Show medium animation in center for 3 seconds
+Large gifts (200k-500k tokens): Full screen animation for 4 seconds with sound
+Ultimate gifts (500k+ tokens): Full screen takeover for 6 seconds with special effects
+Animation Rules:
+
+Never block content interaction
+Always have close button after 1 second
+Animations are CSS/Lottie based for performance
+Queue multiple gifts, show one at a time
+Store animation files in public/animations folder
+UI Integration:
+
+Gift button is small icon next to like/comment buttons
+Clicking opens bottom sheet with gift categories
+Horizontal scroll for gift options within category
+Show gift count and value on posts/profiles
+Recent gifts section on creator profiles
+SECTION 8: COMPETITIVE GIFT FEATURES WITH SAFE REWARDS
+
+All rewards come from platform's 30% cut only. Never give more than you take.
+
+Gift Race:
+
+First 10 gifters on new posts get bonuses
+First gifter: 20% bonus (platform keeps 10%)
+Second gifter: 15% bonus (platform keeps 15%)
+Third to fifth: 10% bonus (platform keeps 20%)
+Sixth to tenth: 5% bonus (platform keeps 25%)
+Golden Post:
+
+Random post selected daily
+All gifts to that post are doubled for creator
+Platform still takes same 30% cut
+Gifters entered into weekly 10,000 token lottery
+Milestone Rewards:
+
+When post hits 100,000 tokens: All gifters get 5% back
+When post hits 500,000 tokens: All gifters get 10% back
+Platform funds this from accumulated fees
+Streak Multipliers:
+
+7 day gift streak: Your name shows gold in notifications
+14 day streak: Special badge on profile
+30 day streak: 5% permanent discount on gift purchases
+No token giveaways, just recognition
+Gift Lottery:
+
+Every gift is one lottery entry
+Weekly draw funded by 2% of platform revenue
+Prizes: One winner gets 50,000 tokens, ten get 5,000 each
+Mystery Bonus:
+
+10% chance on any gift: Get 10% tokens back (platform keeps 20%)
+1% chance: Get 20% tokens back (platform keeps 10%)
+0.1% chance: Get 30% tokens back (platform keeps 0% but very rare)
+Supporter Tiers (No Cost To Platform):
+
+Bronze (10,000 total tokens to creator): Badge on their posts
+Silver (50,000 total): Comments highlighted
+Gold (150,000 total): Priority DM access
+Diamond (500,000 total): Exclusive content access
+These are just recognition, creator decides benefits
+Weekly Leaderboards:
+
+Top 10 gifters shown on homepage
+Top gifter gets crown badge for next week
+Top 3 get profile featured
+No token rewards, just visibility
+SECTION 9: GIFT CARDS FEATURE
+
+Gift Card Types (Minimum 10,000 tokens):
+
+Birthday Card: 10,000+ tokens with cake and balloons design
+Graduation Card: 15,000+ tokens with cap and diploma design
+Thank You Card: 10,000+ tokens with appreciation design
+Congratulations Card: 12,000+ tokens with celebration design
+Get Well Card: 10,000+ tokens with healing design
+Love Card: 15,000+ tokens with romantic design
+Friendship Card: 10,000+ tokens with connection design
+Support Card: 20,000+ tokens with encouragement design
+Wedding Card: 25,000+ tokens with rings design
+New Baby Card: 20,000+ tokens with baby design
+Holiday Card: 15,000+ tokens with festive design
+Custom Card: 10,000+ tokens with personalized message
+Gift Card Features:
+
+Sender writes personal message up to 200 characters
+Choose background design and colors
+Add recipient's name in fancy font
+Optional: Add photo or GIF
+Recipient sees full card with animation before claiming tokens
+SECTION 10: ADDITIONAL FEATURES
+
+Add Send Gift Button To:
+
+Every post in The Plug feed (next to like button)
+Chat messages (gift icon in input area)
+Novel chapters (tip author button)
+Entertainment media detail pages
+Product listings (tip seller)
+Profile pages (support creator)
+Community posts
+Hostel listings
+Product Enhancements:
+
+Add videos array to products schema
+Allow sellers to upload product videos
+Add images and videos to product reviews
+Show seller rating history
+Profile Enhancements:
+
+Add total tokens received counter
+Add profile views counter
+Add supporter badges section
+Add activity feed
+Privacy toggle for earnings display
+Guest Access:
+
+Secret message links work without login
+Seller catalogues viewable by anyone
+Add public routes bypassing auth
+Real-Time Updates:
+
+WebSocket for gift notifications
+Live update gift counts on posts
+Animation sync across viewers
+
+Also add a rank system about gifts too
+
+Also in the start up page in browse list, let it show goods like a normal view but when they click on it . It asks for sign up or sign in you understand
+
+Being a seller or buyer is different 
+Being a author and reader is different 
+
+Also I don’t want people to be changing seller and buyer anyhow let there be limits and warnings and change the change role in profile to settings 
+
+Also to become a creator is different , create a creator program etc like that and more
+
+Maybe if gifted won’t be able to use gifts if not creator see I don’t know add ideas to it good one
