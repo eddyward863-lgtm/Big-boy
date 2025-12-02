@@ -1,0 +1,32 @@
+[12/2/25, 3:51:36 PM] Chris: 11:34:48 AM [express] GET /api/health 200 in 8ms :: {"status":"ok","timestamp":"2025-12-02T11:34:48.7…
+11:35:05 AM [express] GET /api/health 200 in 5ms :: {"status":"ok","timestamp":"2025-12-02T11:35:05.5…
+11:35:07 AM [express] GET /api/auth/ws-token 401 in 1ms :: {"message":"Unauthorized"}
+11:35:07 AM [express] GET /api/health 200 in 1ms :: {"status":"ok","timestamp":"2025-12-02T11:35:07.4…
+11:35:07 AM [express] GET /api/auth/user 401 in 0ms :: {"message":"Unauthorized"}
+11:35:07 AM [express] GET /api/users/me 404 in 593ms :: {"message":"User not found"}
+Error Report
+Error Report: Frontend Error Report
+
+An error occurred in the EksuMarketPlace application
+Error Message
+
+URL: https://eksu-digital-marketplace.onrender.com/ Error: 'text/html' is not a valid JavaScript MIME type. Stack: undefined
+Timestamp
+
+2025-12-02T15:27:33.779Z
+Technical Details
+
+{
+  "componentStack": "\nLazy\nSuspense\n$@https://eksu-digital-marketplace.onrender.com/assets/index-Cw6YIIIY.js:369:61786\nd5@https://eksu-digital-marketplace.onrender.com/assets/index-Cw6YIIIY.js:425:13608\nTooltipProviderProvider@https://eksu-digital-marketplace.onrender.com/assets/index-Cw6YIIIY.js:49:45788\nTooltipProvider@https://eksu-digital-marketplace.onrender.com/assets/index-Cw6YIIIY.js:369:50985\nLM@https://eksu-digital-marketplace.onrender.com/assets/index-Cw6YIIIY.js:369:59342\nk2@https://eksu-digital-marketplace.onrender.com/assets/index-Cw6YIIIY.js:49:40328\n$@https://eksu-digital-marketplace.onrender.com/assets/index-Cw6YIIIY.js:369:61786\nf5@https://eksu-digital-marketplace.onrender.com/assets/index-Cw6YIIIY.js:425:18942",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/142 Version/11.1.1 Safari/605.1.15",
+  "timestamp": "2025-12-02T15:27:33.206Z"
+}
+Action Required: Continuous Development
+
+Please proceed immediately with the implementation of the attached issues report. Do not stop, skip steps, or ask for credentials.
+Check and read all the issues and work on all of them 
+All required keys and configurations are already set up and accessible in the environment:
+
+Database: URL  are set.
+
+Your goal is continuous, uninterrupted work on the provided list of features and bugs. Prioritize implementation over setup. Let me know only when a task is completed.
