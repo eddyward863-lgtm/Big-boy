@@ -42,6 +42,7 @@ import { registerLocationRoutes } from "./routes/location";
 import { registerLibraryRoutes } from "./routes/library";
 import { registerMediaRoutes } from "./routes/media";
 import { registerGiftCardRoutes } from "./routes/gift-cards";
+import { registerGiftRoutes } from "./routes/gifts";
 import { uploadDir } from "./routes/common";
 import { setupWebSocket } from "./websocket";
 

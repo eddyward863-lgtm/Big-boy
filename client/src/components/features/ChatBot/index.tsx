@@ -108,7 +108,7 @@ export default function ChatBot() {
           )}
         </AnimatePresence>
 
-        <div className="fixed bottom-24 right-4 sm:bottom-6 sm:right-6 z-[9999] flex flex-col-reverse items-end gap-2">
+        <div className="fixed bottom-36 right-4 sm:bottom-6 sm:right-6 z-[9999] flex flex-col-reverse items-end gap-2">
           <AnimatePresence>
             {showFabMenu && fabOptions.map((option, index) => (
               <motion.button
