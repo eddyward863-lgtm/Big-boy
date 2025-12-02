@@ -2,7 +2,7 @@
 
 ## Overview
 
-The EKSU Campus Marketplace is a secure and efficient platform for Ekiti State University (EKSU) students to buy and sell items. It aims to be the leading campus marketplace, fostering a safe trading environment and generating revenue through featured listings, transaction fees, and premium subscriptions. Key capabilities include real-time communication, a robust trust system, role-based access, advanced safety features, and a variety of social and utility features. The platform is designed to be a comprehensive campus hub for commerce, social interaction, and essential services.
+The EKSU Campus Marketplace is a secure and efficient platform for Ekiti State University (EKSU) students to buy and sell items, aiming to be the leading campus marketplace. It fosters a safe trading environment and generates revenue through featured listings, transaction fees, and premium subscriptions. Key capabilities include real-time communication, a robust trust system, role-based access, advanced safety features, and a variety of social and utility features. The platform is designed as a comprehensive campus hub for commerce, social interaction, and essential services.
 
 ## User Preferences
 
@@ -12,107 +12,6 @@ Ask before making major changes.
 Do not make changes to the folder `Z`.
 Do not make changes to the file `Y`.
 
-## Recent Changes (December 2025)
-
-- **Reply Restriction Feature (Dec 1)**:
-  - Added Twitter/X-style reply restrictions when creating posts
-  - Four restriction options: Everyone, Verified accounts, Followers only, Only mentioned users
-  - Frontend: Added dropdown selector in compose modal with appropriate icons (Globe, UserCheck, Users, AtSign)
-  - Backend: Updated post creation route to accept and store replyRestriction field
-  - Uses createSocialPostWithOptions storage method for enhanced post creation
-
-- **Critical Bug Fixes (Dec 1)**:
-  - Fixed "failed to create comment" error by removing email verification requirement from social post comments endpoint
-  - Fixed profile loading for viewing other users' profiles (query enabled condition corrected)
-  - Fixed unauthorized redirect to not trigger when viewing other users' profiles
-  - Added Home button to library index page for easier navigation back to main page
-  - Expanded EKSU campus locations: Added Satellite, Faculty of Engineering, Faculty of Science, Faculty of Arts, Faculty of Management Sciences
-  - Improved ChatBot mobile positioning to stay above bottom navigation bar
-  - Confessions are now auto-approved by default (status set to "approved" on creation)
-  - 70+ product categories already seeded in database
-
-- **Novel Library "My Novels" Feature (Dec 1)**:
-  - Added My Novels page at /library/my-novels for authors to manage their created stories
-  - Backend API endpoints: GET /api/library/my-novels, POST /api/library/novels, PUT /api/library/novels/:id, DELETE /api/library/novels/:id
-  - All endpoints protected with isAuthenticated middleware and author verification
-  - Frontend page with full CRUD operations: create, edit, and delete novels
-  - Features: filter by status, sort by various criteria, genre selection (max 5)
-  - Novel properties: title, slug, description, cover, genres, status, visibility, mature content flag
-  - Added "My Novels" button to library page header (visible only to authenticated users)
-  - Route excluded from public library routes to require authentication
-  - Uses shared createNovelSchema for type-safe validation across frontend and backend
-
-- **Critical Feed/Posts Bug Fix (Dec 1)**:
-  - Fixed posts not showing on The Plug feed and user profiles
-  - Root cause: Database table `feed_engagement_scores` was missing `recency_score` column that the Drizzle schema expected
-  - Added missing columns via SQL ALTER TABLE: recency_score, relevance_score, total_score, updated_at
-  - Fixed TypeScript null handling in trending topics endpoint (server/routes/social/index.ts line 614)
-  - Fixed ProfileUser type mismatch in client/src/pages/profile/types.ts (simplified to type alias instead of interface with incompatible property types)
-  - Feed API now returns posts correctly with 200 status
-
-## Recent Changes (November 2025)
-
-- **Game Session Management Fix (Nov 30)**:
-  - Fixed critical bug where games immediately exited to lobby after finishing
-  - Implemented proper game session state management with phase transitions (playing → results → exit)
-  - Added useGameSession hook in pages/games/hooks/useGames.ts for centralized session control
-  - All 17+ game components updated with onPlayAgain and onExit callback support
-  - Play Again buttons now properly reset game state AND invoke parent callbacks
-  - Exit buttons conditionally rendered to return players to game lobby
-  - Games: Whot, Draughts, Aviator, Ludo, and wrapper games in components/games all updated
-  - Consistent callback pattern: resetGame() → onPlayAgain?.() for Play Again, onExit?.() for Exit
-
-- **Campus Token System (Nov 30)**:
-  - Converted from real-money Naira betting to token-based gaming for regulatory compliance
-  - New token wallet system separate from Naira wallet (games use tokens, VTU/marketplace use Naira)
-  - Token schema: token_wallets, token_transactions, gift_items, gift_transactions, creator_cashouts
-  - All 16 games updated to display and transact in "tokens" instead of "NGN"
-  - Game routes wrap token operations in db.transaction() for data consistency
-  - Gift system with 30% platform fee, creator cashouts with 50k+ token minimum
-  - Token purchase interface on /tokens page with balance display and transaction history
-  - Token rates: 1 token = 1 Naira, tokens are non-refundable virtual currency
-
-- **Codebase Organization & Build Fixes (Nov 30)**:
-  - Fixed ChatBot export error (changed to default export in index.ts)
-  - Fixed getInitials import in CreatePostButton (corrected path to hooks/utils)
-  - Organized standalone page files into proper folder structures (send-secret, secret-hub, seller-dashboard into their parent folders)
-  - Fixed TypeScript issues (optional chaining for images, missing wallet prop)
-  - Updated .gitignore with comprehensive patterns for dependencies, builds, logs, IDE files
-  - All imports in App.tsx updated to reflect new folder organization
-  - Build now completes successfully without errors
-
-- **Payment & VTU System Fixes (Nov 29)**:
-  - Fixed Squad sandbox configuration with proper environment variable loading
-  - Improved withdrawal endpoint: merchant eligibility errors now gracefully fall back to manual processing (keeps wallet deducted, returns success with manual_review status)
-  - Secured API status endpoint: removed key prefix exposure, improved feature flag accuracy
-  - Enhanced test cards endpoint with disclaimers and official documentation links
-  - Transfers feature correctly shows "requires_activation" status until Squad merchant is profiled
-  - All LSP/TypeScript errors resolved in server/routes.ts and related files
-  
-- **VTU Rewards System**: Added comprehensive rewards/cashback points system with:
-  - 10 points earned per N1,000 spent on data and airtime purchases
-  - 4-tier system (Bronze, Silver 1.25x, Gold 1.5x, Platinum 2x multipliers)
-  - Redemption options for wallet credit (100-5000 points for N100-N5000)
-  - Rewards center UI at /rewards with tier display, point history, and redemption
-  - Link to rewards from VTU page header
-- **VTU Bulk Purchases**: Added bulk VTU purchase feature with CSV upload support for multiple recipients at once.
-- **VTU Transaction Export**: Added PDF and Excel export functionality for VTU transaction history with date filtering.
-- **VTU Reseller System**: Complete 3-tier reseller program with custom pricing, subdomain sites, and transaction tracking.
-- **Explore Page**: New /explore page with all features organized by category (Marketplace, Housing, Education, Social, Services, Games, Support) for better feature discoverability.
-- **Quick Services Section**: Home page now has a Quick Services grid with cards for Hostel Finder, Study Materials, VTU Data, Games, Secret Messages, and Explore All.
-- **Improved Navigation**: 
-  - Header Services submenu now includes Hostel Finder and Study Materials links
-  - BottomNav has a new "More" menu with sheet-based access to all services (replaces single Games button)
-- **Support Ticket Email Notifications**: Admin now receives email alerts when new tickets are created. Both admin and users receive email notifications when replies are posted to tickets.
-- **Squad Payments Database Fix**: Created the missing squad_payments table to resolve "relation does not exist" production error.
-- **Theme System**: Moved theme toggle to header (ThemeToggle component), removed from profile dropdown. Supports 8 themes: Light, Dim, Lights Out, Sunset, Ocean, Forest, Sepia, High Contrast.
-- **Email Verification**: Added 6-digit OTP code input option alongside token-based verification. Includes resend functionality with cooldown.
-- **Official Account Branding**: "Eksu Market Plug" official account uses favicon as profile pic, hides followers/following from non-admins.
-- **Messaging Enhancements**: Added copy/delete message context menu, pin chats feature with localStorage persistence, improved archive layout.
-- **Unread Message Badge**: Red badge with count on messages icon in header and bottom navigation with real-time updates.
-- **Email Notifications**: Enhanced email templates for order messages, replies, and first-contact scenarios.
-- **The Plug Redesign**: Twitter/X-style UI with floating compose button, drafts feature (localStorage), card-based post layout (avatar left, content right).
-
 ## System Architecture
 
 The marketplace employs a modern full-stack architecture focused on performance, security, and user experience, built with React, TypeScript, and Express.js.
@@ -120,10 +19,10 @@ The marketplace employs a modern full-stack architecture focused on performance,
 **UI/UX Decisions:**
 - **Design System:** Shadcn UI + Tailwind CSS for a responsive, mobile-first design with full dark mode support.
 - **Real-Time Features:** WhatsApp-inspired chat UI, real-time status updates, and a social feed ("The Plug") with X/Twitter-style interaction.
-- **Safety Features:** Safety Shield Modal, enhanced seller cards with trust scores, and an auto-follow system for new users to receive safety tips from a system account.
+- **Safety Features:** Safety Shield Modal, enhanced seller cards with trust scores, and an auto-follow system for new users.
 - **Navigation:** Enhanced bottom navigation and header with dedicated links and unread badges.
 - **Interaction:** Haptic feedback, pull-to-refresh, and back-to-top functionality.
-- **Theming:** Support for 8 distinct themes (light, dim, lights-out, sunset, ocean, forest, sepia, high-contrast) with full CSS variable integration.
+- **Theming:** Support for 8 distinct themes with full CSS variable integration.
 
 **Technical Implementations:**
 - **Frontend:** React + TypeScript, Wouter for routing, TanStack Query for data fetching, WebSockets for real-time communication, optimized with lazy loading and skeleton loaders.
@@ -139,34 +38,25 @@ The marketplace employs a modern full-stack architecture focused on performance,
 - **Security:** Role-based access control, user verification, reporting, and HTTPS.
 - **Location Services:** Geolocation for campus detection and location-aware feeds.
 - **KYC Verification:** Multi-step wizard with ID and liveness detection.
-- **VTU Platform (Inlomax API):** Comprehensive VTU service with:
-  - Data bundles and airtime for MTN, GLO, Airtel, 9mobile with competitive pricing
-  - 3-tier reseller system (Starter ₦5k, Business ₦15k, Enterprise ₦50k) with custom pricing
-  - Scheduled purchases (daily/weekly/monthly) with auto-execution
-  - Bulk VTU purchases with CSV upload support for multiple recipients
-  - Gift data functionality for sending data to friends
-  - Transaction export (PDF/Excel) with date range filtering
-  - Rewards/cashback points system (10 pts per ₦1,000 spent, tier-based multipliers)
-  - Savings calculator showing ROI and discounts vs market prices
-  - Beneficiary management for quick recharge
-  - **API Access for Resellers:** Animated "hacker-style" terminal interface for generating API credentials with:
-    - Black terminal background with green/cyan text typing animations
-    - Security warnings and confirmation steps
-    - Public API Key, Secret Key, and Webhook Secret generation
-    - Admin-free access (no payment required for admins)
-    - One-time ₦5,000 fee for non-admin users
-    - API documentation with endpoint reference (data/airtime purchase, balance, transactions)
-    - Rate limiting (100 requests/minute, 10,000/day)
-    - Credential revocation and regeneration functionality
+- **VTU Platform:** Comprehensive VTU service with data bundles, airtime, cable TV, electricity, exam pins, a 3-tier reseller system, scheduled purchases, bulk purchases, gift data, transaction export, rewards/cashback points, and beneficiary management. Resellers also get API access via a terminal interface for credential generation.
 - **PWA Support:** Service worker for offline caching and install prompt.
 - **Support Ticket System:** Threaded conversations with status tracking.
 - **Social Features:** "The Plug" feed for posts (X-style), confessions page with voting, and a "Secret Messages Hub" for anonymous communication.
-- **Educational Resources:** Study Materials feature for buying/selling academic resources (past questions, handouts) with a revenue split.
+- **Educational Resources:** Study Materials feature for buying/selling academic resources.
 - **Hostel & Roommate Finder:** Listings with filters, amenities, agent contact, and distance from campus.
-- **Game Library:** Integration of 15+ multiplayer betting games (Ludo, Whot, Chess, Aviator, etc.) with wallet integration and real-time WebSocket support.
+- **Game Library:** Integration of 15+ multiplayer betting games (Ludo, Whot, Chess, Aviator, etc.) with wallet integration and real-time WebSocket support, using a token-based system for regulatory compliance.
+- **Novel Library:** "My Novels" feature for authors to manage their stories with full CRUD operations, genre selection, and status filtering.
+- **Token Gift Economy:** Comprehensive virtual gift system with 200+ gifts across 17 categories (appreciation, love, celebration, nature, food, motivation, luxury, gaming, music, spiritual, Nigerian culture, academic, animals, weather, space, emotions, ultimate). Features include:
+  - 4 gift tiers (small, medium, large, ultimate) with tier-based animations
+  - 70/30 revenue split (creator/platform) with mystery bonus system (10-30% extra)
+  - GiftButton component integrated into profiles, posts, novels, and chat
+  - Real-time WebSocket notifications when gifts are received
+  - Creator earnings display on profiles showing total tokens received
+- **Admin Promotions System:** Dashboard for promoting content across 6 types (product, novel, entertainment, hostel, study_material, post) with 4 promotion types (featured, spotlight, banner, boosted).
+- **Share to Feed:** ShareToFeedButton component enabling users to share products, novels, and hostels to the social feed with custom messages.
 
 **System Design Choices:**
-- **Database Schema:** Structured for Users, Products, Categories, Messages, Reviews, Watchlist, Reports, Support Tickets, KYC, Sponsored Ads, Games, Study Materials, and Hostels.
+- **Database Schema:** Structured for Users, Products, Categories, Messages, Reviews, Watchlist, Reports, Support Tickets, KYC, Sponsored Ads, Games, Study Materials, Hostels, and Novel Library.
 - **File Structure:** `client/` for frontend, `server/` for backend, `shared/` for common utilities.
 - **API Endpoints:** Organized by functionality.
 
@@ -180,5 +70,5 @@ The marketplace employs a modern full-stack architecture focused on performance,
 - **Socket.io-like WebSocket:** Real-time communication.
 - **Multer:** For handling multi-part form data, primarily image uploads.
 - **Inlomax API:** For Virtual Top-Up (VTU) data, airtime, cable TV, electricity bills, and exam pins sales.
-- **Resend Email API:** Primary email service (with Brevo, Gmail, Mailgun fallbacks).
+- **Resend Email API:** Primary email service.
 - **Render:** Recommended deployment platform.
