@@ -68,60 +68,58 @@ function CompactStatus({
   const isHealthy = status.isOnline && 
     status.serverHealthState === "healthy" && 
     status.webSocketState === "connected";
+  
+  // Hide completely when healthy - only show when there's actually an issue
+  const isConnecting = status.serverHealthState === "checking" || status.webSocketState === "connecting";
+  
+  // Don't show anything when healthy or just connecting briefly
+  if (isHealthy) {
+    return null;
+  }
+  
+  // Only show connecting status if it's been connecting for a while (handled by parent)
+  // For brief connection states, don't show anything
+  if (isConnecting && status.reconnectAttempts === 0) {
+    return null;
+  }
 
-  if (isHealthy && !showReconnectButton) {
+  // Only show status for actual issues
+  if (!status.isOnline || status.serverHealthState === "unhealthy" || status.webSocketState === "error") {
     return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-muted/50">
-            <StatusIndicator status={status} />
-            <span className="text-xs text-muted-foreground">Online</span>
-          </div>
-        </TooltipTrigger>
-        <TooltipContent>
-          <div className="text-xs space-y-1">
-            <p>Server: Healthy</p>
-            <p>WebSocket: Connected</p>
-            {status.latency && <p>Latency: {status.latency}ms</p>}
-          </div>
-        </TooltipContent>
-      </Tooltip>
+      <div className="flex items-center gap-2">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-destructive/10">
+              <StatusIndicator status={status} />
+              <span className="text-xs text-destructive">{overallStatus}</span>
+            </div>
+          </TooltipTrigger>
+          <TooltipContent>
+            <div className="text-xs space-y-1">
+              <p>Network: {status.isOnline ? "Online" : "Offline"}</p>
+              <p>Server: {status.serverHealthState}</p>
+              {status.reconnectAttempts > 0 && (
+                <p>Reconnect attempts: {status.reconnectAttempts}</p>
+              )}
+            </div>
+          </TooltipContent>
+        </Tooltip>
+        {showReconnectButton && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={onReconnect}
+            className="h-7 px-2"
+            data-testid="button-reconnect"
+          >
+            <RefreshCw className="w-3 h-3" />
+          </Button>
+        )}
+      </div>
     );
   }
 
-  return (
-    <div className="flex items-center gap-2">
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-muted/50">
-            <StatusIndicator status={status} />
-            <span className="text-xs text-muted-foreground">{overallStatus}</span>
-          </div>
-        </TooltipTrigger>
-        <TooltipContent>
-          <div className="text-xs space-y-1">
-            <p>Network: {status.isOnline ? "Online" : "Offline"}</p>
-            <p>Server: {status.serverHealthState}</p>
-            <p>WebSocket: {status.webSocketState}</p>
-            {status.reconnectAttempts > 0 && (
-              <p>Reconnect attempts: {status.reconnectAttempts}</p>
-            )}
-          </div>
-        </TooltipContent>
-      </Tooltip>
-      {showReconnectButton && !isHealthy && (
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={onReconnect}
-          className="h-7 px-2"
-          data-testid="button-reconnect"
-        >
-          <RefreshCw className="w-3 h-3" />
-        </Button>
-      )}
-    </div>
-  );
+  return null;
 }
 
 function DetailedStatus({ 

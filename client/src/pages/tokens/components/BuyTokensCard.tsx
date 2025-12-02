@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Coins, CreditCard, Loader2, Wallet, AlertCircle, ExternalLink, Sparkles, Star, Zap, Gift } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Coins, CreditCard, Loader2, Wallet, AlertCircle, ExternalLink, Sparkles, Star, Zap, Gift, Edit3 } from "lucide-react";
 import { useTokenConfig } from "../hooks/useTokens";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -16,15 +18,18 @@ interface TokenPackage {
   bonusPercentage: number;
   bonusTokens: number;
   badge?: 'popular' | 'best-value';
+  isCustom?: boolean;
 }
 
 const TOKEN_PACKAGES: TokenPackage[] = [
   { tokens: 1000, price: 100, bonusPercentage: 0, bonusTokens: 0 },
   { tokens: 5000, price: 450, bonusPercentage: 10, bonusTokens: 500 },
-  { tokens: 10000, price: 850, bonusPercentage: 15, bonusTokens: 1500, badge: 'popular' },
-  { tokens: 25000, price: 2000, bonusPercentage: 20, bonusTokens: 5000 },
-  { tokens: 50000, price: 3750, bonusPercentage: 25, bonusTokens: 12500 },
-  { tokens: 100000, price: 7000, bonusPercentage: 30, bonusTokens: 30000, badge: 'best-value' },
+  { tokens: 10000, price: 850, bonusPercentage: 15, bonusTokens: 1500 },
+  { tokens: 50000, price: 4000, bonusPercentage: 20, bonusTokens: 10000, badge: 'popular' },
+  { tokens: 100000, price: 7500, bonusPercentage: 25, bonusTokens: 25000 },
+  { tokens: 200000, price: 14000, bonusPercentage: 30, bonusTokens: 60000 },
+  { tokens: 500000, price: 32500, bonusPercentage: 35, bonusTokens: 175000 },
+  { tokens: 800000, price: 48000, bonusPercentage: 40, bonusTokens: 320000, badge: 'best-value' },
 ];
 
 interface PurchaseStatus {
@@ -46,11 +51,50 @@ function formatTokens(amount: number): string {
   return amount.toLocaleString();
 }
 
+// Calculate custom package pricing
+function calculateCustomPackage(tokens: number): TokenPackage {
+  const baseRate = 10; // 10 tokens per naira
+  const price = Math.ceil(tokens / baseRate);
+  
+  // Calculate bonus based on amount
+  let bonusPercentage = 0;
+  if (tokens >= 500000) bonusPercentage = 35;
+  else if (tokens >= 200000) bonusPercentage = 30;
+  else if (tokens >= 100000) bonusPercentage = 25;
+  else if (tokens >= 50000) bonusPercentage = 20;
+  else if (tokens >= 10000) bonusPercentage = 15;
+  else if (tokens >= 5000) bonusPercentage = 10;
+  
+  const bonusTokens = Math.floor(tokens * (bonusPercentage / 100));
+  
+  return {
+    tokens,
+    price,
+    bonusPercentage,
+    bonusTokens,
+    isCustom: true,
+  };
+}
+
 export function BuyTokensCard() {
-  const [selectedPackage, setSelectedPackage] = useState<TokenPackage>(TOKEN_PACKAGES[2]);
+  const [selectedPackage, setSelectedPackage] = useState<TokenPackage>(TOKEN_PACKAGES[3]); // Default to popular 50K
   const [paymentMethod, setPaymentMethod] = useState<'wallet' | 'squad'>('wallet');
+  const [showCustomInput, setShowCustomInput] = useState(false);
+  const [customAmount, setCustomAmount] = useState("");
   const { toast } = useToast();
   const { data: config } = useTokenConfig();
+
+  const handleCustomAmountChange = (value: string) => {
+    const numValue = parseInt(value.replace(/[^0-9]/g, ''), 10);
+    if (!isNaN(numValue) && numValue > 0) {
+      setCustomAmount(numValue.toString());
+      if (numValue >= 1000) {
+        setSelectedPackage(calculateCustomPackage(numValue));
+      }
+    } else if (value === '') {
+      setCustomAmount('');
+    }
+  };
 
   const { data: purchaseStatus, isLoading: statusLoading } = useQuery<PurchaseStatus>({
     queryKey: ["/api/tokens/purchase-status"],
@@ -128,13 +172,17 @@ export function BuyTokensCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {TOKEN_PACKAGES.map((pkg) => {
-            const isSelected = selectedPackage.tokens === pkg.tokens;
+            const isSelected = selectedPackage.tokens === pkg.tokens && !selectedPackage.isCustom;
             return (
               <div
                 key={pkg.tokens}
-                onClick={() => setSelectedPackage(pkg)}
+                onClick={() => {
+                  setSelectedPackage(pkg);
+                  setShowCustomInput(false);
+                  setCustomAmount('');
+                }}
                 className={`relative cursor-pointer rounded-lg border-2 p-3 transition-all ${
                   isSelected
                     ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
@@ -199,6 +247,49 @@ export function BuyTokensCard() {
               </div>
             );
           })}
+        </div>
+
+        {/* Custom Amount Input */}
+        <div className="space-y-3">
+          <Button
+            variant={showCustomInput || selectedPackage.isCustom ? "default" : "outline"}
+            className="w-full"
+            onClick={() => setShowCustomInput(!showCustomInput)}
+            data-testid="button-custom-amount-toggle"
+          >
+            <Edit3 className="h-4 w-4 mr-2" />
+            {showCustomInput || selectedPackage.isCustom ? "Custom Amount Selected" : "Enter Custom Amount"}
+          </Button>
+          
+          {showCustomInput && (
+            <div className="bg-muted/30 rounded-lg p-4 space-y-3 border border-border">
+              <Label htmlFor="customTokenAmount" className="text-sm font-medium">
+                Enter token amount (minimum 1,000)
+              </Label>
+              <div className="relative">
+                <Coins className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-amber-500" />
+                <Input
+                  id="customTokenAmount"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="e.g. 75000"
+                  value={customAmount}
+                  onChange={(e) => handleCustomAmountChange(e.target.value)}
+                  className="pl-10"
+                  data-testid="input-custom-token-amount"
+                />
+              </div>
+              {customAmount && parseInt(customAmount) < 1000 && (
+                <p className="text-xs text-destructive">Minimum amount is 1,000 tokens</p>
+              )}
+              {selectedPackage.isCustom && parseInt(customAmount) >= 1000 && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">Estimated price:</span>
+                  <span className="font-bold text-primary">{formatNaira(selectedPackage.price)}</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-lg p-4 space-y-3 border border-amber-500/20">

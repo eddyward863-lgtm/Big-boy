@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -33,6 +34,7 @@ import { Link } from "wouter";
 
 export default function TokensPage() {
   const { data: wallet, isLoading } = useTokenWallet();
+  const [activeTab, setActiveTab] = useState("overview");
 
   if (isLoading) {
     return (
@@ -86,7 +88,11 @@ export default function TokensPage() {
             </CardContent>
           </Link>
         </Card>
-        <Card className="hover-elevate cursor-pointer border-pink-500/20" data-testid="quick-action-gifts">
+        <Card 
+          className="hover-elevate cursor-pointer border-pink-500/20" 
+          data-testid="quick-action-gifts"
+          onClick={() => setActiveTab("gift")}
+        >
           <CardContent className="pt-5 pb-4 text-center">
             <div className="inline-flex items-center justify-center p-2 rounded-full bg-pink-500/10 mb-2">
               <Gift className="h-5 w-5 text-pink-500" />
@@ -95,7 +101,11 @@ export default function TokensPage() {
             <p className="text-xs text-muted-foreground">To creators</p>
           </CardContent>
         </Card>
-        <Card className="hover-elevate cursor-pointer border-purple-500/20" data-testid="quick-action-stake">
+        <Card 
+          className="hover-elevate cursor-pointer border-purple-500/20" 
+          data-testid="quick-action-stake"
+          onClick={() => setActiveTab("stake")}
+        >
           <CardContent className="pt-5 pb-4 text-center">
             <div className="inline-flex items-center justify-center p-2 rounded-full bg-purple-500/10 mb-2">
               <Lock className="h-5 w-5 text-purple-500" />
@@ -115,7 +125,7 @@ export default function TokensPage() {
         </Card>
       </div>
 
-      <Tabs defaultValue="overview" className="mb-8">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
         <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 h-auto gap-1 p-1">
           <TabsTrigger value="overview" className="text-xs md:text-sm" data-testid="tab-overview">
             <BarChart3 className="h-4 w-4 mr-1 md:mr-2" />

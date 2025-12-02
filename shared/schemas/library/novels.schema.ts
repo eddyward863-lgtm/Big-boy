@@ -87,7 +87,7 @@ export const createNovelSchema = z.object({
   title: z.string().min(1, "Title is required").max(255),
   slug: z.string().min(1, "Slug is required").max(255).regex(/^[a-z0-9-]+$/, "Slug can only contain lowercase letters, numbers, and hyphens"),
   description: z.string().max(5000).optional(),
-  coverUrl: z.string().url().optional().nullable(),
+  coverUrl: z.string().url("Please provide a valid book cover image URL").min(1, "Book cover is required for novel submission"),
   genres: z.array(z.string()).max(5).optional().default([]),
   status: z.enum(["draft", "ongoing", "completed", "hiatus"]).optional().default("draft"),
   visibility: z.enum(["public", "private", "followers_only"]).optional().default("public"),

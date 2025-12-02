@@ -20,8 +20,8 @@ interface UseHealthCheckOptions {
   enableWebSocketMonitoring?: boolean;
 }
 
-const DEFAULT_POLL_INTERVAL = 30000;
-const DEFAULT_MAX_RECONNECT_ATTEMPTS = 5;
+const DEFAULT_POLL_INTERVAL = 60000; // Reduced polling frequency to 60 seconds
+const DEFAULT_MAX_RECONNECT_ATTEMPTS = 3; // Reduced reconnect attempts
 
 export function useHealthCheck(options: UseHealthCheckOptions = {}) {
   const {
