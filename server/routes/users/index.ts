@@ -129,6 +129,35 @@ router.put("/users/:id", isAuthenticated, async (req: any, res) => {
     if (!userId || userId !== req.params.id) {
       return res.status(403).json({ message: "Forbidden" });
     }
+    
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (req.body.username && req.body.username !== user.username) {
+      const USERNAME_CHANGE_COOLDOWN_DAYS = 30;
+      const lastUsernameChangeAt = user.lastUsernameChangeAt;
+      
+      if (lastUsernameChangeAt) {
+        const daysSinceLastChange = Math.floor(
+          (Date.now() - new Date(lastUsernameChangeAt).getTime()) / (1000 * 60 * 60 * 24)
+        );
+        
+        if (daysSinceLastChange < USERNAME_CHANGE_COOLDOWN_DAYS) {
+          const daysRemaining = USERNAME_CHANGE_COOLDOWN_DAYS - daysSinceLastChange;
+          return res.status(400).json({
+            message: `You can change your username again in ${daysRemaining} day${daysRemaining > 1 ? 's' : ''}.`,
+            daysRemaining,
+            lastUsernameChangeAt,
+            cooldownDays: USERNAME_CHANGE_COOLDOWN_DAYS
+          });
+        }
+      }
+      
+      req.body.lastUsernameChangeAt = new Date();
+      req.body.usernameChangeCount = (user.usernameChangeCount || 0) + 1;
+    }
 
     const updated = await storage.updateUserProfile(req.params.id, req.body);
     res.json(updated);
@@ -218,8 +247,28 @@ router.put("/users/:id/role", isAuthenticated, async (req: any, res) => {
     }
 
     const { role } = validationResult.data;
+    
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    const MAX_ROLE_CHANGES = 3;
+    const roleChangeCount = user.roleChangeCount || 0;
+    
+    if (roleChangeCount >= MAX_ROLE_CHANGES) {
+      return res.status(400).json({ 
+        message: `You have reached the maximum number of role changes (${MAX_ROLE_CHANGES}). Please contact support if you need to change your role.`,
+        roleChangeCount,
+        maxRoleChanges: MAX_ROLE_CHANGES
+      });
+    }
 
-    const updated = await storage.updateUserProfile(req.params.id, { role });
+    const updated = await storage.updateUserProfile(req.params.id, { 
+      role,
+      roleChangeCount: roleChangeCount + 1,
+      lastRoleChangeAt: new Date()
+    });
     const { password: _, ...safeUser } = updated;
     res.json(safeUser);
   } catch (error) {
@@ -761,13 +810,46 @@ router.patch("/users/me/username", isAuthenticated, async (req: any, res) => {
       return res.status(400).json({ message: "Username must be 3-20 characters" });
     }
     
+    const currentUser = await storage.getUser(userId);
+    if (!currentUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    if (username.toLowerCase() === currentUser.username?.toLowerCase()) {
+      return res.json({ ...currentUser, password: undefined });
+    }
+    
+    const USERNAME_CHANGE_COOLDOWN_DAYS = 30;
+    const lastUsernameChangeAt = currentUser.lastUsernameChangeAt;
+    
+    if (lastUsernameChangeAt) {
+      const daysSinceLastChange = Math.floor(
+        (Date.now() - new Date(lastUsernameChangeAt).getTime()) / (1000 * 60 * 60 * 24)
+      );
+      
+      if (daysSinceLastChange < USERNAME_CHANGE_COOLDOWN_DAYS) {
+        const daysRemaining = USERNAME_CHANGE_COOLDOWN_DAYS - daysSinceLastChange;
+        return res.status(400).json({
+          message: `You can change your username again in ${daysRemaining} day${daysRemaining > 1 ? 's' : ''}.`,
+          daysRemaining,
+          lastUsernameChangeAt,
+          cooldownDays: USERNAME_CHANGE_COOLDOWN_DAYS
+        });
+      }
+    }
+    
     const existing = await storage.getUserByUsername(username);
     if (existing && existing.id !== userId) {
       return res.status(409).json({ message: "Username already taken" });
     }
     
-    const user = await storage.updateUsername(userId, username);
-    const { password, ...safeUser } = user;
+    const updatedUser = await storage.updateUserProfile(userId, {
+      username: username.toLowerCase(),
+      lastUsernameChangeAt: new Date(),
+      usernameChangeCount: (currentUser.usernameChangeCount || 0) + 1
+    });
+    
+    const { password, ...safeUser } = updatedUser;
     res.json(safeUser);
   } catch (error) {
     console.error("Error updating username:", error);

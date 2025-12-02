@@ -80,6 +80,10 @@ export const users = pgTable("users", {
   likesReceivedCount: integer("likes_received_count").default(0),
   profileViewsCount: integer("profile_views_count").default(0),
   isProfilePublic: boolean("is_profile_public").default(true),
+  lastUsernameChangeAt: timestamp("last_username_change_at"),
+  usernameChangeCount: integer("username_change_count").default(0),
+  lastRoleChangeAt: timestamp("last_role_change_at"),
+  roleChangeCount: integer("role_change_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

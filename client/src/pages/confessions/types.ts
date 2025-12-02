@@ -10,6 +10,8 @@ export type ConfessionWithMeta = Confession & {
   userMeToo?: boolean;
   reactions?: ReactionCounts;
   userReactions?: ReactionType[];
+  likesCount?: number;
+  dislikesCount?: number;
 };
 
 export type CommentWithAuthor = ConfessionComment & {

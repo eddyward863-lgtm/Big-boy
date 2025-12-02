@@ -160,8 +160,17 @@ export function MessageInput({
             onTouchStart={(e) => {
               e.stopPropagation();
             }}
+            onMouseDown={(e) => {
+              e.stopPropagation();
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              e.currentTarget.focus();
+            }}
             onTouchEnd={(e) => {
+              e.stopPropagation();
               if (isMobile) {
+                e.preventDefault();
                 e.currentTarget.focus();
               }
             }}

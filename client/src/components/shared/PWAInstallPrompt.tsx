@@ -13,8 +13,15 @@ export function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(false);
 
   useEffect(() => {
+    const installed = localStorage.getItem('pwa-installed') === 'true';
+    if (installed) {
+      setIsInstalled(true);
+      return;
+    }
+
     const dismissedAt = localStorage.getItem('pwa-prompt-dismissed');
     if (dismissedAt) {
       const daysSince = (Date.now() - parseInt(dismissedAt)) / (1000 * 60 * 60 * 24);
@@ -47,6 +54,8 @@ export function PWAInstallPrompt() {
       
       if (outcome === 'accepted') {
         setShowPrompt(false);
+        setIsInstalled(true);
+        localStorage.setItem('pwa-installed', 'true');
       }
       setDeferredPrompt(null);
     } catch {
@@ -59,7 +68,7 @@ export function PWAInstallPrompt() {
     localStorage.setItem('pwa-prompt-dismissed', Date.now().toString());
   };
 
-  if (!showPrompt || dismissed) return null;
+  if (!showPrompt || dismissed || isInstalled) return null;
 
   return (
     <AnimatePresence>

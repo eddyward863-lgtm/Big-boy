@@ -49,7 +49,13 @@ export function useCreateConfession() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (data: { content: string; category: string; isAnonymous: boolean }) => {
+    mutationFn: async (data: { 
+      content: string; 
+      category: string; 
+      isAnonymous: boolean;
+      mood?: string;
+      hasContentWarning?: boolean;
+    }) => {
       return apiRequest("POST", "/api/confessions", data);
     },
     onSuccess: () => {

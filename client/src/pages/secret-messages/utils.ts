@@ -1,5 +1,9 @@
 export function getFullUrl(slug: string): string {
-  const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  if (!slug) {
+    console.warn('getFullUrl called with undefined or empty slug');
+    return '';
+  }
+  const baseUrl = 'https://eksuplug.com.ng';
   return `${baseUrl}/secret/${slug}`;
 }
 
