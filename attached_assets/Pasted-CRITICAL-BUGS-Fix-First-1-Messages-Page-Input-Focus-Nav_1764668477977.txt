@@ -1,0 +1,248 @@
+CRITICAL BUGS (Fix First)
+1. Messages Page - Input Focus & Navigation Bug
+
+When I tap on a conversation and try to click the input box to type, it kicks me back to the conversation list
+File: client/src/pages/messages/index.tsx
+Issue: Mobile view switching logic (setShowMobileChat) is conflicting with input focus events
+Fix: Ensure the chat view stays open when interacting with MessageInput component. Check useMobileKeyboard hook and prevent navigation on input focus
+2. Confessions Page - Session/Logout Bug
+
+When clicking the button to type a confession, it logs me out or removes the input
+File: client/src/pages/confessions/index.tsx and CreateConfessionDialog.tsx
+Check for form re-renders causing session issues. Ensure dialog doesn't unmount and remount on click
+3. Campus Token Page - Page Refresh on Click
+
+Clicking Buy, Stake, Gift buttons causes full page refresh instead of switching tabs
+File: client/src/pages/tokens/index.tsx
+Issue: Card onClick handlers with setActiveTab() may be inside Link components causing navigation
+Fix: Remove any wrapping Link components from the quick action cards or use e.preventDefault()
+Also fix "Failed to load data" - check useTokenWallet hook for API errors
+4. Entertainment Page (Movies/Anime) Not Loading
+
+Page doesn't load content properly
+Files: client/src/pages/entertainment/index.tsx, hooks/useMedia.ts
+Check if the API endpoints /api/entertainment/media are returning data
+Verify the backend routes exist in server/routes.ts
+5. Edit Profile Not Accessible
+
+Getting blocked when trying to edit profile
+File: client/src/pages/profile/index.tsx
+Check if the edit dialog (isEditDialogOpen) state and form submission are working
+Verify authorization checks aren't blocking own profile edits
+UX IMPROVEMENTS
+6. Remove WebSocket "Reconnecting" Status Display
+
+The connection status banner is annoying
+Files: client/src/pages/messages/hooks/useWebSocket.ts and parent components
+Either remove the visible status indicator completely or only show it after 5+ seconds of disconnection. Don't show "connecting" or brief reconnections
+7. Secret Messages URL Fix
+
+Copy link shows: https://eksu-digital-marketplace.onrender.com/secret/undefined
+Fix: client/src/pages/secret-messages/utils.ts
+The slug is undefined when copying. Check where getFullUrl() is called and ensure slug is passed correctly
+Also update base URL to use eksuplug.com.ng domain:
+export function getFullUrl(slug: string): string {
+  const baseUrl = 'https://eksuplug.com.ng';
+  return `${baseUrl}/secret/${slug}`;
+}
+8. Pin Messages with Drag Feature
+
+Add drag-to-reorder for pinned chats (like Archive already has)
+File: client/src/pages/messages/components/ConversationList.tsx
+Use the same drag implementation pattern used for archive feature
+9. PWA Install Prompt
+
+App keeps asking to install even after adding to homescreen
+Check the service worker and install prompt logic
+Store installation state in localStorage to prevent repeat prompts
+NEW FEATURES
+10. Novel Cover Image Upload
+
+Add required book cover image upload when creating/uploading novels
+Files: client/src/pages/library/ components
+Add image upload field similar to product image upload
+Make cover image mandatory for novel creation
+11. Role Changing Limits
+
+In edit profile, add role switching option (buyer/seller/both)
+Add limit to role changes (e.g., max 3 times total)
+Track role change count in user table
+Display remaining changes
+12. Username Change Limits
+
+Limit username changes (e.g., once per 30 days)
+Add lastUsernameChange field to users table
+Show countdown until next allowed change in edit profile
+13. Admin Announcements System
+
+In admin dashboard, campus announcements should send to all users via the official account
+File: client/src/pages/admin/tabs/AnnouncementsTab.tsx
+Create notifications for all users when admin posts an announcement
+Use the official EKSUPlug account as sender
+14. Entertainment - User Posting
+
+Allow users to post/upload movies and anime, not just admin
+Add upload form for verified users
+Add moderation queue for user submissions
+ADMIN DASHBOARD
+15. Fix Admin Dashboard Features
+
+Review all tabs in client/src/pages/admin/ and ensure they work:
+UsersTab, ProductsTab, MetricsTab, ModerationTab, etc.
+Check API connections and data loading
+Properly arrange/organize the layout
+INFRASTRUCTURE
+16. Create Sitemap
+
+Create public/sitemap.xml with all public routes
+Create a script to auto-update sitemap when new routes are added
+Include: home, products, entertainment, confessions, communities, hostels, library, etc.
+17. Twitter/X-like Experience
+
+Review the overall UX flow to match Twitter's smoothness:
+Eliminate unnecessary page refreshes
+Use optimistic updates for likes/reactions
+Smooth transitions between views
+Prevent scroll position loss on navigation
+
+18. Image/Visual Search Feature
+Allow users to upload an image to search for similar products
+Example: Upload a photo of sneakers, find all sneaker listings that match
+Implementation approach:
+Add image upload button next to the search bar in client/src/pages/home/components/SearchBar.tsx
+Use an AI vision API for image recognition (Google Cloud Vision, OpenAI Vision, or Cloudinary AI)
+Extract tags/categories from uploaded image
+Match against product descriptions, titles, and categories
+Display matching results sorted by relevance
+
+CRITICAL BUGS (1-5)
+Messages - Input Focus Bug: Clicking input box kicks back to conversation list. Fix mobile view switching in messages/index.tsx
+Confessions - Session Bug: Clicking to type logs me out. Check CreateConfessionDialog for form/session issues
+Token Page - Refresh on Click: Buy/Stake/Gift cards refresh page instead of switching tabs. Remove Link wrappers or add e.preventDefault(). Fix "Failed to load data" error
+Entertainment (Movies/Anime) Not Loading: Page doesn't display content. Check useMedia hook and API endpoints
+Edit Profile Blocked: Can't access edit profile. Check dialog state and authorization
+UX FIXES (6-9)
+Remove WebSocket "Reconnecting" Display: Hide connection status or only show after 5+ seconds
+Secret Link URL Fix: Shows undefined and wrong domain. Update utils.ts to use eksuplug.com.ng and ensure slug is passed
+Pin Messages Drag Feature: Add drag-to-reorder for pinned chats like archive
+PWA Install Prompt: Stop asking after already installed. Store state in localStorage
+NEW FEATURES (10-18)
+Novel Cover Images: Require book cover upload when creating novels
+Role Change Limits: Add role switching in profile with max 3 changes total
+Username Change Limits: Allow once per 30 days, show countdown
+Admin Announcements: Send to all users from official account
+User Entertainment Posting: Let users upload movies/anime with moderation queue
+Fix Admin Dashboard: All tabs working and properly organized
+Create Sitemap: Auto-updating sitemap.xml for all routes
+Twitter/X Experience: Smooth navigation, optimistic updates, no scroll loss
+Visual/Image Search: Upload image to find similar products using AI vision API
+
+
+SECTION A: CRITICAL BUGS (Fix First)
+1. Messages Page - Input Focus Bug
+Clicking input box kicks back to conversation list on mobile
+File: client/src/pages/messages/index.tsx
+Fix the showMobileChat state conflict with input focus events
+2. Confessions Page - Session/Logout Bug
+Clicking button to type confession logs me out or removes input
+Files: client/src/pages/confessions/index.tsx, components/CreateConfessionDialog.tsx
+Check form state and dialog mount/unmount issues
+3. Token Page - Refresh on Click
+Clicking Buy, Stake, Gift cards causes full page refresh
+File: client/src/pages/tokens/index.tsx
+Cards have onClick={() => setActiveTab()} - remove any wrapping Link components or add e.preventDefault()
+Also fix "Failed to load data" error in useTokenWallet hook
+4. Entertainment Page (Movies/Anime) Not Loading
+Page doesn't display content properly
+Files: client/src/pages/entertainment/index.tsx, hooks/useMedia.ts
+Check API endpoints and backend routes exist
+5. Edit Profile Not Accessible
+Getting blocked when trying to edit profile
+File: client/src/pages/profile/index.tsx
+Check isEditDialogOpen state and form submission logic
+SECTION B: API/SERVICE VERIFICATION
+6. Verify VTU Services Working
+Test all VTU functions: data purchase, airtime, bills, cable, electricity
+File: server/inlomax.ts and client/src/pages/vtu/
+Ensure MAX_API secret is valid and API calls succeed
+Test error handling and user feedback
+7. Verify Inlomax API Connection
+Check server/inlomax.ts connection to https://inlomax.com/api
+Test data plans fetch, airtime purchase, cable subscription
+Verify profit margins are applied correctly
+Add proper error logging
+8. Verify Squad Payment Gateway
+Check server/squad.ts connection
+Test payment initialization, verification, and webhooks
+Verify SQUAD_SECRET_KEY and SQUAD_PUBLIC_KEY are working
+Test Card, Bank Transfer, and USSD payment methods
+Confirm webhook signature verification works
+SECTION C: UX IMPROVEMENTS
+9. Remove WebSocket "Reconnecting" Status
+The connection status banner is annoying
+Files: client/src/pages/messages/hooks/useWebSocket.ts
+Hide status indicator or only show after 5+ seconds disconnection
+10. Secret Link URL Fix
+Shows: https://eksu-digital-marketplace.onrender.com/secret/undefined
+File: client/src/pages/secret-messages/utils.ts
+Fix undefined slug and update domain to eksuplug.com.ng:
+export function getFullUrl(slug: string): string {
+  const baseUrl = 'https://eksuplug.com.ng';
+  return `${baseUrl}/secret/${slug}`;
+}
+11. Pin Messages with Drag Feature
+Add drag-to-reorder for pinned chats like archive
+File: client/src/pages/messages/components/ConversationList.tsx
+12. PWA Install Prompt
+Stop asking after already installed
+Store installation state in localStorage
+SECTION D: NEW FEATURES
+13. Novel Cover Image Upload
+Require book cover image when creating novels
+Files: client/src/pages/library/ components
+Make cover mandatory
+14. Role Change Limits
+Add role switching (buyer/seller/both) in edit profile
+Limit to max 3 role changes total
+Display remaining changes
+15. Username Change Limits
+Limit to once per 30 days
+Add lastUsernameChange field to users table
+Show countdown in edit profile
+16. Admin Announcements to All Users
+Campus announcements from admin dashboard send to all users
+File: client/src/pages/admin/tabs/AnnouncementsTab.tsx
+Create notifications for all users from official account
+17. Entertainment - User Posting
+Allow verified users to upload movies/anime
+Add moderation queue for submissions
+18. Visual/Image Search
+Upload image to find similar products
+Add image upload button to client/src/pages/home/components/SearchBar.tsx
+Use AI vision API (Google Cloud Vision, OpenAI Vision, or Cloudinary AI)
+Match against product descriptions and categories
+SECTION E: ADMIN & INFRASTRUCTURE
+19. Fix Admin Dashboard
+Review all tabs in client/src/pages/admin/
+Ensure UsersTab, ProductsTab, MetricsTab, ModerationTab all work
+Check API connections and layout
+20. Create Sitemap
+Create public/sitemap.xml with all routes
+Auto-update script for new routes
+Include: home, products, entertainment, confessions, communities, hostels, library, VTU, tokens
+21. Twitter/X-like Experience
+Eliminate unnecessary page refreshes
+Use optimistic updates for likes/reactions
+Smooth transitions between views
+Prevent scroll position loss
+
+
+For inlomax I’ll be using my own funded account , search it edit 
+Do we need to make changes on price 
+Edit it make sure it competes with 
+
+ https://data4metopup.com/
+
+Making mine very cheap with profits too included
+
+Also for squad I already have a visual account, search visual account integration or about 
