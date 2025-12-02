@@ -10,3 +10,4 @@ export { GamesStorage } from "./games/games.storage";
 export { StoriesStorage, ConfessionsStorage, CommunitiesStorage, SocialStorage } from "./social";
 export { AdminStorage } from "./admin/admin.storage";
 export { MiscStorage } from "./misc/misc.storage";
+export { GiftCardsStorage } from "./gift-cards";

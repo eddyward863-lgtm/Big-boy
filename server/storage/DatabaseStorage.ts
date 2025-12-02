@@ -15,6 +15,7 @@ import { AdminStorage } from "./admin/admin.storage";
 import { TokensStorage } from "./tokens/tokens.storage";
 import { TrustStorage } from "./trust/trust.storage";
 import { LocationStorage } from "./location/location.storage";
+import { GiftCardsStorage } from "./gift-cards/gift-cards.storage";
 import { db } from "../db";
 import {
   users,
@@ -208,6 +209,7 @@ export class DatabaseStorage implements IStorage {
   private tokensStorage = new TokensStorage();
   private trustStorage = new TrustStorage();
   private locationStorage = new LocationStorage();
+  private giftCardsStorage = new GiftCardsStorage();
 
   // ==================== USER OPERATIONS ====================
   async getUser(id: string) { return this.usersStorage.getUser(id); }
@@ -1343,6 +1345,29 @@ export class DatabaseStorage implements IStorage {
   }
   async getProductsByDistance(lat: number, lon: number, radiusKm: number, limit: number): Promise<(Product & { seller: User; distanceKm?: number })[]> {
     return this.locationStorage.getProductsByDistance(lat, lon, radiusKm, limit);
+  }
+
+  // ==================== GIFT CARDS OPERATIONS ====================
+  async createGiftCard(senderId: string, amount: number, design: string, message?: string, recipientId?: string) {
+    return this.giftCardsStorage.createGiftCard(senderId, amount, design, message, recipientId);
+  }
+  async getGiftCardByCode(code: string) {
+    return this.giftCardsStorage.getGiftCardByCode(code);
+  }
+  async redeemGiftCard(code: string, userId: string) {
+    return this.giftCardsStorage.redeemGiftCard(code, userId);
+  }
+  async getUserSentGiftCards(userId: string) {
+    return this.giftCardsStorage.getUserSentGiftCards(userId);
+  }
+  async getUserReceivedGiftCards(userId: string) {
+    return this.giftCardsStorage.getUserReceivedGiftCards(userId);
+  }
+  async getGiftCard(id: string) {
+    return this.giftCardsStorage.getGiftCard(id);
+  }
+  async expireOldGiftCards() {
+    return this.giftCardsStorage.expireOldGiftCards();
   }
 }
 

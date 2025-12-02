@@ -74,6 +74,7 @@ const EntertainmentPage = lazy(() => import("@/pages/entertainment"));
 const StudentVerificationPage = lazy(() => import("@/pages/verification/student-verification"));
 const ComparePage = lazy(() => import("@/pages/compare"));
 const FlashSalesPage = lazy(() => import("@/pages/flash-sales"));
+const GiftCardsPage = lazy(() => import("@/pages/gift-cards"));
 
 function PageLoadingSpinner() {
   return (
@@ -300,6 +301,11 @@ function Router() {
             <Route path="/tokens" component={() => (
               <ErrorBoundary>
                 <TokensPage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/gift-cards" component={() => (
+              <ErrorBoundary>
+                <GiftCardsPage />
               </ErrorBoundary>
             )} />
             <Route path="/referrals" component={() => (
