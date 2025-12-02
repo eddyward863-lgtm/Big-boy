@@ -276,14 +276,11 @@ function SendGiftCardTab() {
 
   const createGiftCardMutation = useMutation({
     mutationFn: async (data: { amount: number; design: string; message?: string; recipientId?: string }) => {
-      const response = await apiRequest("/api/gift-cards", {
-        method: "POST",
-        body: JSON.stringify(data),
-      });
-      return response;
+      const response = await apiRequest("POST", "/api/gift-cards", data);
+      return response.json();
     },
     onSuccess: (data) => {
-      setCreatedGiftCard(data.giftCard);
+      setCreatedGiftCard(data);
       setShowConfetti(true);
       setShowSuccessDialog(true);
       setTimeout(() => setShowConfetti(false), 4000);
@@ -636,15 +633,13 @@ function MyGiftCardsTab() {
 
   const redeemMutation = useMutation({
     mutationFn: async (code: string) => {
-      const response = await apiRequest(`/api/gift-cards/${code}/redeem`, {
-        method: "POST",
-      });
-      return response;
+      const response = await apiRequest("POST", `/api/gift-cards/${code}/redeem`);
+      return response.json();
     },
     onSuccess: (data) => {
       toast({
         title: "Gift Card Redeemed!",
-        description: `${data.giftCard.amount.toLocaleString()} tokens added to your wallet.`,
+        description: `${data.amount.toLocaleString()} tokens added to your wallet.`,
       });
       setShowRedeemDialog(false);
       setRedeemCode("");
