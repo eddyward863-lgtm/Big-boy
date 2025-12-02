@@ -634,7 +634,7 @@ export class DatabaseStorage implements IStorage {
   async decrementStoryLikes(storyId: string) { return this.storiesStorage.decrementStoryLikes(storyId); }
 
   // ==================== CONFESSION OPERATIONS ====================
-  async createConfession(data: { authorId?: string; content: string; category?: string; isAnonymous?: boolean }) {
+  async createConfession(data: { authorId?: string; content: string; category?: string; isAnonymous?: boolean; mood?: string; hasContentWarning?: boolean }) {
     return this.confessionsStorage.createConfession(data);
   }
   async getConfession(id: string) { return this.confessionsStorage.getConfession(id); }

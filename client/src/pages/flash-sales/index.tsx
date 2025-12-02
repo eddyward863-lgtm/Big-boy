@@ -440,7 +440,7 @@ export default function FlashSalesPage() {
   const flashSales = useMemo(() => generateMockFlashSales(), []);
   
   const categories = useMemo(() => {
-    const cats = new Set(flashSales.map(s => s.product.category).filter(Boolean));
+    const cats = new Set(flashSales.map(s => s.product.category).filter((c): c is string => !!c));
     return ["all", ...Array.from(cats)];
   }, [flashSales]);
 
