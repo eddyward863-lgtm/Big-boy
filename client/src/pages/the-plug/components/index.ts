@@ -3,6 +3,7 @@ export { CreatePostButton, ShareDialog, LivestreamDialog } from "./CreatePostBut
 export { FeedItem } from "./FeedItem";
 export { FeedList } from "./FeedList";
 export { MediaGrid } from "./MediaGrid";
+export { NewPostsBar } from "./NewPostsBar";
 export { SearchHeader } from "./SearchHeader";
 export { TrendingSection } from "./TrendingSection";
 export { EnhancedTrendingSection } from "./EnhancedTrendingSection";

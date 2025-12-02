@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Settings, AtSign, Music } from "lucide-react";
+import { Loader2, Settings, AtSign, Music, Clock, Calendar } from "lucide-react";
 import { SiInstagram } from "react-icons/si";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -8,6 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDes
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Select,
   SelectContent,
@@ -29,6 +30,11 @@ interface EditProfileFormProps {
   isUpdatingProfile: boolean;
   onUpdateUsername: () => void;
   onSubmit: (data: UpdateProfileData) => void;
+  usernameCooldown?: {
+    isInCooldown: boolean;
+    daysRemaining: number;
+    lastChangeDate: Date | null;
+  };
 }
 
 export function EditProfileForm({
@@ -42,11 +48,23 @@ export function EditProfileForm({
   isUpdatingProfile,
   onUpdateUsername,
   onSubmit,
+  usernameCooldown,
 }: EditProfileFormProps) {
   const form = useForm<UpdateProfileData>({
     resolver: zodResolver(updateUserProfileSchema),
     defaultValues,
   });
+
+  const isUsernameDisabled = usernameCooldown?.isInCooldown ?? false;
+
+  const formatLastChangeDate = (date: Date | null) => {
+    if (!date) return null;
+    return new Date(date).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -64,6 +82,22 @@ export function EditProfileForm({
           >
             <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
+              {isUsernameDisabled && usernameCooldown && (
+                <Alert className="mb-2 bg-muted/50 border-muted-foreground/20">
+                  <Clock className="h-4 w-4" />
+                  <AlertDescription className="flex flex-col gap-1">
+                    <span className="font-medium" data-testid="text-username-cooldown">
+                      Username change available in {usernameCooldown.daysRemaining} day{usernameCooldown.daysRemaining > 1 ? 's' : ''}
+                    </span>
+                    {usernameCooldown.lastChangeDate && (
+                      <span className="text-xs text-muted-foreground flex items-center gap-1" data-testid="text-last-username-change">
+                        <Calendar className="h-3 w-3" />
+                        Last changed: {formatLastChangeDate(usernameCooldown.lastChangeDate)}
+                      </span>
+                    )}
+                  </AlertDescription>
+                </Alert>
+              )}
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -74,6 +108,7 @@ export function EditProfileForm({
                     placeholder="username"
                     className="pl-9"
                     maxLength={20}
+                    disabled={isUsernameDisabled}
                     data-testid="input-username"
                   />
                 </div>
@@ -81,7 +116,7 @@ export function EditProfileForm({
                   type="button"
                   variant="outline"
                   onClick={onUpdateUsername}
-                  disabled={isUpdatingUsername || usernameInput === currentUsername}
+                  disabled={isUpdatingUsername || usernameInput === currentUsername || isUsernameDisabled}
                   data-testid="button-update-username"
                 >
                   {isUpdatingUsername ? (
@@ -93,6 +128,7 @@ export function EditProfileForm({
               </div>
               <p className="text-xs text-muted-foreground">
                 3-20 characters. Letters, numbers, and underscores only.
+                {!isUsernameDisabled && " You can change your username once every 30 days."}
               </p>
             </div>
 

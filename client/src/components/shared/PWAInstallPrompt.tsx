@@ -1,51 +1,142 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Download, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+
+const PWA_INSTALLED_KEY = 'pwa-installed';
+const PWA_PROMPT_DISMISSED_KEY = 'pwa-prompt-dismissed';
+const DISMISSAL_DURATION_DAYS = 7;
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+function isStandalone(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  
+  const navigatorStandalone = (window.navigator as { standalone?: boolean }).standalone === true;
+  
+  const standaloneMediaQuery = window.matchMedia('(display-mode: standalone)').matches;
+  const fullscreenMediaQuery = window.matchMedia('(display-mode: fullscreen)').matches;
+  const minimalUiMediaQuery = window.matchMedia('(display-mode: minimal-ui)').matches;
+  const windowControlsOverlay = window.matchMedia('(display-mode: window-controls-overlay)').matches;
+  
+  const androidAppReferrer = document.referrer.includes('android-app://');
+  
+  return (
+    navigatorStandalone ||
+    standaloneMediaQuery ||
+    fullscreenMediaQuery ||
+    minimalUiMediaQuery ||
+    windowControlsOverlay ||
+    androidAppReferrer
+  );
+}
+
+function isPWAInstalled(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  
+  const installedFlag = localStorage.getItem(PWA_INSTALLED_KEY) === 'true';
+  
+  return installedFlag || isStandalone();
+}
+
+function isDismissedRecently(): boolean {
+  const dismissedAt = localStorage.getItem(PWA_PROMPT_DISMISSED_KEY);
+  if (!dismissedAt) return false;
+  
+  const daysSince = (Date.now() - parseInt(dismissedAt, 10)) / (1000 * 60 * 60 * 24);
+  return daysSince < DISMISSAL_DURATION_DAYS;
+}
+
 export function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
   const [isInstalled, setIsInstalled] = useState(false);
+  const promptHandledRef = useRef(false);
 
   useEffect(() => {
-    const installed = localStorage.getItem('pwa-installed') === 'true';
-    if (installed) {
+    if (isPWAInstalled()) {
       setIsInstalled(true);
       return;
     }
 
-    const dismissedAt = localStorage.getItem('pwa-prompt-dismissed');
-    if (dismissedAt) {
-      const daysSince = (Date.now() - parseInt(dismissedAt)) / (1000 * 60 * 60 * 24);
-      if (daysSince < 7) {
-        setDismissed(true);
-        return;
-      }
+    if (isDismissedRecently()) {
+      return;
     }
 
-    const handler = (e: Event) => {
+    const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
+      
+      if (promptHandledRef.current || isPWAInstalled()) {
+        return;
+      }
+      
+      promptHandledRef.current = true;
       setDeferredPrompt(e as BeforeInstallPromptEvent);
+      
       setTimeout(() => {
-        if (!dismissed) {
+        if (!isPWAInstalled() && !isDismissedRecently()) {
           setShowPrompt(true);
         }
       }, 3000);
     };
 
-    window.addEventListener('beforeinstallprompt', handler);
-    return () => window.removeEventListener('beforeinstallprompt', handler);
-  }, [dismissed]);
+    const handleAppInstalled = () => {
+      localStorage.setItem(PWA_INSTALLED_KEY, 'true');
+      setIsInstalled(true);
+      setShowPrompt(false);
+      setDeferredPrompt(null);
+    };
 
-  const handleInstall = async () => {
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleDisplayModeChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        localStorage.setItem(PWA_INSTALLED_KEY, 'true');
+        setIsInstalled(true);
+        setShowPrompt(false);
+        setDeferredPrompt(null);
+      }
+    };
+
+    const standaloneQuery = window.matchMedia('(display-mode: standalone)');
+    const fullscreenQuery = window.matchMedia('(display-mode: fullscreen)');
+    const minimalUiQuery = window.matchMedia('(display-mode: minimal-ui)');
+
+    standaloneQuery.addEventListener('change', handleDisplayModeChange);
+    fullscreenQuery.addEventListener('change', handleDisplayModeChange);
+    minimalUiQuery.addEventListener('change', handleDisplayModeChange);
+
+    if (standaloneQuery.matches || fullscreenQuery.matches || minimalUiQuery.matches) {
+      localStorage.setItem(PWA_INSTALLED_KEY, 'true');
+      setIsInstalled(true);
+    }
+
+    return () => {
+      standaloneQuery.removeEventListener('change', handleDisplayModeChange);
+      fullscreenQuery.removeEventListener('change', handleDisplayModeChange);
+      minimalUiQuery.removeEventListener('change', handleDisplayModeChange);
+    };
+  }, []);
+
+  const handleInstall = useCallback(async () => {
     if (!deferredPrompt) return;
 
     try {
@@ -53,22 +144,21 @@ export function PWAInstallPrompt() {
       const { outcome } = await deferredPrompt.userChoice;
       
       if (outcome === 'accepted') {
-        setShowPrompt(false);
+        localStorage.setItem(PWA_INSTALLED_KEY, 'true');
         setIsInstalled(true);
-        localStorage.setItem('pwa-installed', 'true');
+        setShowPrompt(false);
       }
       setDeferredPrompt(null);
     } catch {
     }
-  };
+  }, [deferredPrompt]);
 
-  const handleDismiss = () => {
+  const handleDismiss = useCallback(() => {
     setShowPrompt(false);
-    setDismissed(true);
-    localStorage.setItem('pwa-prompt-dismissed', Date.now().toString());
-  };
+    localStorage.setItem(PWA_PROMPT_DISMISSED_KEY, Date.now().toString());
+  }, []);
 
-  if (!showPrompt || dismissed || isInstalled) return null;
+  if (!showPrompt || isInstalled) return null;
 
   return (
     <AnimatePresence>
@@ -103,6 +193,7 @@ export function PWAInstallPrompt() {
                 variant="ghost"
                 className="h-6 w-6 shrink-0"
                 onClick={handleDismiss}
+                data-testid="button-close-pwa"
               >
                 <X className="w-4 h-4" />
               </Button>

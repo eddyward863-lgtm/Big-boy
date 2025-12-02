@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -7,9 +6,7 @@ import {
   ArrowLeft, 
   CheckCircle, 
   Settings, 
-  Timer, 
-  Wifi, 
-  WifiOff 
+  Timer
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { UserActionsMenu } from "@/components/features/UserActionsMenu";
@@ -44,26 +41,6 @@ export function ChatHeader({
   onDisappearingUpdate,
 }: ChatHeaderProps) {
   const [, navigate] = useLocation();
-  const [showDisconnected, setShowDisconnected] = useState(false);
-  
-  useEffect(() => {
-    let timeoutId: NodeJS.Timeout | null = null;
-    
-    if (wsStatus !== "connected") {
-      timeoutId = setTimeout(() => {
-        setShowDisconnected(true);
-      }, 5000);
-    } else {
-      setShowDisconnected(false);
-    }
-    
-    return () => {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
-    };
-  }, [wsStatus]);
-  
   const isOnline = selectedThread?.user.isSystemAccount || onlineUserIds.has(selectedUser);
 
   return (
@@ -136,22 +113,6 @@ export function ChatHeader({
           </span>
         </div>
       </div>
-      
-      {(wsStatus === "connected" || showDisconnected) && (
-        <div 
-          className="flex items-center gap-1 text-xs"
-          data-testid="status-connection"
-          title={wsStatus === "connected" ? "Real-time updates active" : "Polling for updates"}
-        >
-          {wsStatus === "connected" ? (
-            <Wifi className="h-4 w-4 text-green-500" />
-          ) : showDisconnected && wsStatus === "connecting" ? (
-            <Wifi className="h-4 w-4 text-yellow-500 animate-pulse" />
-          ) : showDisconnected ? (
-            <WifiOff className="h-4 w-4 text-muted-foreground" />
-          ) : null}
-        </div>
-      )}
 
       <Popover open={showConversationSettings} onOpenChange={setShowConversationSettings}>
         <PopoverTrigger asChild>

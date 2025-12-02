@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Share, Plus, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const IOS_INSTALL_PROMPT_DISMISSED_KEY = 'ios-pwa-prompt-dismissed';
+const PWA_INSTALLED_KEY = 'pwa-installed';
 const DISMISSAL_DURATION_DAYS = 7;
 
 function isIOSSafari(): boolean {
@@ -24,11 +25,33 @@ function isStandalone(): boolean {
     return false;
   }
   
+  const navigatorStandalone = (window.navigator as { standalone?: boolean }).standalone === true;
+  
+  const standaloneMediaQuery = window.matchMedia('(display-mode: standalone)').matches;
+  const fullscreenMediaQuery = window.matchMedia('(display-mode: fullscreen)').matches;
+  const minimalUiMediaQuery = window.matchMedia('(display-mode: minimal-ui)').matches;
+  const windowControlsOverlay = window.matchMedia('(display-mode: window-controls-overlay)').matches;
+  
+  const androidAppReferrer = document.referrer.includes('android-app://');
+  
   return (
-    (window.navigator as { standalone?: boolean }).standalone === true ||
-    window.matchMedia('(display-mode: standalone)').matches ||
-    document.referrer.includes('android-app://')
+    navigatorStandalone ||
+    standaloneMediaQuery ||
+    fullscreenMediaQuery ||
+    minimalUiMediaQuery ||
+    windowControlsOverlay ||
+    androidAppReferrer
   );
+}
+
+function isPWAInstalled(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  
+  const installedFlag = localStorage.getItem(PWA_INSTALLED_KEY) === 'true';
+  
+  return installedFlag || isStandalone();
 }
 
 function isDismissedRecently(): boolean {
@@ -44,6 +67,10 @@ export function IOSInstallPrompt() {
   const [showInstructions, setShowInstructions] = useState(false);
 
   useEffect(() => {
+    if (isPWAInstalled()) {
+      return;
+    }
+    
     if (isDismissedRecently()) {
       return;
     }
@@ -59,15 +86,52 @@ export function IOSInstallPrompt() {
     }
   }, []);
 
-  const handleDismiss = () => {
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleDisplayModeChange = (e: MediaQueryListEvent) => {
+      if (e.matches) {
+        localStorage.setItem(PWA_INSTALLED_KEY, 'true');
+        setShowPrompt(false);
+        setShowInstructions(false);
+      }
+    };
+
+    const standaloneQuery = window.matchMedia('(display-mode: standalone)');
+    const fullscreenQuery = window.matchMedia('(display-mode: fullscreen)');
+    const minimalUiQuery = window.matchMedia('(display-mode: minimal-ui)');
+
+    standaloneQuery.addEventListener('change', handleDisplayModeChange);
+    fullscreenQuery.addEventListener('change', handleDisplayModeChange);
+    minimalUiQuery.addEventListener('change', handleDisplayModeChange);
+
+    if (standaloneQuery.matches || fullscreenQuery.matches || minimalUiQuery.matches) {
+      localStorage.setItem(PWA_INSTALLED_KEY, 'true');
+    }
+
+    return () => {
+      standaloneQuery.removeEventListener('change', handleDisplayModeChange);
+      fullscreenQuery.removeEventListener('change', handleDisplayModeChange);
+      minimalUiQuery.removeEventListener('change', handleDisplayModeChange);
+    };
+  }, []);
+
+  const handleDismiss = useCallback(() => {
     setShowPrompt(false);
     setShowInstructions(false);
     localStorage.setItem(IOS_INSTALL_PROMPT_DISMISSED_KEY, Date.now().toString());
-  };
+  }, []);
 
-  const handleShowInstructions = () => {
+  const handleShowInstructions = useCallback(() => {
     setShowInstructions(true);
-  };
+  }, []);
+
+  const handleGotIt = useCallback(() => {
+    setShowPrompt(false);
+    setShowInstructions(false);
+    localStorage.setItem(PWA_INSTALLED_KEY, 'true');
+    localStorage.setItem(IOS_INSTALL_PROMPT_DISMISSED_KEY, Date.now().toString());
+  }, []);
 
   if (!showPrompt) return null;
 
@@ -176,7 +240,7 @@ export function IOSInstallPrompt() {
                 <Button 
                   size="sm" 
                   variant="outline" 
-                  onClick={handleDismiss}
+                  onClick={handleGotIt}
                   className="w-full"
                   data-testid="button-ios-got-it"
                 >

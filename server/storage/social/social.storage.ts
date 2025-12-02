@@ -721,4 +721,67 @@ export class SocialStorage {
   async voteOnPoll(postId: string, userId: string, optionId: string): Promise<{ error?: string }> {
     return { error: 'Polls are currently stored client-side for demo purposes' };
   }
+
+  async getNewPostsCountSince(options: { since: string; userId?: string; feedType: 'for_you' | 'following'; hashtag?: string }): Promise<number> {
+    try {
+      const sinceDate = new Date(options.since);
+      
+      if (isNaN(sinceDate.getTime())) {
+        return 0;
+      }
+
+      let followingIds: string[] = [];
+      if (options.feedType === 'following' && options.userId) {
+        const followingList = await db
+          .select({ followingId: follows.followingId })
+          .from(follows)
+          .where(eq(follows.followerId, options.userId));
+        followingIds = followingList.map(f => f.followingId);
+        
+        if (followingIds.length === 0) {
+          return 0;
+        }
+      }
+
+      const results = await db
+        .select({ id: socialPosts.id, createdAt: socialPosts.createdAt, authorId: socialPosts.authorId, hashtags: socialPosts.hashtags, content: socialPosts.content })
+        .from(socialPosts)
+        .where(eq(socialPosts.isVisible, true))
+        .orderBy(desc(socialPosts.createdAt))
+        .limit(50);
+
+      let filteredPosts = results.filter(post => {
+        if (!post.createdAt) return false;
+        const postDate = new Date(post.createdAt);
+        return postDate > sinceDate;
+      });
+
+      if (options.feedType === 'following' && options.userId) {
+        filteredPosts = filteredPosts.filter(post => 
+          followingIds.includes(post.authorId) || post.authorId === options.userId
+        );
+      }
+
+      if (options.hashtag) {
+        const hashtagLower = options.hashtag.toLowerCase();
+        filteredPosts = filteredPosts.filter(post => {
+          if (post.hashtags && Array.isArray(post.hashtags)) {
+            return post.hashtags.some(tag => tag.toLowerCase() === hashtagLower);
+          }
+          if (post.content) {
+            const contentHashtags = post.content.match(/#(\w+)/g);
+            if (contentHashtags) {
+              return contentHashtags.some(tag => tag.slice(1).toLowerCase() === hashtagLower);
+            }
+          }
+          return false;
+        });
+      }
+
+      return filteredPosts.length;
+    } catch (error) {
+      console.error("Error counting new posts:", error);
+      return 0;
+    }
+  }
 }

@@ -8,6 +8,8 @@ import { MAX_CHAR_COUNT, MAX_IMAGES, type ReactionType } from "../constants";
 import type { Draft, PostWithAuthor, Comment, MediaPreview, FeedTab, SponsoredAd, PollOption } from "../types";
 import { getDrafts, saveDraftToStorage, deleteDraftFromStorage } from "./utils";
 
+const NEW_POSTS_CHECK_INTERVAL = 30000;
+
 export function usePlugFeed() {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -52,6 +54,12 @@ export function usePlugFeed() {
   const [pollDuration, setPollDuration] = useState(24);
   const [userReactions, setUserReactions] = useState<Map<string, ReactionType>>(new Map());
   const [replyRestriction, setReplyRestriction] = useState<"everyone" | "verified" | "followers" | "mentioned">("everyone");
+  
+  const [newPostsCount, setNewPostsCount] = useState(0);
+  const [isLoadingNewPosts, setIsLoadingNewPosts] = useState(false);
+  const latestPostIdRef = useRef<string | null>(null);
+  const latestPostTimestampRef = useRef<string | null>(null);
+  
   const fileInputRef = useRef<HTMLInputElement>(null);
   const viewedPostsRef = useRef<Set<string>>(new Set());
 
@@ -82,18 +90,93 @@ export function usePlugFeed() {
 
   const handleTabChange = useCallback((newTab: string) => {
     setActiveTab(newTab as FeedTab);
+    setNewPostsCount(0);
+    latestPostIdRef.current = null;
+    latestPostTimestampRef.current = null;
     setLocation(newTab === "for_you" ? "/the-plug" : `/the-plug?tab=${newTab}`);
   }, [setLocation]);
 
-  const { data: posts, isLoading } = useQuery<PostWithAuthor[]>({
-    queryKey: hashtagFilter 
+  const feedQueryKey = useMemo(() => 
+    hashtagFilter 
       ? ["/api/feed", { type: activeTab, hashtag: hashtagFilter }]
       : ["/api/feed", { type: activeTab }],
-    refetchInterval: 30000,
-    staleTime: 15000,
+    [activeTab, hashtagFilter]
+  );
+
+  const { data: posts, isLoading, refetch: refetchFeed } = useQuery<PostWithAuthor[]>({
+    queryKey: feedQueryKey,
+    staleTime: 30000,
+    refetchOnWindowFocus: false,
   });
 
+  useEffect(() => {
+    if (posts && posts.length > 0 && !latestPostIdRef.current) {
+      latestPostIdRef.current = posts[0].id;
+      latestPostTimestampRef.current = posts[0].createdAt;
+    }
+  }, [posts]);
+
+  useEffect(() => {
+    if (activeTab === "bookmarks") return;
+    
+    const checkForNewPosts = async () => {
+      if (!latestPostTimestampRef.current) return;
+      
+      try {
+        const params = new URLSearchParams({
+          type: activeTab,
+          since: latestPostTimestampRef.current,
+          countOnly: "true",
+        });
+        
+        if (hashtagFilter) {
+          params.set("hashtag", hashtagFilter);
+        }
+        
+        const response = await fetch(`/api/feed/new-count?${params.toString()}`, {
+          credentials: "include",
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          if (data.count > 0) {
+            setNewPostsCount(data.count);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to check for new posts:", error);
+      }
+    };
+
+    const intervalId = setInterval(checkForNewPosts, NEW_POSTS_CHECK_INTERVAL);
+    
+    return () => clearInterval(intervalId);
+  }, [activeTab, hashtagFilter]);
+
+  const loadNewPosts = useCallback(async () => {
+    setIsLoadingNewPosts(true);
+    try {
+      await refetchFeed();
+      setNewPostsCount(0);
+      
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      
+      const cachedPosts = queryClient.getQueryData<PostWithAuthor[]>(feedQueryKey);
+      if (cachedPosts && cachedPosts.length > 0) {
+        latestPostIdRef.current = cachedPosts[0].id;
+        latestPostTimestampRef.current = cachedPosts[0].createdAt;
+      }
+    } catch (error) {
+      toast({ title: "Failed to load new posts", variant: "destructive" });
+    } finally {
+      setIsLoadingNewPosts(false);
+    }
+  }, [refetchFeed, feedQueryKey, toast]);
+
   const clearHashtagFilter = useCallback(() => {
+    setNewPostsCount(0);
+    latestPostIdRef.current = null;
+    latestPostTimestampRef.current = null;
     setLocation("/the-plug");
   }, [setLocation]);
 
@@ -120,6 +203,9 @@ export function usePlugFeed() {
       toast({ title: "Post created!" });
       setNewPostContent(""); setSelectedMedia([]); setMediaPreviews([]); setShowComposeModal(false); setReplyRestriction("everyone");
       queryClient.invalidateQueries({ queryKey: ["/api/feed"] });
+      latestPostIdRef.current = null;
+      latestPostTimestampRef.current = null;
+      setNewPostsCount(0);
     },
     onError: () => { toast({ title: "Failed to create post", variant: "destructive" }); },
   });
@@ -299,5 +385,6 @@ export function usePlugFeed() {
     followMutation, bookmarkMutation, handleMediaUpload, removeMedia, handleCreatePost, handleSaveDraft, handleLoadDraft,
     handleDeleteDraft, handleShare, copyPostLink, isPostLiked, isPostReposted, isPostBookmarked, trackPostView, isUserFollowed,
     charCount, isOverLimit, charCountColor, hashtagFilter, clearHashtagFilter,
+    newPostsCount, isLoadingNewPosts, loadNewPosts,
   };
 }

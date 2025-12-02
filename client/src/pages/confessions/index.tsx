@@ -56,6 +56,12 @@ export default function ConfessionsPage() {
     setShowNewDialog(true);
   }, [user, toast]);
 
+  const handleDialogOpenChange = useCallback((open: boolean) => {
+    if (!open || user) {
+      setShowNewDialog(open);
+    }
+  }, [user]);
+
   useEffect(() => {
     setPage(1);
   }, [selectedCategory]);
@@ -107,7 +113,7 @@ export default function ConfessionsPage() {
 
         <CreateConfessionDialog 
           open={showNewDialog} 
-          onOpenChange={setShowNewDialog} 
+          onOpenChange={handleDialogOpenChange} 
         />
 
         <CommentsSheet

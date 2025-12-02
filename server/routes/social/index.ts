@@ -456,6 +456,32 @@ export function registerSocialRoutes(app: Express) {
     }
   });
 
+  // Get count of new posts since a timestamp (for "View X new posts" bar)
+  app.get("/api/feed/new-count", async (req: any, res) => {
+    try {
+      const userId = getUserId(req);
+      const since = req.query.since as string;
+      const feedType = req.query.type as string;
+      const hashtag = req.query.hashtag as string | undefined;
+      
+      if (!since) {
+        return res.status(400).json({ message: "since parameter is required" });
+      }
+      
+      const count = await storage.getNewPostsCountSince({
+        since,
+        userId: userId || undefined,
+        feedType: feedType === 'following' ? 'following' : 'for_you',
+        hashtag: hashtag || undefined,
+      });
+      
+      res.json({ count });
+    } catch (error) {
+      console.error("Error fetching new posts count:", error);
+      res.status(500).json({ message: "Failed to fetch new posts count", count: 0 });
+    }
+  });
+
   // Get enhanced feed with algorithm
   app.get("/api/feed", async (req: any, res) => {
     try {

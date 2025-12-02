@@ -246,9 +246,10 @@ export default function Profile() {
         }, 500);
         return;
       }
+      const isRoleLimitError = error.message.includes("maximum number of role changes");
       toast({
-        title: "Error",
-        description: "Failed to update role",
+        title: isRoleLimitError ? "Role Change Limit Reached" : "Error",
+        description: error.message || "Failed to update role",
         variant: "destructive",
       });
     },
@@ -780,6 +781,20 @@ export default function Profile() {
         isUpdatingProfile={updateMutation.isPending}
         onUpdateUsername={handleUpdateUsername}
         onSubmit={(data) => updateMutation.mutate(data)}
+        usernameCooldown={(() => {
+          const USERNAME_COOLDOWN_DAYS = 30;
+          const lastChangeAt = (currentUser as any)?.lastUsernameChangeAt;
+          if (!lastChangeAt) {
+            return { isInCooldown: false, daysRemaining: 0, lastChangeDate: null };
+          }
+          const lastChangeDate = new Date(lastChangeAt);
+          const daysSinceLastChange = Math.floor(
+            (Date.now() - lastChangeDate.getTime()) / (1000 * 60 * 60 * 24)
+          );
+          const isInCooldown = daysSinceLastChange < USERNAME_COOLDOWN_DAYS;
+          const daysRemaining = Math.max(0, USERNAME_COOLDOWN_DAYS - daysSinceLastChange);
+          return { isInCooldown, daysRemaining, lastChangeDate };
+        })()}
       />
 
       <BlockUserDialog

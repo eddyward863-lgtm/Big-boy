@@ -673,6 +673,83 @@ router.get("/blocked-users", isAuthenticated, async (req: any, res) => {
   }
 });
 
+router.patch("/users/me/username", isAuthenticated, async (req: any, res) => {
+  try {
+    const userId = getUserId(req);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const { username } = req.body;
+
+    if (!username || typeof username !== "string") {
+      return res.status(400).json({ message: "Username is required" });
+    }
+
+    const trimmedUsername = username.trim().toLowerCase();
+
+    if (trimmedUsername.length < 3) {
+      return res.status(400).json({ message: "Username must be at least 3 characters" });
+    }
+
+    if (trimmedUsername.length > 20) {
+      return res.status(400).json({ message: "Username must be at most 20 characters" });
+    }
+
+    if (!/^[a-z0-9_]+$/.test(trimmedUsername)) {
+      return res.status(400).json({ message: "Username can only contain lowercase letters, numbers, and underscores" });
+    }
+
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    if (user.username === trimmedUsername) {
+      return res.status(400).json({ message: "This is already your current username" });
+    }
+
+    const existingUser = await storage.getUserByUsername(trimmedUsername);
+    if (existingUser && existingUser.id !== userId) {
+      return res.status(400).json({ message: "Username is already taken" });
+    }
+
+    const USERNAME_CHANGE_COOLDOWN_DAYS = 30;
+    const lastUsernameChangeAt = user.lastUsernameChangeAt;
+
+    if (lastUsernameChangeAt) {
+      const daysSinceLastChange = Math.floor(
+        (Date.now() - new Date(lastUsernameChangeAt).getTime()) / (1000 * 60 * 60 * 24)
+      );
+
+      if (daysSinceLastChange < USERNAME_CHANGE_COOLDOWN_DAYS) {
+        const daysRemaining = USERNAME_CHANGE_COOLDOWN_DAYS - daysSinceLastChange;
+        return res.status(400).json({
+          message: `You can change your username again in ${daysRemaining} day${daysRemaining > 1 ? 's' : ''}.`,
+          daysRemaining,
+          lastUsernameChangeAt,
+          cooldownDays: USERNAME_CHANGE_COOLDOWN_DAYS
+        });
+      }
+    }
+
+    const updated = await storage.updateUserProfile(userId, {
+      username: trimmedUsername,
+      lastUsernameChangeAt: new Date(),
+      usernameChangeCount: (user.usernameChangeCount || 0) + 1
+    });
+
+    const { password: _, ...safeUser } = updated;
+    res.json(safeUser);
+  } catch (error: any) {
+    console.error("Error updating username:", error);
+    if (error.code === '23505') {
+      return res.status(400).json({ message: "Username is already taken" });
+    }
+    res.status(500).json({ message: "Failed to update username" });
+  }
+});
+
 router.patch("/users/me/location", isAuthenticated, async (req: any, res) => {
   try {
     const userId = getUserId(req);

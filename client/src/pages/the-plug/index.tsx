@@ -7,6 +7,7 @@ import {
   FeedList,
   CreatePostButton,
   ShareDialog,
+  NewPostsBar,
 } from "./components";
 import { usePlugFeed } from "./hooks";
 
@@ -75,6 +76,9 @@ export default function ThePlugPage() {
     deletePostMutation,
     hashtagFilter,
     clearHashtagFilter,
+    newPostsCount,
+    isLoadingNewPosts,
+    loadNewPosts,
   } = usePlugFeed();
 
   return (
@@ -102,6 +106,12 @@ export default function ThePlugPage() {
         ) : (
           <CategoryTabs activeTab={activeTab} onTabChange={handleTabChange} />
         )}
+
+        <NewPostsBar
+          count={newPostsCount}
+          onClick={loadNewPosts}
+          isLoading={isLoadingNewPosts}
+        />
 
         <FeedList
           posts={posts}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
@@ -47,7 +47,11 @@ export function CreateConfessionDialog({ open, onOpenChange }: CreateConfessionD
   
   const createMutation = useCreateConfession();
 
-  const handleSubmit = () => {
+  const handleSubmit = useCallback((e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     createMutation.mutate(
       { 
         content: newContent, 
@@ -67,14 +71,44 @@ export function CreateConfessionDialog({ open, onOpenChange }: CreateConfessionD
         },
       }
     );
-  };
+  }, [createMutation, newContent, newCategory, isAnonymous, selectedMood, hasContentWarning, onOpenChange]);
+
+  const handleCancel = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onOpenChange(false);
+  }, [onOpenChange]);
+
+  const handleTextareaFocus = useCallback((e: React.FocusEvent<HTMLTextAreaElement>) => {
+    e.stopPropagation();
+  }, []);
+
+  const handleTextareaClick = useCallback((e: React.MouseEvent<HTMLTextAreaElement>) => {
+    e.stopPropagation();
+  }, []);
+
+  const handleTextareaPointerDown = useCallback((e: React.PointerEvent<HTMLTextAreaElement>) => {
+    e.stopPropagation();
+  }, []);
+
+  const handlePointerDownOutside = useCallback((e: Event) => {
+    e.preventDefault();
+  }, []);
+
+  const handleInteractOutside = useCallback((e: Event) => {
+    e.preventDefault();
+  }, []);
 
   const charactersRemaining = MAX_CHARACTERS - newContent.length;
   const isOverLimit = charactersRemaining < 0;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent 
+        className="sm:max-w-md"
+        onPointerDownOutside={handlePointerDownOutside}
+        onInteractOutside={handleInteractOutside}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Eye className="h-5 w-5 text-purple-500" />
@@ -127,6 +161,9 @@ export function CreateConfessionDialog({ open, onOpenChange }: CreateConfessionD
               placeholder="What's on your mind..."
               value={newContent}
               onChange={(e) => setNewContent(e.target.value)}
+              onFocus={handleTextareaFocus}
+              onClick={handleTextareaClick}
+              onPointerDown={handleTextareaPointerDown}
               className="min-h-[120px] resize-none"
               maxLength={MAX_CHARACTERS}
               data-testid="textarea-confession"
@@ -179,10 +216,16 @@ export function CreateConfessionDialog({ open, onOpenChange }: CreateConfessionD
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} data-testid="button-cancel-confession">
+          <Button 
+            type="button"
+            variant="outline" 
+            onClick={handleCancel} 
+            data-testid="button-cancel-confession"
+          >
             Cancel
           </Button>
           <Button 
+            type="button"
             onClick={handleSubmit}
             disabled={newContent.trim().length < 10 || isOverLimit || createMutation.isPending}
             className="bg-purple-600 hover:bg-purple-700"
