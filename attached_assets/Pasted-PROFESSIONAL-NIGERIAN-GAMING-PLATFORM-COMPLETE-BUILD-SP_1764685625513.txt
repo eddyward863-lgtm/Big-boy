@@ -1,0 +1,786 @@
+PROFESSIONAL NIGERIAN GAMING PLATFORM - COMPLETE BUILD SPECIFICATION
+CRITICAL INSTRUCTIONS
+You are building a professional-grade Nigerian gaming platform. Each game MUST be 7,000-10,000+ lines of well-organized code. Do NOT create simple implementations. Before building each game, search online for visual references from apps like "Ludo Star", "Naija Whot", "Scrabble GO" to understand the expected quality level.
+
+Search these resources before building:
+
+Dribbble: Search "ludo game UI", "card game UI", "board game UI"
+Behance: Search "mobile game design", "board game UI"
+Game UI Database: gameuidatabase.com for reference screenshots
+App Store/Play Store: Download and study Ludo Star, Naija Whot, Scrabble GO
+MANDATORY FILE STRUCTURE (FOR EVERY GAME)
+Each game MUST follow this exact structure with substantial code in each file:
+
+client/src/games/{gameName}/
+├── index.tsx                    # Main game component (500-800 lines)
+├── components/
+│   ├── index.ts                 # Export all components
+│   ├── Board.tsx                # Game board rendering (400-600 lines)
+│   ├── Piece.tsx                # Game pieces/tokens (200-400 lines)
+│   ├── Controls.tsx             # Game controls/buttons (300-500 lines)
+│   ├── PlayerPanel.tsx          # Player info display (200-300 lines)
+│   ├── SettingsPanel.tsx        # Pre-game settings (300-400 lines)
+│   ├── GameOverPanel.tsx        # Results screen (200-300 lines)
+│   ├── Animations.tsx           # Particle/confetti effects (300-500 lines)
+│   ├── Overlays.tsx             # Modals, thinking indicators (200-400 lines)
+│   └── [game-specific].tsx      # Additional components as needed
+├── constants/
+│   ├── index.ts                 # All game constants (300-500 lines)
+│   ├── rules.ts                 # Game rules configuration
+│   ├── positions.ts             # Board positions/coordinates
+│   └── colors.ts                # Color schemes/themes
+├── engine/
+│   ├── index.ts                 # Export all engine modules
+│   ├── gameLogic.ts             # Core game mechanics (500-800 lines)
+│   ├── ai.ts                    # AI opponent logic (600-1000 lines)
+│   ├── validation.ts            # Move/action validation (300-500 lines)
+│   └── scoring.ts               # Score calculation (200-300 lines)
+├── hooks/
+│   ├── index.ts                 # Export all hooks
+│   ├── useGameState.ts          # Main state management (400-600 lines)
+│   ├── useAI.ts                 # AI turn handling (300-500 lines)
+│   ├── useAudio.ts              # Sound effects (200-400 lines)
+│   ├── useAnimations.ts         # Animation triggers (200-300 lines)
+│   └── useTimer.ts              # Turn/game timers (150-250 lines)
+└── types/
+    └── index.ts                 # All TypeScript types (200-400 lines)
+GAME 1: SCRABBLE (Priority - Build First)
+Complete Feature Specification (Target: 8,000+ lines)
+Board Layout:
+
+15x15 grid with 225 squares
+Premium squares with distinct colors:
+Triple Word Score (TW): 8 squares - dark red/maroon
+Double Word Score (DW): 17 squares - pink/salmon
+Triple Letter Score (TL): 12 squares - dark blue
+Double Letter Score (DL): 24 squares - light blue
+Center Star: pink with star icon (first word must touch)
+Board should have wood grain texture background
+Subtle grid lines between squares
+Premium squares have embossed/3D appearance
+Tile System:
+
+100 tiles in bag with official distribution:
+A=9, B=2, C=2, D=4, E=12, F=2, G=3, H=2, I=9, J=1, K=1, L=4, M=2,
+N=6, O=8, P=2, Q=1, R=6, S=4, T=6, U=4, V=2, W=2, X=1, Y=2, Z=1, Blank=2
+Letter point values displayed on each tile:
+1 point: A, E, I, O, U, L, N, S, T, R
+2 points: D, G
+3 points: B, C, M, P
+4 points: F, H, V, W, Y
+5 points: K
+8 points: J, X
+10 points: Q, Z
+0 points: Blank (wild)
+Tiles have 3D beveled edges with shadow
+Cream/ivory background with dark brown letters
+Point value in bottom-right corner (smaller font)
+Tile Rack:
+
+7-tile rack at bottom of screen
+Tiles are draggable to board
+Drag preview shows tile ghosting to target square
+Rack has wooden holder appearance
+"Shuffle" button to rearrange tiles
+"Exchange" button to swap tiles with bag
+Gameplay Mechanics:
+
+Drag tiles from rack to board
+First word must cross center star
+Subsequent words must connect to existing words
+All formed words (horizontal AND vertical) must be valid
+Real-time word validation as tiles are placed
+Show potential score before confirming move
+"Submit Word" button to confirm placement
+"Clear" button to return tiles to rack
+"Pass" option when no valid moves
+Scoring System:
+
+Calculate letter values × letter multipliers
+Then apply word multipliers
+50-point bonus for using all 7 tiles (BINGO)
+Running score display for both players
+Score breakdown popup showing calculation
+Dictionary & Validation:
+
+Include 170,000+ word English dictionary
+Real-time validation (green glow for valid, red for invalid)
+"Challenge" option for opponent's words
+Show word definitions after play (optional)
+AI Opponent (3 Difficulty Levels):
+
+Easy: Random valid words, prefers short words
+Medium: Uses common words, some strategic placement
+Hard: Minimax algorithm with:
+Board position evaluation
+Premium square optimization
+Tile rack leave analysis
+Blocking opponent's opportunities
+Opening/closing board control
+AI thinking time: 2-4 seconds with "Thinking..." animation
+AI should NEVER play instantly
+UI Components:
+
+Scoreboard showing both players' scores
+Tiles remaining counter
+Last word played display
+Game clock (optional timed mode)
+Zoom/pan controls for board
+Chat/emoji system for multiplayer
+Animations:
+
+Tile placement: Smooth 300ms slide to position
+Score popup: Numbers fly to scoreboard
+Invalid word: Shake animation + red flash
+BINGO: Confetti explosion + fanfare
+Game over: Winner celebration with statistics
+Sound Effects:
+
+Tile pickup: Soft click
+Tile placement: Wooden tap
+Invalid word: Error buzz
+Valid word: Satisfying chime
+High-scoring word: Triumphant sound
+BINGO: Special celebration sound
+Game over: Victory/defeat music
+GAME 2: LUDO (Priority - Build Second)
+Complete Feature Specification (Target: 7,000+ lines)
+Board Design:
+
+15x15 cross-shaped board
+Wood grain texture with gold border accents
+Four colored quadrants: Red (top-left), Green (top-right), Yellow (bottom-left), Blue (bottom-right)
+Home bases: Circular areas with 4 token starting positions each
+Home triangles: Colored paths leading to center
+Safe squares: Star icons on specific positions
+Center finish area: 4-colored divided circle
+3D perspective with subtle shadow
+Token Design:
+
+Glossy 3D dome-shaped tokens
+4 tokens per player (numbered 1-4)
+Subtle reflection/highlight on top
+Pulsing glow effect when selectable
+Trail effect when moving
+Each token casts small shadow
+Dice System (CRITICAL - 3D Physics-Based):
+
+Single Die Mode: Classic 1 die
+Two Dice Mode: Sum or split moves
+Three Dice Mode: Tournament style
+Dice MUST have:
+
+Actual 3D cube with proper pip/dot textures
+Physics-based tumbling animation (1.5-2 seconds)
+Random rotations during roll
+Bouncing effect on "table surface"
+Camera shake on landing
+Landing sound effect
+Result displayed prominently after roll
+Game Rules Implementation:
+
+Roll 6 to leave base (or any 6 in multi-dice mode)
+Roll 6 = bonus turn (max 3 consecutive, then forfeit)
+Landing on opponent sends them home
+Safe squares: Cannot be captured on star positions
+Blocking: 2+ same-color tokens = cannot pass
+Exact roll needed to enter home triangle
+First to get all 4 tokens home wins
+Path System:
+
+Calculate and highlight valid moves after roll
+Show path preview with dotted line to destination
+Animate token movement along path (100ms per square)
+Special animation for entering home stretch
+Capture Mechanics:
+
+Opponent token explodes with particle effect
+Captured token flies back to base with arc animation
+Screen shake on capture
+Bonus turn indicator
+AI Opponent:
+
+Priority-based decision making:
+Capture opponent near their home
+Move token about to finish
+Leave base when possible
+Move token closest to home
+Block opponent's path
+Move farthest-back token
+1.5-2.5 second "thinking" delay with spinner
+Animate every AI move so player sees what happened
+Player Panels:
+
+Avatar display with username
+Current score/tokens home count
+Turn indicator (glowing border)
+"Ready" status in lobby
+Timer countdown when applicable
+VS Screen (Before Game):
+
+Dramatic player vs player intro
+Avatar slide-in animations
+"VS" text with fire/spark effects
+Bet amount display (if applicable)
+3-2-1 countdown to start
+Win Screen:
+
+Confetti explosion
+Trophy animation
+Winner spotlight effect
+Statistics display (captures, distance traveled)
+"Play Again" and "Exit" buttons
+Winnings display (if betting mode)
+GAME 3: WHOT (Priority - Build Third)
+Complete Feature Specification (Target: 7,000+ lines)
+Card Design (Nigerian Whot Deck):
+Create custom card visuals for 54 cards:
+
+Circle (12 cards): Numbers 1-14 (excluding 6,9)
+Triangle (12 cards): Numbers 1-14 (excluding 6,9)
+Cross (9 cards): Numbers 1-14 (excluding 6,9,10,11,12)
+Square (11 cards): Numbers 1-14 (excluding 6,9,15)
+Star (8 cards): Numbers 1-8 (double point values)
+Whot! (5 cards): Wild cards with all shapes
+Card appearance:
+
+White/cream card background
+Shape in center (large)
+Number in corners
+3D card with subtle shadow
+Rounded corners
+Card back with geometric pattern
+Hand Display:
+
+Fan-style curved layout at screen bottom
+Cards overlap naturally (show ~1/3 of each card)
+Playable cards lift slightly and glow
+Horizontal scrolling if many cards
+Tap to select, tap again to play
+Drag gesture to rearrange cards
+Table Layout:
+
+Discard pile in center (top card visible)
+Draw deck to the side with card count
+Opponent's cards shown as backs (with count)
+Current shape indicator (when Whot played)
+Pending pickup counter (when 2s or 5s stacking)
+Special Card Animations:
+
+Hold On (1): "HOLD ON!" text burst, extra turn indicator
+Pick Two (2): Two cards flying toward opponent, "+2" popup
+Pick Three (5): Three cards flying toward opponent, "+3" popup
+Suspension (8): "SKIPPED!" with X symbol
+General Market (14): Cards raining down on all players
+Whot! (20): Rainbow explosion, shape selector wheel appears
+Shape Selector Wheel:
+
+Circular wheel with 5 segments (Circle, Triangle, Cross, Square, Star)
+Spin animation on open
+Tap or swipe to select
+Selection confirmation with shape icon display
+Announcements System:
+
+"Last Card!" - Auto-announcement at 1 card with voice/text
+"Check Up!" - Announcement at 2 cards before playing
+Penalty: Draw 2 cards if forget to announce
+Stacking/Defense System:
+
+Pick Two can be countered with another 2
+Pick Three can be countered with another 5
+Display accumulating penalty count
+Dramatic countdown when forced to draw
+AI Opponent:
+
+Strategy priorities:
+Save Whot cards for emergencies
+Play high-value cards early
+Use Pick cards when opponent has few cards
+Block opponent's likely shapes
+Match last shape when possible
+1-2 second thinking delay
+AI "Last Card" and "Check Up" announcements
+Scoring:
+
+Face value for numbered cards
+Star cards = double their face value
+Whot cards = 20 points
+Winner: First to empty hand
+GAME 4: DRAUGHTS/CHECKERS
+Complete Feature Specification (Target: 6,000+ lines)
+Board Design:
+
+8x8 board with alternating colors
+Wood grain texture for light squares
+Dark walnut texture for dark squares
+Subtle 3D depth with beveled edges
+Coordinate labels (a-h, 1-8) on borders
+Board slightly tilted for perspective
+Piece Design:
+
+Glossy 3D circular pieces
+Player: Dark brown/black with wood grain
+Opponent/AI: Light cream/white with wood grain
+Pieces have stacked appearance (flat cylinders)
+Subtle highlight reflection on top
+Shadow beneath each piece
+King Pieces:
+
+Gold crown symbol on top
+Crown descends from above with sparkle animation when piece is kinged
+Slight glow effect
+Fanfare sound on coronation
+Movement System:
+
+Valid moves shown as green dots on target squares
+Selected piece has glowing outline
+Smooth 400ms sliding animation
+Piece slightly lifts during move
+Capture System (MANDATORY CAPTURES):
+
+If capture available, it MUST be taken
+Highlight capturable pieces with red pulsing glow
+Invalid move shake if trying non-capture move
+Capture animation: Piece pops upward, fades with particles
+Multiple jumps allowed in single turn
+Chain capture path preview
+AI Opponent (Minimax with Alpha-Beta Pruning):
+
+Evaluation function:
+Piece count (King = 1.5x value)
+Center control bonus
+Back row defense bonus
+Advancement bonus for men
+Mobility score
+Trade advantage when winning
+Depth 6 for Medium, Depth 8 for Hard
+1.5-2.5 second thinking time
+Game End:
+
+Win: Capture all opponent pieces OR opponent has no valid moves
+Display captured pieces count
+Winner celebration with confetti
+GAME 5: AVIATOR (Crash Game)
+Complete Feature Specification (Target: 5,000+ lines)
+Main Visual:
+
+Airplane/rocket sprite with animation
+Smoke trail behind aircraft
+Dynamic sky background:
+Day (1x-3x): Blue sky with clouds
+Sunset (3x-10x): Orange/pink gradients
+Night (10x+): Dark blue with stars
+Parallax scrolling clouds/stars
+Flight path curve visualization
+Multiplier Display:
+
+Large, prominent multiplier number
+Grows in size as value increases
+Color changes: White → Green → Yellow → Orange → Red
+Pulsating effect at high multipliers
+Font becomes bolder at higher values
+Crash Animation:
+
+Explosion with particle effects
+Screen shake
+Red flash overlay
+Plane fragments scatter
+Sound: Explosion + crash
+Betting Panel:
+
+Quick bet buttons: ₦100, ₦500, ₦1000, ₦5000
+Custom amount input
+"BET" button (large, prominent)
+Balance display
+Bet confirmation
+Cash Out System:
+
+Large "CASH OUT" button
+Button pulses urgently at high multipliers
+Auto cash-out setting (set target multiplier)
+Cash out animation: Money flying to balance
+Display: "Won ₦X at Y×"
+Game Loop:
+
+Betting phase: 10-second countdown
+Flight phase: Multiplier rising (50ms updates)
+Crash: Explosion + results
+Cooldown: 3 seconds before next round
+Crash History:
+
+Last 20 results displayed as circles
+Color coding:
+Red: <2×
+Yellow: 2×-10×
+Green: >10×
+Hover/tap shows exact multiplier
+Provably Fair:
+
+Display current round hash (SHA256)
+Link to verify fairness
+Seed reveal after crash
+Simulated Players:
+
+"Other players" bets scrolling
+Show random names + bet amounts
+Flash when someone cashes out
+"User123 cashed out at 5.2× (+₦2,600)"
+GAME 6: AYO OLOPON (Mancala)
+Complete Feature Specification (Target: 6,000+ lines)
+Board Design:
+
+Carved wooden board texture
+2 rows × 6 pits = 12 pits total
+2 large stores (one each end)
+Oval-shaped pits with depth
+Hand-carved appearance
+African pattern borders
+Seed Design:
+
+Realistic seed/stone graphics (not circles)
+Multiple seed colors/textures
+Seeds pile naturally in pits
+4 seeds per pit at start (48 total)
+Seeds cast small shadows
+Gameplay Animation:
+
+Sowing: Seeds drop one by one (100ms each)
+Hand graphic scoops seeds
+Seeds arc into each pit
+Landing sound for each seed
+Pit count updates in real-time
+Capture Mechanics:
+
+Last seed lands in opponent's pit making 2-3 total
+Captured seeds fly to player's store
+Chain capture backwards if adjacent pits also have 2-3
+Only capture from opponent's side
+Rules Implementation:
+
+Sow counter-clockwise
+Skip starting pit when sowing
+Feeding rule: MUST give opponent seeds if they're empty
+Win: Capture 25+ seeds (majority)
+AI Strategy (Minimax):
+
+Evaluate: Seed difference + capture opportunities + feeding avoidance
+Depth 5 (Medium), Depth 7 (Hard)
+1-2 second thinking delay
+Pit Hover Preview:
+
+Highlight where sowing will end
+Show potential capture outcome
+Preview numbers in each pit
+GAME 7: SPIN WHEEL
+Complete Feature Specification (Target: 5,000+ lines)
+Wheel Design:
+
+12-16 segment colorful wheel
+3D depth with perspective
+LED lights around rim (flashing)
+Segments: 1×, 1.5×, 2×, 3×, 5×, 10×, 20×, JACKPOT
+Gradient colors for each segment
+Gold border between segments
+Spin Physics:
+
+Fast start with gradual friction slowdown
+Minimum 3 full rotations
+Near-miss suspense (extra slowdown near big prizes)
+Tick-tick sound as wheel passes segments
+Landing click sound
+Pointer:
+
+Arrow/triangle at top
+Bounces as segments pass
+Highlighted when wheel stops
+Win Celebration:
+
+Winning segment lights up
+Multiplier display with animation
+Confetti for big wins
+Jackpot: Full screen celebration
+Spin Cooldown:
+
+3-second wait between spins
+Countdown timer display
+GAME 8: TRIVIA
+Complete Feature Specification (Target: 5,000+ lines)
+Categories:
+
+Nigerian History
+African Music
+Nollywood Movies
+Sports (Football focus)
+Science & Technology
+Geography
+Campus Life
+General Knowledge
+Question Display:
+
+Large question text
+4 answer options (A, B, C, D)
+Category icon/badge
+Difficulty indicator
+Question number (1/10)
+Timer System:
+
+15-second countdown per question
+Circular progress indicator
+Warning beep at 5 seconds
+Tick-tock sound last 3 seconds
+Lifelines:
+
+50/50: Remove 2 wrong answers
+Skip: Move to next question
+Extra Time: +10 seconds
+Each lifeline usable once
+Scoring:
+
+Base points per correct answer
+Speed bonus: Faster = more points
+Streak bonus: Consecutive correct answers
+Multiplier increases with streak
+Answer Reveal:
+
+Correct: Green glow + checkmark + celebration sound
+Wrong: Red shake + X mark + buzzer
+Show correct answer if wrong
+Brief explanation (optional)
+AI-Generated Questions:
+
+Use AI to generate unique questions
+Never repeat questions in same session
+Progressive difficulty
+GAME 9: WORD BATTLE
+Complete Feature Specification (Target: 6,000+ lines)
+Game Modes:
+
+Anagram Mode:
+Given jumbled letters
+Rearrange to form valid word
+Multiple valid answers possible
+Hint: Reveal one letter position
+Word Chain:
+Each word starts with last letter of previous
+No repeated words
+10-second per word
+Longer words = more points
+Hangman:
+Classic guess-the-word
+Animated stick figure
+Letter keyboard
+Category hints
+Word Search:
+Grid of letters
+Hidden words to find
+Swipe to select
+Timer mode
+Virtual Keyboard:
+
+Full QWERTY layout
+Tap feedback (visual + sound)
+Used/correct letters highlighted
+Wrong letters greyed out
+Animations:
+
+Letters fly into place
+Word complete celebration
+Hangman drawing progression
+Word search word highlight
+Dictionary:
+
+10,000+ valid words
+Categories: Easy (4-5 letters), Medium (6-7), Hard (8+)
+AI suggests unique words
+GAME 10: TRUTH OR DARE
+Complete Feature Specification (Target: 4,000+ lines)
+Player Selection:
+
+Spinning bottle animation
+3D bottle with physics
+Points to selected player
+Dramatic slowdown
+Card Reveal:
+
+3D card flip animation
+"Truth" or "Dare" on back
+Challenge on front
+Categories:
+
+Mild: Family-friendly
+Spicy: Slightly edgy
+Extreme: Adults only (age-gated)
+Content:
+
+200+ truths per category
+200+ dares per category
+Campus-themed options
+No repeat in same session
+Timer:
+
+60 seconds for dares
+Countdown display
+Warning sounds
+Voting:
+
+"Did they complete it?" (Yes/No)
+Skip with penalty (-50 points)
+Points tracking per player
+GLOBAL REQUIREMENTS (ALL GAMES)
+Fullscreen Mobile-First:
+.game-container {
+  width: 100vw;
+  height: 100vh;
+  touch-action: manipulation;
+  overflow: hidden;
+  user-select: none;
+}
+Minimum touch targets: 48×48 pixels
+Safe area padding for notched phones
+Lock orientation per game (landscape for boards)
+Sound System:
+Create AudioManager class with:
+
+Mute toggle (persistent)
+Sound categories: UI, Game, Music
+Preload common sounds
+Web Audio API for precise timing
+Fallback for older browsers
+Sounds needed per game:
+
+Button click
+Move/action confirmation
+Error/invalid action
+Turn change
+Victory fanfare
+Defeat sound
+Background music loops
+Haptic Feedback:
+const haptics = {
+  light: () => navigator.vibrate?.(10),
+  medium: () => navigator.vibrate?.(25),
+  heavy: () => navigator.vibrate?.(50),
+  success: () => navigator.vibrate?.([50, 50, 50]),
+  error: () => navigator.vibrate?.([100, 50, 100]),
+};
+AI Behavior (CRITICAL):
+NEVER let AI play instantly. Always:
+
+Show "AI Thinking..." overlay
+Display animated spinner/dots
+Wait 1.5-2.5 seconds
+Animate the AI's move so player sees what happened
+Brief pause before switching to player turn
+State Machine:
+Every game must use:
+
+type GameState = 
+  | 'lobby'      // Pre-game setup
+  | 'vs_screen'  // Player vs Player intro
+  | 'playing'    // Active gameplay
+  | 'paused'     // Game paused
+  | 'animating'  // Animation in progress
+  | 'game_over'; // Results screen
+Animation Standards:
+Transitions: 300-500ms duration
+Easing: ease-out for most, spring for bouncy
+Use Framer Motion for React
+60fps target on low-end devices
+Particle systems for celebrations
+Visual Polish:
+Gradients over flat colors
+Soft shadows (not harsh)
+3D effects on game pieces
+Glassmorphism for overlays
+Consistent spacing (8px grid)
+Dark mode support
+TECHNICAL REQUIREMENTS
+Stack:
+
+React + TypeScript
+Tailwind CSS
+Framer Motion
+Web Audio API
+Canvas for particles
+Performance:
+
+Lazy load game modules
+Optimize re-renders
+60fps animations
+<3 second load time
+Works on budget Android phones
+Code Quality:
+
+Strict TypeScript
+Comprehensive types
+JSDoc comments
+Consistent naming
+DRY principles
+BUILD ORDER
+Scrabble (most complex, build first to set quality bar)
+Ludo (most popular in Nigeria)
+Whot (Nigerian favorite)
+Draughts
+Aviator
+Ayo Olopon
+Spin Wheel
+Trivia
+Word Battle
+Truth or Dare
+REMEMBER: Each game should be 7,000-10,000+ lines of code with proper file structure. Search online for visual references. Make them look like ₦500 million professional mobile apps, NOT student projects. Take your time and build them RIGHT.
+
+Game Engine / Framework Used
+	•	Unity (C#)
+Usually 8,000 – 25,000 lines depending on features.
+	•	Native iOS (Swift + SpriteKit)
+Usually 6,000 – 18,000 lines.
+	•	Flutter (Dart)
+Typically 5,000 – 15,000 lines.
+	•	React Native
+Typically 6,000 – 12,000 lines.
+
+2. Complexity of the Ludo Game
+
+A simple, offline-only Ludo game with:
+	•	basic UI
+	•	manual dice
+	•	no animations
+	•	no multiplayer
+
+→ ~3,000 – 7,000 lines.
+
+A full professional App Store Ludo game (like Ludo King–style) includes:
+	•	online multiplayer
+	•	matchmaking
+	•	AI opponents
+	•	in-game chat
+	•	animations & sound
+	•	coins/leaderboards/store
+	•	login (Facebook, Apple Sign-In, Google)
+	•	anti-cheat
+	•	push notifications
+	•	analytics & ads
+
+→ 15,000 – 40,000+ lines is normal.
+
+3. Team Style
+
+Some devs write extremely compact code.
+Others use verbose architecture (MVC, MVVM, services, managers).
+Same game → +/– 10k lines difference.
+
+⸻
+
+⭐ Realistic Answer for a Clean, Professional App Store Ludo Game
+
+If you hired a developer or built one yourself:
+
+⚡ 8,000 – 25,000 lines of code
+depending on features, engine, and polish level.
+
+
+I should be expecting 50k lines of code on each game
+
+So what I want and produce what I want
+
+Also categorize with folders and files well
