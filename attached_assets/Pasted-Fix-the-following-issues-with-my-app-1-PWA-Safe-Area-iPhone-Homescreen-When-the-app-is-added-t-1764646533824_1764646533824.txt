@@ -1,0 +1,91 @@
+Fix the following issues with my app:
+
+1. PWA Safe Area (iPhone Homescreen):
+When the app is added to iPhone homescreen, it overlaps with the status bar (time, battery, 5G indicator) at the top and the home indicator/minimize bar at the bottom. Add proper safe-area-inset handling for iOS PWA:
+
+Add padding-top: env(safe-area-inset-top) to the Header component
+Add padding-bottom: env(safe-area-inset-bottom) to the BottomNav component
+Ensure the app uses viewport-fit=cover in the HTML meta tags
+Add proper background color to safe area regions so content doesn't show through
+2. Messages Page Mobile Navigation:
+
+The messages page layout is not properly balanced on mobile
+When I click back or navigate, it sometimes takes me outside the messages section unexpectedly
+Fix the mobile chat view so back navigation works correctly and stays within the app
+3. Profile Privacy Settings:
+Add these privacy controls in the Settings > Privacy tab:
+
+Profile Views: Only visible to the profile owner (hide from everyone else)
+Followers/Following Count: Visible to others by default, but add a toggle in settings to hide them
+Likes Count: Add a toggle in settings to hide your likes from others
+Who Can See Following/Followers: Add option to make your followers/following list private
+These settings should be stored in the user's profile/settings and respected when viewing profiles
+
+Also for novel you must hard a book cover and add pricing to it too 
+Pricing or free 
+Add more features like novelbin too please maybe 30-40 more 
+
+Based on my analysis of your code and the screenshots, the blank screen issue is caused by several factors:
+
+React Suspense during page transitions - All pages are lazy-loaded, and during navigation the loading fallback shows a blank/white screen with just a spinner
+Authentication check - While verifying login status, the screen goes blank
+Data refetching - When TanStack Query refetches data, pages may briefly flash blank instead of showing the previous content
+Prompt to add to your previous one (or send separately):
+
+4. Fix Blank Screen Flash During Navigation:
+
+The screen goes completely blank/white when navigating between pages. This happens because:
+
+Lazy-loaded pages show a loading spinner on white background during transitions
+Authentication checks cause blank flashes
+Data refetching doesn't preserve previous content
+Fix by:
+
+Add keepPreviousData: true or use placeholderData in TanStack Query options to prevent blank states during refetch
+Make the PageLoadingSpinner component show a proper skeleton instead of just a spinner on white background
+Add page transition animations using Framer Motion to smooth out navigation
+For authenticated routes, keep the previous page visible while checking auth instead of showing a blank screen
+Consider using React Query's isFetching instead of isLoading to differentiate between initial load and refetch
+Add a minimum loading delay to prevent flash of loading states (debounce rapid navigations)
+Reference screenshots: https://imgur.com/a/WRxfSOk
+Combined Full Prompt (all issues together):
+
+Fix the following issues with my app:
+
+1. PWA Safe Area (iPhone Homescreen):
+When the app is added to iPhone homescreen, it overlaps with the status bar (time, battery, 5G indicator) at the top and the home indicator/minimize bar at the bottom. Add proper safe-area-inset handling for iOS PWA:
+
+Add padding-top: env(safe-area-inset-top) to the Header component
+Add padding-bottom: env(safe-area-inset-bottom) to the BottomNav component
+Ensure the app uses viewport-fit=cover in the HTML meta tags
+Add proper background color to safe area regions
+2. Messages Page Mobile Navigation:
+
+The messages page layout is not properly balanced on mobile
+When I click back or navigate, it sometimes takes me outside the messages section
+Fix the mobile chat view so navigation works correctly
+3. Profile Privacy Settings:
+Add these privacy controls in Settings > Privacy tab:
+
+Profile Views: Only visible to the profile owner (hide from others)
+Followers/Following Count: Visible by default, with toggle to hide
+Likes Count: Add toggle to hide likes from others
+Followers/Following List: Option to make private
+4. Blank Screen Flash During Navigation:
+The screen goes blank/white when navigating between pages. Fix by:
+
+Use placeholderData in TanStack Query to keep previous content during refetch
+Show proper skeleton screens instead of blank loading spinners
+Add smooth page transitions with Framer Motion
+Keep previous page visible during auth checks
+Reference screenshots:
+
+Safe area & privacy issues: https://imgur.com/a/z3t2iDf
+Blank screen issue: https://imgur.com/a/WRxfSOk
+
+Work on tokens too
+I’m unable to access some parts and some are not working 
+
+Also who will be posting in media and entertainment I still don’t understand the logic If I can’t scrape since it’s dangerous and I don’t have time to be posting either
+
+Also add something that would be testing each code, detects connections talks when there’s a problem , etc
