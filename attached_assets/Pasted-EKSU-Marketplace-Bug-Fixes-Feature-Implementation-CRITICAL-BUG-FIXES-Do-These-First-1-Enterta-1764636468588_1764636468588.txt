@@ -1,0 +1,108 @@
+EKSU Marketplace - Bug Fixes & Feature Implementation
+CRITICAL BUG FIXES (Do These First)
+1. Entertainment Page Crash
+
+File: client/src/pages/entertainment/components/MediaFilters.tsx
+Problem: <SelectItem value=""> causes React error - empty strings not allowed
+Solution: Change lines 68, 83, 98 from value="" to value="all" for the "All Genres", "All Years", "All Quality" options
+2. Flash Sales "View All" Router Error
+
+Problem: Button links to /flash-sales but page doesn't exist
+Solution: Create client/src/pages/flash-sales/index.tsx with proper route registration in App.tsx
+3. AI ChatBot Transparent Background
+
+File: client/src/components/features/ChatBot/index.tsx line 158
+Problem: Background shows as transparent
+Solution: Change bg-background/80 backdrop-blur-xl to bg-background
+4. AI ChatBot Overlapping Post Button on The Plug
+
+File: client/src/components/features/ChatBot/index.tsx line 111
+Problem: FAB button overlaps with CreatePostButton on mobile
+Solution: Change bottom-20 to bottom-36 for mobile spacing
+5. Post Comments Not Showing Like X/Twitter
+
+File: client/src/pages/post-detail/index.tsx
+Problem: Comments don't load/display in threaded view
+Solution: Fix comment fetching in usePostDetail hook, ensure all replies visible
+6. Secret Messages Scroll Issue + Rate Limit
+
+File: client/src/pages/secret-messages/components/MessagesList.tsx
+Problem: Can't scroll in received messages, rate limit errors showing
+Solution: Wrap content in ScrollArea component, check rate limiting in backend
+7. Secret Message "Link Doesn't Exist" Error
+
+Problem: Created links show as non-existent
+Solution: Debug link validation in server/routes/secret-messages.ts
+8. Confessions Not Publishing Immediately
+
+File: server/routes/confessions.ts
+Problem: Confessions require moderation
+Solution: Remove approval requirement, publish immediately. Also fix comments in CommentsSheet.tsx
+9. Novel Library Search Box Overlap
+
+File: client/src/pages/library/index.tsx
+Problem: Search input overlaps with other elements
+Solution: Fix layout/z-index, add more genres to constants.ts
+FEATURE IMPLEMENTATIONS
+10. Gift Cards System (10,000+ Tokens)
+
+Add decorated gift card designs in shared/schemas/tokens/gifts.schema.ts
+Create cards: Birthday, Graduation, Love, Thank You, Celebration, Support, Premium
+Minimum price: 10,000 tokens per card
+Seed gift items in database
+11. Send Gifts Everywhere
+
+Add "Send Gift" button to:
+The Plug posts (client/src/pages/the-plug/components/FeedItem.tsx)
+Chat messages (client/src/pages/messages/components/MessageInput.tsx)
+Novel pages (client/src/pages/library/novel.tsx)
+Entertainment (client/src/pages/entertainment/components/MediaDetail.tsx)
+Communities
+Allow sending by username OR user ID
+12. Product Videos + Reviews with Media
+
+Add videos column to products schema
+Add images and videos columns to reviews schema
+Update product listing forms to accept videos
+Allow buyers to add photos/videos in reviews
+Show seller's historical reviews
+13. Guest Access Without Account
+
+Make secret links accessible to non-logged-in users
+Make seller catalogues publicly viewable
+Add public routes that bypass authentication
+14. Profile Page Enhancements
+Add these features to profile:
+
+Number of likes received
+Profile view count
+Public/Private profile toggle
+Share profile button
+Activity center
+Offline videos/music
+Audience control settings
+Language preference
+Translate post option
+Auto-captions toggle for videos
+Text size adjustment
+Data saver mode
+15. Admin Dashboard Enhancements
+Add new tabs/features:
+
+Flash Sales Management (add/remove products)
+Content Moderation queue
+Advanced Analytics (charts, revenue)
+User Reports management
+How products get included in flash sales
+16. PWA / Add to Home Screen for iPhone
+
+Add proper iOS meta tags in index.html
+Create install prompt for Safari
+Add notification settings in Settings page
+Always show in-app notifications
+17. Auto-Refresh & Performance
+
+Implement refetchInterval (30 seconds) for feeds
+Add WebSocket for real-time updates
+Optimize with lazy loading
+Make site faster overall

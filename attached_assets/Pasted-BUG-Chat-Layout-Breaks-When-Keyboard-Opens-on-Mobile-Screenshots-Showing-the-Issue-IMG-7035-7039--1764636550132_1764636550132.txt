@@ -1,0 +1,48 @@
+BUG: Chat Layout Breaks When Keyboard Opens on Mobile
+Screenshots Showing the Issue:
+
+IMG_7035-7039: Chat works normally when keyboard is closed
+IMG_7040-7041: When keyboard opens, the entire layout breaks
+What's Happening:
+
+User taps the message input field to type
+iPhone keyboard opens
+The chat view collapses incorrectly - content area shrinks to almost nothing
+The bottom navigation bar appears in the middle of the screen
+User can barely see the conversation while typing
+Expected Behavior:
+
+When keyboard opens, chat messages should push up smoothly
+Input field should stay above keyboard
+Bottom navigation should be hidden or stay at bottom
+Chat area should remain scrollable
+Root Cause:
+
+The page uses 100vh or fixed height that doesn't account for mobile keyboard
+iOS Safari viewport changes when keyboard appears
+Need to use dvh (dynamic viewport height) or JavaScript to handle keyboard resize
+Add this to the task list:
+
+BUG FIX: Chat Page Keyboard Layout Issue (Mobile)
+
+File: client/src/pages/messages/components/ChatView.tsx or similar
+Problem: When iPhone keyboard opens, the chat layout breaks completely - navigation bar appears mid-screen, chat content collapses
+Solution:
+Use 100dvh instead of 100vh for container height
+Add visualViewport API listener for keyboard resize
+Hide bottom navigation when input is focused
+Use CSS env(safe-area-inset-bottom) for proper iOS spacing
+
+Also in the plug how would people know the +
+Button is for video and video with text or stuff just do it like X see the pic in the last side  
+Action Required: Continuous Development
+
+Please proceed immediately with the implementation of the attached issues report. Do not stop, skip steps, or ask for credentials.
+Check and read all the issues and work on all of them 
+All required keys and configurations are already set up and accessible in the environment:
+
+Database: URL  are set.
+
+.
+
+Your goal is continuous, uninterrupted work on the provided list of features and bugs. Prioritize implementation over setup. Let me know only when a task is completed.
