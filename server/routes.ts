@@ -84,6 +84,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerLibraryRoutes(app);
   registerMediaRoutes(app);
   registerGiftCardRoutes(app);
+  registerGiftRoutes(app);
 
   app.use("/uploads", (req, res, next) => {
     res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
