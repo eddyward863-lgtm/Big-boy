@@ -381,12 +381,14 @@ export const ANIMATION_TIMINGS = {
   diceRollMin: 1200,
   diceRollMax: 2000,
   diceRollFrames: 20,
+  diceRollCount: 10,
   diceBounce: 300,
   
   /** Capture effects */
   captureExplosion: 600,
   captureTrail: 400,
   capturedTokenFly: 800,
+  captureEffect: 600,
   
   /** Screen effects */
   screenShake: 400,

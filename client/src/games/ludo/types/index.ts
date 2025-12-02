@@ -13,6 +13,9 @@
 /** Player identifiers for the game */
 export type PlayerType = 'player' | 'ai' | 'player2' | 'player3' | 'player4';
 
+/** Backward compatible alias for Player */
+export type Player = PlayerType;
+
 /** Human vs AI or multiplayer mode */
 export type PlayerKind = 'human' | 'ai';
 
@@ -60,7 +63,13 @@ export type LudoSoundType =
   | 'button_click'
   | 'popup_open'
   | 'popup_close'
-  | 'background_music';
+  | 'background_music'
+  | 'dice'
+  | 'move'
+  | 'capture'
+  | 'home'
+  | 'turnStart'
+  | 'invalid';
 
 /** Haptic feedback types */
 export type HapticType = 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error' | 'selection';
@@ -216,7 +225,7 @@ export interface DiceAnimation {
 // =============================================================================
 
 /** Player data */
-export interface Player {
+export interface PlayerData {
   id: PlayerType;
   name: string;
   color: PlayerColor;
@@ -339,7 +348,7 @@ export interface LudoGameState {
   gameId: string;
   phase: GamePhase;
   turnPhase: TurnPhase;
-  players: Player[];
+  players: PlayerData[];
   currentPlayerIndex: number;
   currentPlayer: PlayerType;
   tokens: Token[];
@@ -700,7 +709,7 @@ export interface LudoDiceProps {
 
 /** Player panel props */
 export interface PlayerPanelProps {
-  players: Player[];
+  players: PlayerData[];
   currentPlayer: PlayerType;
   isAiThinking: boolean;
   turnTimer?: TurnTimerState;
@@ -718,8 +727,8 @@ export interface SettingsPanelProps {
 
 /** Game over panel props */
 export interface GameOverPanelProps {
-  winner: Player;
-  players: Player[];
+  winner: PlayerData;
+  players: PlayerData[];
   stats: GameStats;
   stake: number;
   winnings: number;
