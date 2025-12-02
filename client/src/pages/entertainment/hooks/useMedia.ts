@@ -3,6 +3,15 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { MediaFilters, MediaWithDetails, EpisodeWithLinks, MediaCommentWithAuthor } from "../types";
 
+async function fetchWithErrorHandling(url: string): Promise<any> {
+  const res = await fetch(url, { credentials: "include" });
+  if (!res.ok) {
+    const errorText = await res.text().catch(() => "");
+    throw new Error(errorText || `Error ${res.status}`);
+  }
+  return res.json();
+}
+
 export function useMedia(filters: MediaFilters = {}) {
   const queryParams = new URLSearchParams();
   if (filters.type && filters.type !== "all") queryParams.set("type", filters.type);
@@ -15,28 +24,21 @@ export function useMedia(filters: MediaFilters = {}) {
 
   return useQuery<MediaWithDetails[]>({
     queryKey: ["/api/media", filters],
-    queryFn: async () => {
-      const res = await fetch(`/api/media?${queryParams.toString()}`);
-      if (!res.ok) throw new Error("Failed to fetch media");
-      return res.json();
-    },
+    queryFn: () => fetchWithErrorHandling(`/api/media?${queryParams.toString()}`),
   });
 }
 
 export function useFeaturedMedia() {
   return useQuery<MediaWithDetails[]>({
     queryKey: ["/api/media/featured"],
+    queryFn: () => fetchWithErrorHandling("/api/media/featured"),
   });
 }
 
 export function useMediaDetail(slug: string) {
   return useQuery<MediaWithDetails>({
     queryKey: ["/api/media", slug],
-    queryFn: async () => {
-      const res = await fetch(`/api/media/${slug}`);
-      if (!res.ok) throw new Error("Failed to fetch media");
-      return res.json();
-    },
+    queryFn: () => fetchWithErrorHandling(`/api/media/${slug}`),
     enabled: !!slug,
   });
 }
@@ -44,11 +46,7 @@ export function useMediaDetail(slug: string) {
 export function useMediaEpisodes(mediaId: string) {
   return useQuery<EpisodeWithLinks[]>({
     queryKey: ["/api/media", mediaId, "episodes"],
-    queryFn: async () => {
-      const res = await fetch(`/api/media/${mediaId}/episodes`);
-      if (!res.ok) throw new Error("Failed to fetch episodes");
-      return res.json();
-    },
+    queryFn: () => fetchWithErrorHandling(`/api/media/${mediaId}/episodes`),
     enabled: !!mediaId,
   });
 }
@@ -56,11 +54,7 @@ export function useMediaEpisodes(mediaId: string) {
 export function useMediaComments(mediaId: string) {
   return useQuery<MediaCommentWithAuthor[]>({
     queryKey: ["/api/media", mediaId, "comments"],
-    queryFn: async () => {
-      const res = await fetch(`/api/media/${mediaId}/comments`);
-      if (!res.ok) throw new Error("Failed to fetch comments");
-      return res.json();
-    },
+    queryFn: () => fetchWithErrorHandling(`/api/media/${mediaId}/comments`),
     enabled: !!mediaId,
   });
 }

@@ -22,7 +22,108 @@ function requireAuth(req: Request, res: Response, next: NextFunction) {
 }
 
 export function registerMediaRoutes(app: Express) {
-  // Get all media with filters
+  app.get("/api/media/history", requireAuth, async (req, res) => {
+    try {
+      const userId = (req.user as any).id;
+
+      const results = await db.select({
+        id: media.id,
+        title: media.title,
+        slug: media.slug,
+        type: media.type,
+        coverUrl: media.coverUrl,
+        rating: media.rating,
+        releaseYear: media.releaseYear,
+        lastWatchedAt: mediaWatchHistory.watchedAt,
+        progress: mediaWatchHistory.progress,
+      })
+      .from(mediaWatchHistory)
+      .innerJoin(media, eq(mediaWatchHistory.mediaId, media.id))
+      .where(eq(mediaWatchHistory.userId, userId))
+      .orderBy(desc(mediaWatchHistory.watchedAt))
+      .limit(20);
+
+      res.json(results);
+    } catch (error) {
+      console.error("Failed to fetch watch history:", error);
+      res.status(500).json({ error: "Failed to fetch watch history" });
+    }
+  });
+
+  app.get("/api/media/favorites", requireAuth, async (req, res) => {
+    try {
+      const userId = (req.user as any).id;
+
+      const results = await db.select({
+        id: media.id,
+        title: media.title,
+        slug: media.slug,
+        description: media.description,
+        type: media.type,
+        coverUrl: media.coverUrl,
+        bannerUrl: media.bannerUrl,
+        genres: media.genres,
+        releaseYear: media.releaseYear,
+        rating: media.rating,
+        quality: media.quality,
+        viewsCount: media.viewsCount,
+        likesCount: media.likesCount,
+        isFavorited: sql<boolean>`true`,
+      })
+      .from(mediaFavorites)
+      .innerJoin(media, eq(mediaFavorites.mediaId, media.id))
+      .where(eq(mediaFavorites.userId, userId))
+      .orderBy(desc(mediaFavorites.createdAt));
+
+      res.json(results);
+    } catch (error) {
+      console.error("Failed to fetch favorites:", error);
+      res.status(500).json({ error: "Failed to fetch favorites" });
+    }
+  });
+
+  app.get("/api/media/featured", async (req, res) => {
+    try {
+      const results = await db.select({
+        id: media.id,
+        uploaderId: media.uploaderId,
+        title: media.title,
+        slug: media.slug,
+        description: media.description,
+        type: media.type,
+        coverUrl: media.coverUrl,
+        bannerUrl: media.bannerUrl,
+        trailerUrl: media.trailerUrl,
+        genres: media.genres,
+        language: media.language,
+        releaseYear: media.releaseYear,
+        duration: media.duration,
+        rating: media.rating,
+        quality: media.quality,
+        viewsCount: media.viewsCount,
+        likesCount: media.likesCount,
+        isFeatured: media.isFeatured,
+        createdAt: media.createdAt,
+        uploader: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImageUrl: users.profileImageUrl,
+        },
+      })
+      .from(media)
+      .leftJoin(users, eq(media.uploaderId, users.id))
+      .where(and(eq(media.status, "approved"), eq(media.isFeatured, true)))
+      .orderBy(desc(media.createdAt))
+      .limit(10);
+
+      res.json(results);
+    } catch (error) {
+      console.error("Failed to fetch featured media:", error);
+      res.status(500).json({ error: "Failed to fetch featured media" });
+    }
+  });
+
   app.get("/api/media", async (req, res) => {
     try {
       const { type, genre, year, quality, language, search, sort = "latest" } = req.query;
@@ -144,49 +245,6 @@ export function registerMediaRoutes(app: Express) {
     } catch (error) {
       console.error("Failed to fetch media:", error);
       res.status(500).json({ error: "Failed to fetch media" });
-    }
-  });
-
-  // Get featured media
-  app.get("/api/media/featured", async (req, res) => {
-    try {
-      const results = await db.select({
-        id: media.id,
-        uploaderId: media.uploaderId,
-        title: media.title,
-        slug: media.slug,
-        description: media.description,
-        type: media.type,
-        coverUrl: media.coverUrl,
-        bannerUrl: media.bannerUrl,
-        trailerUrl: media.trailerUrl,
-        genres: media.genres,
-        language: media.language,
-        releaseYear: media.releaseYear,
-        duration: media.duration,
-        rating: media.rating,
-        quality: media.quality,
-        viewsCount: media.viewsCount,
-        likesCount: media.likesCount,
-        isFeatured: media.isFeatured,
-        createdAt: media.createdAt,
-        uploader: {
-          id: users.id,
-          firstName: users.firstName,
-          lastName: users.lastName,
-          profileImageUrl: users.profileImageUrl,
-        },
-      })
-      .from(media)
-      .leftJoin(users, eq(media.uploaderId, users.id))
-      .where(and(eq(media.status, "approved"), eq(media.isFeatured, true)))
-      .orderBy(desc(media.createdAt))
-      .limit(10);
-
-      res.json(results);
-    } catch (error) {
-      console.error("Failed to fetch featured media:", error);
-      res.status(500).json({ error: "Failed to fetch featured media" });
     }
   });
 
@@ -458,65 +516,4 @@ export function registerMediaRoutes(app: Express) {
     }
   });
 
-  // Get watch history
-  app.get("/api/media/history", requireAuth, async (req, res) => {
-    try {
-      const userId = (req.user as any).id;
-
-      const results = await db.select({
-        id: media.id,
-        title: media.title,
-        slug: media.slug,
-        type: media.type,
-        coverUrl: media.coverUrl,
-        rating: media.rating,
-        releaseYear: media.releaseYear,
-        lastWatchedAt: mediaWatchHistory.watchedAt,
-        progress: mediaWatchHistory.progress,
-      })
-      .from(mediaWatchHistory)
-      .innerJoin(media, eq(mediaWatchHistory.mediaId, media.id))
-      .where(eq(mediaWatchHistory.userId, userId))
-      .orderBy(desc(mediaWatchHistory.watchedAt))
-      .limit(20);
-
-      res.json(results);
-    } catch (error) {
-      console.error("Failed to fetch watch history:", error);
-      res.status(500).json({ error: "Failed to fetch watch history" });
-    }
-  });
-
-  // Get user favorites
-  app.get("/api/media/favorites", requireAuth, async (req, res) => {
-    try {
-      const userId = (req.user as any).id;
-
-      const results = await db.select({
-        id: media.id,
-        title: media.title,
-        slug: media.slug,
-        description: media.description,
-        type: media.type,
-        coverUrl: media.coverUrl,
-        bannerUrl: media.bannerUrl,
-        genres: media.genres,
-        releaseYear: media.releaseYear,
-        rating: media.rating,
-        quality: media.quality,
-        viewsCount: media.viewsCount,
-        likesCount: media.likesCount,
-        isFavorited: sql<boolean>`true`,
-      })
-      .from(mediaFavorites)
-      .innerJoin(media, eq(mediaFavorites.mediaId, media.id))
-      .where(eq(mediaFavorites.userId, userId))
-      .orderBy(desc(mediaFavorites.createdAt));
-
-      res.json(results);
-    } catch (error) {
-      console.error("Failed to fetch favorites:", error);
-      res.status(500).json({ error: "Failed to fetch favorites" });
-    }
-  });
 }

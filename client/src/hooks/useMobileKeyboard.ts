@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, createContext, useContext } from "react";
+import { useState, useEffect, useCallback, useRef, createContext, useContext } from "react";
 
 interface MobileKeyboardState {
   isKeyboardOpen: boolean;
@@ -23,7 +23,8 @@ export const MobileKeyboardContext = createContext<MobileKeyboardContextValue>({
 
 export function useMobileKeyboardProvider(): MobileKeyboardContextValue {
   const [state, setState] = useState<MobileKeyboardState>(defaultState);
-  const [inputFocused, setInputFocused] = useState(false);
+  const inputFocusedRef = useRef(false);
+  const initialHeightRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -31,21 +32,28 @@ export function useMobileKeyboardProvider(): MobileKeyboardContextValue {
     const visualViewport = window.visualViewport;
     if (!visualViewport) return;
 
-    let lastHeight = visualViewport.height;
-    const initialHeight = window.innerHeight;
+    if (initialHeightRef.current === null) {
+      initialHeightRef.current = window.innerHeight;
+    }
 
     const handleResize = () => {
       const currentHeight = visualViewport.height;
+      const initialHeight = initialHeightRef.current || window.innerHeight;
       const heightDiff = initialHeight - currentHeight;
-      const isOpen = heightDiff > 100 && inputFocused;
+      const isOpen = heightDiff > 100 && inputFocusedRef.current;
 
-      setState({
-        isKeyboardOpen: isOpen,
-        keyboardHeight: isOpen ? heightDiff : 0,
-        viewportHeight: currentHeight,
+      setState((prev) => {
+        if (prev.isKeyboardOpen === isOpen && 
+            prev.keyboardHeight === (isOpen ? heightDiff : 0) &&
+            prev.viewportHeight === currentHeight) {
+          return prev;
+        }
+        return {
+          isKeyboardOpen: isOpen,
+          keyboardHeight: isOpen ? heightDiff : 0,
+          viewportHeight: currentHeight,
+        };
       });
-
-      lastHeight = currentHeight;
     };
 
     const handleScroll = () => {
@@ -64,16 +72,22 @@ export function useMobileKeyboardProvider(): MobileKeyboardContextValue {
       visualViewport.removeEventListener("resize", handleResize);
       visualViewport.removeEventListener("scroll", handleScroll);
     };
-  }, [inputFocused]);
+  }, []);
 
   const handleSetInputFocused = useCallback((focused: boolean) => {
-    setInputFocused(focused);
+    inputFocusedRef.current = focused;
+    
     if (!focused) {
-      setState((prev) => ({
-        ...prev,
-        isKeyboardOpen: false,
-        keyboardHeight: 0,
-      }));
+      setState((prev) => {
+        if (!prev.isKeyboardOpen && prev.keyboardHeight === 0) {
+          return prev;
+        }
+        return {
+          ...prev,
+          isKeyboardOpen: false,
+          keyboardHeight: 0,
+        };
+      });
     }
   }, []);
 

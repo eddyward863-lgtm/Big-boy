@@ -41,13 +41,13 @@ export function MessageInput({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isTextareaFocusedRef = useRef(false);
   const isFocusingRef = useRef(false);
+  const isInteractingRef = useRef(false);
   const typingDebounceRef = useRef<NodeJS.Timeout | null>(null);
   const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const { setInputFocused } = useMobileKeyboard();
 
   useEffect(() => {
     return () => {
-      setInputFocused(false);
       if (blurTimeoutRef.current) {
         clearTimeout(blurTimeoutRef.current);
       }
@@ -55,7 +55,7 @@ export function MessageInput({
         clearTimeout(typingDebounceRef.current);
       }
     };
-  }, [setInputFocused]);
+  }, []);
 
   const handleTextareaChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newContent = e.target.value;
@@ -108,13 +108,14 @@ export function MessageInput({
     
     isFocusingRef.current = true;
     isTextareaFocusedRef.current = true;
+    isInteractingRef.current = true;
     
     if (isMobile) {
       setInputFocused(true);
       setTimeout(() => {
         isFocusingRef.current = false;
-        if (isTextareaFocusedRef.current) {
-          e.target.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        if (isTextareaFocusedRef.current && textareaRef.current) {
+          textareaRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
         }
       }, 350);
     } else {
@@ -127,7 +128,8 @@ export function MessageInput({
   const handleBlur = useCallback((e: React.FocusEvent<HTMLTextAreaElement>) => {
     e.stopPropagation();
     
-    if (isFocusingRef.current) {
+    if (isFocusingRef.current || isInteractingRef.current) {
+      isInteractingRef.current = false;
       return;
     }
     
@@ -138,10 +140,10 @@ export function MessageInput({
         clearTimeout(blurTimeoutRef.current);
       }
       blurTimeoutRef.current = setTimeout(() => {
-        if (!isTextareaFocusedRef.current && !isFocusingRef.current) {
+        if (!isTextareaFocusedRef.current && !isFocusingRef.current && !isInteractingRef.current) {
           setInputFocused(false);
         }
-      }, 150);
+      }, 300);
     }
   }, [isMobile, setInputFocused]);
 
@@ -218,10 +220,22 @@ export function MessageInput({
           className="shrink-0"
           onClick={(e) => {
             e.stopPropagation();
+            isInteractingRef.current = true;
             document.getElementById('file-upload')?.click();
+            setTimeout(() => {
+              isInteractingRef.current = false;
+            }, 100);
+          }}
+          onTouchStart={(e) => {
+            e.stopPropagation();
+            isInteractingRef.current = true;
           }}
           onTouchEnd={(e) => {
             e.stopPropagation();
+          }}
+          onMouseDown={(e) => {
+            e.stopPropagation();
+            isInteractingRef.current = true;
           }}
           disabled={isUploading}
           data-testid="button-attachment"
@@ -259,10 +273,12 @@ export function MessageInput({
           
           <Popover
             onOpenChange={(open) => {
+              isInteractingRef.current = open;
               if (!open && isMobile) {
-                requestAnimationFrame(() => {
+                setTimeout(() => {
+                  isInteractingRef.current = false;
                   textareaRef.current?.focus();
-                });
+                }, 50);
               }
             }}
           >
@@ -275,12 +291,14 @@ export function MessageInput({
                 data-testid="button-emoji"
                 onTouchStart={(e) => {
                   e.stopPropagation();
+                  isInteractingRef.current = true;
                 }}
                 onTouchEnd={(e) => {
                   e.stopPropagation();
                 }}
                 onMouseDown={(e) => {
                   e.stopPropagation();
+                  isInteractingRef.current = true;
                 }}
               >
                 <Smile className="h-5 w-5" />
@@ -314,22 +332,26 @@ export function MessageInput({
           data-testid="button-send-message"
           onTouchStart={(e) => {
             e.stopPropagation();
+            isInteractingRef.current = true;
           }}
           onTouchEnd={(e) => {
             e.stopPropagation();
             if (isMobile) {
               e.preventDefault();
+              isInteractingRef.current = true;
               const form = e.currentTarget.closest('form');
               if (form) {
                 form.requestSubmit();
               }
-              requestAnimationFrame(() => {
+              setTimeout(() => {
+                isInteractingRef.current = false;
                 textareaRef.current?.focus();
-              });
+              }, 50);
             }
           }}
           onMouseDown={(e) => {
             e.stopPropagation();
+            isInteractingRef.current = true;
           }}
         >
           <Send className="h-4 w-4" />
