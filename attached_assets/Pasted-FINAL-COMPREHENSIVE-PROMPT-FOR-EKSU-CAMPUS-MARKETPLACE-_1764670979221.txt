@@ -1,0 +1,94 @@
+FINAL COMPREHENSIVE PROMPT FOR EKSU CAMPUS MARKETPLACE (EKSUPlug)
+25 Bug Fixes, Features & Enhancements
+SECTION A: CRITICAL BUGS (1-5)
+1. Messages - Input Focus Bug
+Clicking input kicks back to conversation list on mobile
+Fix showMobileChat state in client/src/pages/messages/index.tsx
+2. Confessions - Session/Logout Bug
+Clicking to type logs me out
+Fix CreateConfessionDialog.tsx form/dialog issues
+3. Token Page - Refresh on Click
+Buy/Stake/Gift cards refresh page instead of switching tabs
+Remove Link wrappers or add e.preventDefault() in tokens/index.tsx
+Fix "Failed to load data" error
+4. Entertainment (Movies/Anime) Not Loading
+Check useMedia hook and API endpoints
+5. Edit Profile Not Accessible
+Fix dialog state and authorization in profile/index.tsx
+SECTION B: API/SERVICE VERIFICATION (6-8)
+6. Verify VTU Services
+Test data, airtime, bills, cable, electricity purchases
+Ensure MAX_API secret is valid
+7. Verify Inlomax API
+Check server/inlomax.ts connection and error handling
+8. Verify Squad Payment Gateway
+Test Card, Bank Transfer, USSD payments
+Verify webhooks work with SQUAD_SECRET_KEY
+SECTION C: CRITICAL UX FIXES (9-12)
+9. STOP ALL RECONNECTING/CONNECTING MESSAGES
+This is extremely annoying - remove completely:
+
+Remove ALL visible WebSocket status indicators (connecting, reconnecting, attempts)
+No "Reconnecting..." banners, no connection status displays
+Silently handle reconnection in background
+Files: client/src/pages/messages/hooks/useWebSocket.ts and any component showing wsStatus
+Just connect silently - users don't need to see this
+10. Twitter/X-Style Feed Updates (NO AUTO-REFRESH)
+Implement hybrid approach like Twitter:
+
+Use WebSocket for real-time push (new posts appear instantly)
+NO aggressive auto-refreshing that interrupts reading
+Show "View X new posts" bar at top instead of auto-reload
+Polling every 30-60 seconds in background (silent)
+Never refresh mid-scroll or interrupt user
+Files: client/src/pages/the-plug/, messages, feed components
+11. Secret Link URL Fix
+Update utils.ts to use eksuplug.com.ng domain
+Fix undefined slug issue
+12. PWA Install Prompt
+Stop asking after already installed
+SECTION D: NEW MEDIA FEATURES (13-16)
+13. Live Feature (Like Flickr)
+Add live streaming capability for users
+Real-time broadcast on profiles/feed
+Viewers can watch live streams
+Save streams as videos after ending
+14. Photo Editor on Stores
+When uploading product images, add built-in photo editor
+Features: crop, rotate, brightness, contrast, filters
+Auto-enhance option for better quality
+Apply before upload
+15. Video & Picture Enhancement on The Plug
+When posting media on The Plug feed, enhance quality automatically
+Sharpen images, improve clarity
+Video compression without quality loss
+Preview before posting
+16. Visual/Image Search
+Upload image to find similar products
+AI vision API for recognition
+SECTION E: PROFILE & LIMITS (17-20)
+17. Novel Cover Images
+Require book cover upload when creating novels
+18. Role Change Limits
+Max 3 role changes total
+Display remaining in edit profile
+19. Username Change Limits
+Once per 30 days
+Show countdown
+20. Pin Messages with Drag
+Drag-to-reorder pinned chats
+SECTION F: ADMIN & CONTENT (21-23)
+21. Admin Announcements to All Users
+Send from official account to everyone
+22. Entertainment - User Posting
+Let users upload movies/anime with moderation
+23. Fix Admin Dashboard
+All tabs working and organized
+SECTION G: INFRASTRUCTURE (24-25)
+24. Create Sitemap
+Auto-updating sitemap.xml for all routes
+25. Twitter/X-like Smooth Experience
+No unnecessary refreshes
+Optimistic updates
+Smooth transitions
+No scroll position loss
