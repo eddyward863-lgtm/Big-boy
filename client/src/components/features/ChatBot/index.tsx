@@ -108,7 +108,7 @@ export default function ChatBot() {
           )}
         </AnimatePresence>
 
-        <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-[9999] flex flex-col-reverse items-end gap-2">
+        <div className="fixed bottom-36 right-4 sm:bottom-6 sm:right-6 z-[9999] flex flex-col-reverse items-end gap-2">
           <AnimatePresence>
             {showFabMenu && fabOptions.map((option, index) => (
               <motion.button
@@ -154,8 +154,8 @@ export default function ChatBot() {
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 640;
   const chatClassName = isMobile || isMobileFullscreen
-    ? "fixed inset-0 z-[9999] flex flex-col bg-background/98 backdrop-blur-sm"
-    : "fixed bottom-6 right-6 w-[420px] h-[600px] max-h-[80vh] shadow-2xl flex flex-col z-[9999] border border-border/50 bg-background/80 backdrop-blur-xl rounded-xl";
+    ? "fixed inset-0 z-[9999] flex flex-col bg-background"
+    : "fixed bottom-6 right-6 w-[420px] h-[600px] max-h-[80vh] shadow-2xl flex flex-col z-[9999] border border-border/50 bg-background rounded-xl";
 
   return (
     <motion.div

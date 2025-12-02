@@ -12,6 +12,20 @@ export const GENRES = [
   { id: "drama", name: "Drama", icon: "theater" },
   { id: "slice-of-life", name: "Slice of Life", icon: "coffee" },
   { id: "historical", name: "Historical", icon: "scroll" },
+  { id: "isekai", name: "Isekai", icon: "portal" },
+  { id: "cultivation", name: "Cultivation", icon: "mountain" },
+  { id: "litrpg", name: "LitRPG", icon: "gamepad" },
+  { id: "xianxia", name: "Xianxia", icon: "sword" },
+  { id: "urban-fantasy", name: "Urban Fantasy", icon: "building" },
+  { id: "psychological", name: "Psychological", icon: "brain" },
+  { id: "sports", name: "Sports", icon: "trophy" },
+  { id: "school-life", name: "School Life", icon: "school" },
+  { id: "supernatural", name: "Supernatural", icon: "ghost" },
+  { id: "harem", name: "Harem", icon: "users" },
+  { id: "martial-arts", name: "Martial Arts", icon: "fist" },
+  { id: "mature", name: "Mature", icon: "flag" },
+  { id: "tragedy", name: "Tragedy", icon: "sad" },
+  { id: "wuxia", name: "Wuxia", icon: "sword" },
 ] as const;
 
 export const STATUSES = [

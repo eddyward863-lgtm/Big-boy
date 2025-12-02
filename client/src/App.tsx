@@ -73,6 +73,7 @@ const MyNovelsPage = lazy(() => import("@/pages/library/my-novels"));
 const EntertainmentPage = lazy(() => import("@/pages/entertainment"));
 const StudentVerificationPage = lazy(() => import("@/pages/verification/student-verification"));
 const ComparePage = lazy(() => import("@/pages/compare"));
+const FlashSalesPage = lazy(() => import("@/pages/flash-sales"));
 
 function PageLoadingSpinner() {
   return (
@@ -355,6 +356,11 @@ function Router() {
             <Route path="/compare" component={() => (
               <ErrorBoundary>
                 <ComparePage />
+              </ErrorBoundary>
+            )} />
+            <Route path="/flash-sales" component={() => (
+              <ErrorBoundary>
+                <FlashSalesPage />
               </ErrorBoundary>
             )} />
             <Route path="/vtu" component={() => (

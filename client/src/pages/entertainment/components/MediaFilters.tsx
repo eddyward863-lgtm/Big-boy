@@ -58,14 +58,14 @@ export function MediaFilters({ filters, onFiltersChange, onClear }: MediaFilters
         </Select>
 
         <Select
-          value={filters.genre || ""}
-          onValueChange={(value) => onFiltersChange({ ...filters, genre: value || undefined })}
+          value={filters.genre || "all"}
+          onValueChange={(value) => onFiltersChange({ ...filters, genre: value === "all" ? undefined : value })}
         >
           <SelectTrigger className="w-[130px]" data-testid="select-genre">
             <SelectValue placeholder="Genre" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Genres</SelectItem>
+            <SelectItem value="all">All Genres</SelectItem>
             {GENRES.map((genre) => (
               <SelectItem key={genre} value={genre}>{genre}</SelectItem>
             ))}
@@ -73,14 +73,14 @@ export function MediaFilters({ filters, onFiltersChange, onClear }: MediaFilters
         </Select>
 
         <Select
-          value={filters.year?.toString() || ""}
-          onValueChange={(value) => onFiltersChange({ ...filters, year: value ? Number(value) : undefined })}
+          value={filters.year?.toString() || "all"}
+          onValueChange={(value) => onFiltersChange({ ...filters, year: value === "all" ? undefined : Number(value) })}
         >
           <SelectTrigger className="w-[100px]" data-testid="select-year">
             <SelectValue placeholder="Year" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Years</SelectItem>
+            <SelectItem value="all">All Years</SelectItem>
             {YEARS.map((year) => (
               <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
             ))}
@@ -88,14 +88,14 @@ export function MediaFilters({ filters, onFiltersChange, onClear }: MediaFilters
         </Select>
 
         <Select
-          value={filters.quality || ""}
-          onValueChange={(value) => onFiltersChange({ ...filters, quality: value || undefined })}
+          value={filters.quality || "all"}
+          onValueChange={(value) => onFiltersChange({ ...filters, quality: value === "all" ? undefined : value })}
         >
           <SelectTrigger className="w-[100px]" data-testid="select-quality">
             <SelectValue placeholder="Quality" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Quality</SelectItem>
+            <SelectItem value="all">All Quality</SelectItem>
             {QUALITIES.map((q) => (
               <SelectItem key={q} value={q}>{q}</SelectItem>
             ))}
