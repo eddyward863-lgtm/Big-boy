@@ -9,6 +9,7 @@ import {
   Ban,
   Flag,
   MessageCircle,
+  Gift,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FollowButton } from "./FollowButton";
+import { GiftButton } from "@/components/features/GiftModal";
 import type { User } from "@shared/schema";
 import type { FollowStats } from "../types";
 
@@ -26,6 +28,7 @@ interface ProfileActionButtonsProps {
   isOwnProfile: boolean;
   currentUser: User | null | undefined;
   urlUserId: string | undefined;
+  profileUser: User | null | undefined;
   followStats: FollowStats | undefined;
   isFollowLoading: boolean;
   copiedId: boolean;
@@ -40,6 +43,7 @@ export function ProfileActionButtons({
   isOwnProfile,
   currentUser,
   urlUserId,
+  profileUser,
   followStats,
   isFollowLoading,
   copiedId,
@@ -51,6 +55,10 @@ export function ProfileActionButtons({
 }: ProfileActionButtonsProps) {
   const [, setLocation] = useLocation();
   const isAdmin = currentUser?.role === "admin" || currentUser?.id?.slice(0, 8).toLowerCase() === "e461e9f4";
+  
+  const recipientName = profileUser 
+    ? `${profileUser.firstName || ''} ${profileUser.lastName || ''}`.trim() || 'User'
+    : 'User';
 
   const handleMessage = () => {
     setLocation(`/messages?user=${urlUserId}`);
@@ -116,6 +124,16 @@ export function ProfileActionButtons({
         <MessageCircle className="h-4 w-4 mr-2" />
         Message
       </Button>
+      {urlUserId && currentUser && (
+        <GiftButton
+          recipientId={urlUserId}
+          recipientName={recipientName}
+          contentType="profile"
+          variant="outline"
+          size="default"
+          className="gap-2"
+        />
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" data-testid="button-more-actions">

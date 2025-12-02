@@ -617,6 +617,7 @@ export default function Profile() {
           isOwnProfile={isOwnProfile}
           currentUser={currentUser}
           urlUserId={urlUserId}
+          profileUser={profileUser}
           followStats={followStats}
           isFollowLoading={followMutation.isPending || unfollowMutation.isPending}
           copiedId={copiedId}

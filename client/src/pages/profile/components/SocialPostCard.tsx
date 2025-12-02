@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from "react";
 import { useLocation, Link } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Heart, MessageCircle, Repeat2, Bookmark, Share, Eye, Send, BadgeCheck, Store } from "lucide-react";
+import { Heart, MessageCircle, Repeat2, Bookmark, Share, Eye, Send, BadgeCheck, Store, Gift } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatDistanceToNow } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { formatCount } from "../utils";
 import type { PostWithAuthor } from "../types";
+import { GiftButton } from "@/components/features/GiftModal";
 
 interface Comment {
   id: string;
@@ -473,6 +474,18 @@ export function SocialPostCard({ post }: SocialPostCardProps) {
                 >
                   <Share className="h-[18px] w-[18px]" />
                 </Button>
+
+                {user && user.id !== post.authorId && (
+                  <GiftButton
+                    recipientId={post.authorId}
+                    recipientName={`${post.author?.firstName || ''} ${post.author?.lastName || ''}`.trim() || 'User'}
+                    contentType="post"
+                    contentId={post.id}
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 px-0 gap-1.5 text-muted-foreground hover:text-yellow-500 hover:bg-transparent"
+                  />
+                )}
 
                 {(post.viewsCount ?? 0) > 0 && (
                   <span className="text-[13px] text-muted-foreground tabular-nums flex items-center gap-1">

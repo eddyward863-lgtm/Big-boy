@@ -240,6 +240,8 @@ export class DatabaseStorage implements IStorage {
   async getPickupPoint(id: string) { return this.locationStorage.getPickupPoint(id); }
   async getAllPickupPoints() { return this.miscStorage.getAllPickupPoints(); }
   async updateUserPassword(userId: string, hashedPassword: string) { return this.usersStorage.updateUserPassword(userId, hashedPassword); }
+  async incrementProfileViews(userId: string) { return this.usersStorage.incrementProfileViews(userId); }
+  async getProfileStats(userId: string) { return this.usersStorage.getProfileStats(userId); }
 
   async upsertUser(user: UpsertUser): Promise<User> {
     return this.usersStorage.upsertUser(user, async (userId: string) => {

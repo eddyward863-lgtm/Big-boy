@@ -3,9 +3,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { Heart, MessageCircle, Pin } from "lucide-react";
+import { Heart, MessageCircle, Pin, Gift } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import type { PostWithAuthor, CommunityWithOwner } from "../types";
+import { GiftButton } from "@/components/features/GiftModal";
 
 interface PostCardProps {
   post: PostWithAuthor;
@@ -99,6 +100,18 @@ export function PostCard({
                   <MessageCircle className="h-4 w-4" />
                   <span>{post.commentsCount || 0}</span>
                 </Button>
+                
+                {currentUserId && post.authorId && currentUserId !== post.authorId && (
+                  <GiftButton
+                    recipientId={post.authorId}
+                    recipientName={post.author ? `${post.author.firstName} ${post.author.lastName}` : 'User'}
+                    contentType="post"
+                    contentId={post.id}
+                    variant="ghost"
+                    size="sm"
+                    className="gap-1.5 text-muted-foreground hover:text-yellow-500"
+                  />
+                )}
               </div>
             </div>
           </div>
