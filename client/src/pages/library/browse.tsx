@@ -113,7 +113,7 @@ export default function BrowsePage() {
                       <Filter className="h-4 w-4" />
                       Filters
                       {hasActiveFilters && (
-                        <Badge size="sm" variant="secondary">
+                        <Badge variant="secondary" className="text-xs">
                           Active
                         </Badge>
                       )}

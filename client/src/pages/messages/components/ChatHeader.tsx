@@ -47,12 +47,17 @@ export function ChatHeader({
   const isOnline = selectedThread?.user.isSystemAccount || onlineUserIds.has(selectedUser);
 
   return (
-    <div className="p-4 border-b flex items-center gap-3">
+    <div className="p-4 border-b flex items-center gap-3 bg-background relative z-10 shrink-0">
       {isMobile && (
         <Button
+          type="button"
           variant="ghost"
           size="icon"
-          onClick={onBackToList}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onBackToList();
+          }}
           data-testid="button-back-to-list"
         >
           <ArrowLeft className="h-5 w-5" />

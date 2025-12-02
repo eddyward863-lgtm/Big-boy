@@ -104,7 +104,12 @@ export default function SettingsPage() {
           isUpdating={isUpdating}
         />
 
-        <PrivacyTab userId={user.id} />
+        <PrivacyTab
+          userId={user.id}
+          settings={settings}
+          onSettingToggle={handleSettingToggle}
+          isUpdating={isUpdating}
+        />
 
         <AccountTab
           user={user}

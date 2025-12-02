@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { useSearch, useParams } from "wouter";
+import { useSearch, useParams, useLocation } from "wouter";
 import { Lightbox, useLightbox } from "@/components/ui/lightbox";
 import { SafetyShieldModal, hasSafetyBeenAcknowledged } from "@/components/modals/SafetyShieldModal";
 import { useMobileKeyboard } from "@/hooks/useMobileKeyboard";
@@ -20,6 +20,7 @@ export default function Messages() {
   const { user: currentUser } = useAuth();
   const { userId: urlUserId } = useParams<{ userId?: string }>();
   const search = useSearch();
+  const [, navigate] = useLocation();
   const searchParams = new URLSearchParams(search);
   const queryUserId = searchParams.get("user");
   const preselectedUserId = urlUserId || queryUserId;
@@ -139,7 +140,10 @@ export default function Messages() {
 
   const handleBackToList = useCallback(() => {
     setShowMobileChat(false);
-  }, []);
+    if (preselectedUserId) {
+      navigate("/messages", { replace: true });
+    }
+  }, [preselectedUserId, navigate]);
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

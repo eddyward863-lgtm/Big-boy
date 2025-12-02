@@ -36,6 +36,10 @@ export interface UserSettings {
   showTypingStatus?: boolean | null;
   showReadReceipts?: boolean | null;
   showOnlineStatus?: boolean | null;
+  hideProfileViews?: boolean | null;
+  hideFollowersCount?: boolean | null;
+  hideLikesCount?: boolean | null;
+  privateFollowList?: boolean | null;
   deletionRequestedAt?: string | null;
   deletionScheduledFor?: string | null;
   preferences?: unknown;

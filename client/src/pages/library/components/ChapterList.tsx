@@ -67,7 +67,7 @@ function ChapterItem({ chapter, novelId, isCurrent }: ChapterItemProps) {
               Chapter {chapter.chapterNumber}: {chapter.title}
             </h4>
             {isCurrent && (
-              <Badge size="sm" variant="secondary">
+              <Badge variant="secondary" className="text-xs">
                 Current
               </Badge>
             )}

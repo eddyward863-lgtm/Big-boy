@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { Loader2, UserPlus, UserMinus } from "lucide-react";
+import { Loader2, UserPlus, UserMinus, Lock } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +17,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { User } from "@shared/schema";
 import { getUserInitials, getFullName, getUsername } from "../utils";
+import type { PrivateListResponse } from "../types";
 
 type DialogType = "followers" | "following";
 
@@ -29,6 +30,12 @@ interface FollowersDialogProps {
 
 interface UserWithFollowStatus extends User {
   isFollowing?: boolean;
+}
+
+type UsersOrPrivateResponse = UserWithFollowStatus[] | PrivateListResponse;
+
+function isPrivateResponse(data: UsersOrPrivateResponse): data is PrivateListResponse {
+  return data && typeof data === 'object' && 'isPrivate' in data && data.isPrivate === true;
 }
 
 function UserListItem({ 
@@ -124,7 +131,7 @@ export function FollowersDialog({ userId, type, isOpen, onClose }: FollowersDial
   const { toast } = useToast();
   const [togglingUserId, setTogglingUserId] = useState<string | null>(null);
 
-  const { data: users, isLoading, error } = useQuery<UserWithFollowStatus[]>({
+  const { data: usersOrPrivate, isLoading, error } = useQuery<UsersOrPrivateResponse>({
     queryKey: ["/api/users", userId, type],
     enabled: isOpen && !!userId,
   });
@@ -134,9 +141,13 @@ export function FollowersDialog({ userId, type, isOpen, onClose }: FollowersDial
     enabled: isOpen && !!currentUser?.id,
   });
 
+  const isPrivate = usersOrPrivate && isPrivateResponse(usersOrPrivate);
+  const users = isPrivate ? [] : (usersOrPrivate as UserWithFollowStatus[] || []);
+  const privateMessage = isPrivate ? (usersOrPrivate as PrivateListResponse).message : null;
+
   const followingIds = new Set(followingData?.map(u => u.id) || []);
 
-  const usersWithFollowStatus: UserWithFollowStatus[] = (users || []).map(user => ({
+  const usersWithFollowStatus: UserWithFollowStatus[] = users.map(user => ({
     ...user,
     isFollowing: followingIds.has(user.id),
   }));
@@ -218,6 +229,11 @@ export function FollowersDialog({ userId, type, isOpen, onClose }: FollowersDial
           ) : error ? (
             <div className="flex items-center justify-center h-32 text-muted-foreground" data-testid="error-message">
               Failed to load {type}
+            </div>
+          ) : isPrivate ? (
+            <div className="flex flex-col items-center justify-center h-32 text-muted-foreground gap-3" data-testid="private-list-message">
+              <Lock className="h-8 w-8" />
+              <p className="text-center">{privateMessage}</p>
             </div>
           ) : usersWithFollowStatus.length === 0 ? (
             <div className="flex items-center justify-center h-32 text-muted-foreground" data-testid="empty-message">

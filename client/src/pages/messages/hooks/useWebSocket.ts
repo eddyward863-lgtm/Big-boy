@@ -69,7 +69,6 @@ export function useWebSocket({ selectedUser, onTyping }: UseWebSocketProps) {
         });
 
         if (!tokenResponse.ok) {
-          console.error("Failed to get WebSocket token");
           setWsStatus("error");
           scheduleReconnect();
           return;
@@ -82,7 +81,6 @@ export function useWebSocket({ selectedUser, onTyping }: UseWebSocketProps) {
         const socket = new WebSocket(wsUrl);
 
         socket.onopen = () => {
-          console.log("WebSocket connection opened, authenticating...");
           socket.send(JSON.stringify({ type: "auth", token }));
         };
 
@@ -91,13 +89,11 @@ export function useWebSocket({ selectedUser, onTyping }: UseWebSocketProps) {
             const data = JSON.parse(event.data);
 
             if (data.type === "auth_success") {
-              console.log("WebSocket authenticated successfully");
               setWsStatus("connected");
               reconnectAttemptRef.current = 0;
             }
 
             if (data.type === "auth_error") {
-              console.error("WebSocket auth error:", data.message);
               setWsStatus("error");
               socket.close();
               scheduleReconnect();
@@ -105,12 +101,10 @@ export function useWebSocket({ selectedUser, onTyping }: UseWebSocketProps) {
             }
 
             if (data.type === "new_message" && data.message) {
-              console.log("Received new message via WebSocket:", data.message.id);
               appendMessageToCache(data.message, false);
             }
 
             if (data.type === "message_sent" && data.message) {
-              console.log("Message sent confirmation:", data.message.id);
               appendMessageToCache(data.message, true);
             }
 
@@ -123,7 +117,6 @@ export function useWebSocket({ selectedUser, onTyping }: UseWebSocketProps) {
             }
 
             if (data.type === "user_status_change") {
-              console.log(`User ${data.userId} is now ${data.isOnline ? "online" : "offline"}`);
               setOnlineUserIds((prev) => {
                 const updated = new Set(prev);
                 if (data.isOnline) {
@@ -135,12 +128,10 @@ export function useWebSocket({ selectedUser, onTyping }: UseWebSocketProps) {
               });
             }
           } catch (error) {
-            console.error("Error parsing WebSocket message:", error);
           }
         };
 
         socket.onclose = (event) => {
-          console.log("WebSocket closed:", event.code, event.reason);
           setWsStatus("disconnected");
           wsRef.current = null;
 
@@ -149,14 +140,12 @@ export function useWebSocket({ selectedUser, onTyping }: UseWebSocketProps) {
           }
         };
 
-        socket.onerror = (error) => {
-          console.error("WebSocket error:", error);
+        socket.onerror = () => {
           setWsStatus("error");
         };
 
         wsRef.current = socket;
       } catch (error) {
-        console.error("Failed to connect WebSocket:", error);
         setWsStatus("error");
         scheduleReconnect();
       }
@@ -164,12 +153,10 @@ export function useWebSocket({ selectedUser, onTyping }: UseWebSocketProps) {
 
     const scheduleReconnect = () => {
       if (reconnectAttemptRef.current >= MAX_RECONNECT_ATTEMPTS) {
-        console.log("Max reconnection attempts reached, stopping reconnection");
         return;
       }
 
       const delay = BASE_RECONNECT_DELAY * Math.pow(2, reconnectAttemptRef.current);
-      console.log(`Scheduling reconnection attempt ${reconnectAttemptRef.current + 1} in ${delay}ms`);
       
       reconnectTimeoutRef.current = setTimeout(() => {
         reconnectAttemptRef.current++;

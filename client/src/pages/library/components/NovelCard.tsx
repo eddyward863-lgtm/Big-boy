@@ -73,9 +73,20 @@ export function NovelCard({ novel, variant = "default" }: NovelCardProps) {
             </div>
           )}
           <div className="absolute bottom-0 left-0 right-0 p-4 z-20">
-            <Badge className={`${statusColors[novel.status]} text-xs`}>
-              {novel.status}
-            </Badge>
+            <div className="flex items-center gap-2 flex-wrap">
+              <Badge className={`${statusColors[novel.status]} text-xs`}>
+                {novel.status}
+              </Badge>
+              {novel.isFree !== false ? (
+                <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs">
+                  Free
+                </Badge>
+              ) : novel.price ? (
+                <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs">
+                  {novel.currency || "NGN"} {parseFloat(novel.price).toLocaleString()}
+                </Badge>
+              ) : null}
+            </div>
             <h3 className="text-xl font-bold text-white mt-2 line-clamp-1" data-testid={`text-featured-title-${novel.id}`}>
               {novel.title}
             </h3>
@@ -117,6 +128,15 @@ export function NovelCard({ novel, variant = "default" }: NovelCardProps) {
           <Badge className={`absolute top-2 left-2 ${statusColors[novel.status]} text-xs`}>
             {novel.status}
           </Badge>
+          {novel.isFree !== false ? (
+            <Badge className="absolute top-2 right-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs">
+              Free
+            </Badge>
+          ) : novel.price ? (
+            <Badge className="absolute top-2 right-2 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs">
+              {novel.currency || "NGN"} {parseFloat(novel.price).toLocaleString()}
+            </Badge>
+          ) : null}
         </div>
         <CardContent className="p-3">
           <h3 className="font-semibold text-sm line-clamp-2 min-h-[2.5rem]" data-testid={`text-title-${novel.id}`}>

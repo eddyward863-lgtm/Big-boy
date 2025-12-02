@@ -46,7 +46,7 @@ export const creatorCashouts = pgTable("creator_cashouts", {
 ]);
 
 export const MINIMUM_CASHOUT_TOKENS = 50000;
-export const TOKEN_TO_NAIRA_RATE = 0.5;
+export const TOKEN_TO_NAIRA_RATE = 0.1;
 
 export const insertCreatorCashoutSchema = createInsertSchema(creatorCashouts).omit({
   id: true,

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart, Eye, Gift } from "lucide-react";
+import { Heart, Eye, Gift, Lock } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { formatCount } from "../utils";
 import type { FollowStats } from "../types";
@@ -55,35 +55,88 @@ export function ProfileStats({ followStats, userId, shouldHide = false }: Profil
     setOpenDialog(null);
   };
 
+  const isOwnProfile = followStats?.isOwnProfile ?? false;
+  const privacySettings = followStats?.privacySettings;
+  
+  const shouldShowFollowers = isOwnProfile || !privacySettings?.hideFollowersCount;
+  const shouldShowLikes = isOwnProfile || !privacySettings?.hideLikesCount;
+  const shouldShowViews = isOwnProfile || !privacySettings?.hideProfileViews;
+
   return (
     <>
       <div className="flex items-center gap-4 text-sm flex-wrap">
-        <button 
-          className="hover:underline"
-          onClick={handleOpenFollowing}
-          data-testid="button-following-count"
-        >
-          <span className="font-semibold">{formatCount(followStats?.followingCount || 0)}</span>
-          <span className="text-muted-foreground ml-1">Following</span>
-        </button>
-        <button 
-          className="hover:underline"
-          onClick={handleOpenFollowers}
-          data-testid="button-follower-count"
-        >
-          <span className="font-semibold">{formatCount(followStats?.followerCount || 0)}</span>
-          <span className="text-muted-foreground ml-1">Followers</span>
-        </button>
-        <span className="flex items-center gap-1" data-testid="text-likes-received">
-          <Heart className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="font-semibold">{formatCount(followStats?.likesReceivedCount || 0)}</span>
-          <span className="text-muted-foreground">Likes</span>
-        </span>
-        <span className="flex items-center gap-1" data-testid="text-profile-views">
-          <Eye className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="font-semibold">{formatCount(followStats?.profileViewsCount || 0)}</span>
-          <span className="text-muted-foreground">Views</span>
-        </span>
+        {shouldShowFollowers ? (
+          <>
+            <button 
+              className="hover:underline"
+              onClick={handleOpenFollowing}
+              data-testid="button-following-count"
+            >
+              <span className="font-semibold">{formatCount(followStats?.followingCount || 0)}</span>
+              <span className="text-muted-foreground ml-1">Following</span>
+            </button>
+            <button 
+              className="hover:underline"
+              onClick={handleOpenFollowers}
+              data-testid="button-follower-count"
+            >
+              <span className="font-semibold">{formatCount(followStats?.followerCount || 0)}</span>
+              <span className="text-muted-foreground ml-1">Followers</span>
+            </button>
+          </>
+        ) : (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="flex items-center gap-1 text-muted-foreground cursor-help" data-testid="text-followers-hidden">
+                <Lock className="h-3.5 w-3.5" />
+                <span>Followers hidden</span>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>This user has hidden their follower count</p>
+            </TooltipContent>
+          </Tooltip>
+        )}
+        
+        {shouldShowLikes ? (
+          <span className="flex items-center gap-1" data-testid="text-likes-received">
+            <Heart className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="font-semibold">{formatCount(followStats?.likesReceivedCount || 0)}</span>
+            <span className="text-muted-foreground">Likes</span>
+          </span>
+        ) : (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="flex items-center gap-1 text-muted-foreground cursor-help" data-testid="text-likes-hidden">
+                <Lock className="h-3.5 w-3.5" />
+                <span>Likes hidden</span>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>This user has hidden their likes count</p>
+            </TooltipContent>
+          </Tooltip>
+        )}
+        
+        {shouldShowViews ? (
+          <span className="flex items-center gap-1" data-testid="text-profile-views">
+            <Eye className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="font-semibold">{formatCount(followStats?.profileViewsCount || 0)}</span>
+            <span className="text-muted-foreground">Views</span>
+          </span>
+        ) : (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="flex items-center gap-1 text-muted-foreground cursor-help" data-testid="text-views-hidden">
+                <Lock className="h-3.5 w-3.5" />
+                <span>Views hidden</span>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>This user has hidden their profile views</p>
+            </TooltipContent>
+          </Tooltip>
+        )}
         {creatorStats && creatorStats.totalReceived > 0 && (
           <Tooltip>
             <TooltipTrigger asChild>

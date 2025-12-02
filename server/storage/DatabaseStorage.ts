@@ -1371,6 +1371,170 @@ export class DatabaseStorage implements IStorage {
   async expireOldGiftCards() {
     return this.giftCardsStorage.expireOldGiftCards();
   }
+
+  // ==================== MEDIA/ENTERTAINMENT OPERATIONS ====================
+  async getAllMedia(): Promise<any[]> {
+    const { media, users } = await import("@shared/schema");
+    const { eq, desc } = await import("drizzle-orm");
+    
+    const results = await db.select({
+      id: media.id,
+      uploaderId: media.uploaderId,
+      title: media.title,
+      slug: media.slug,
+      description: media.description,
+      type: media.type,
+      coverUrl: media.coverUrl,
+      bannerUrl: media.bannerUrl,
+      trailerUrl: media.trailerUrl,
+      genres: media.genres,
+      language: media.language,
+      subtitleLanguages: media.subtitleLanguages,
+      releaseYear: media.releaseYear,
+      duration: media.duration,
+      rating: media.rating,
+      imdbRating: media.imdbRating,
+      status: media.status,
+      quality: media.quality,
+      viewsCount: media.viewsCount,
+      downloadsCount: media.downloadsCount,
+      likesCount: media.likesCount,
+      commentsCount: media.commentsCount,
+      isFeatured: media.isFeatured,
+      createdAt: media.createdAt,
+      updatedAt: media.updatedAt,
+      uploader: {
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+      },
+    })
+    .from(media)
+    .leftJoin(users, eq(media.uploaderId, users.id))
+    .orderBy(desc(media.createdAt));
+    
+    return results;
+  }
+
+  async getMediaById(id: string): Promise<any | undefined> {
+    const { media, users } = await import("@shared/schema");
+    const { eq } = await import("drizzle-orm");
+    
+    const [result] = await db.select({
+      id: media.id,
+      uploaderId: media.uploaderId,
+      title: media.title,
+      slug: media.slug,
+      description: media.description,
+      type: media.type,
+      coverUrl: media.coverUrl,
+      bannerUrl: media.bannerUrl,
+      trailerUrl: media.trailerUrl,
+      genres: media.genres,
+      language: media.language,
+      subtitleLanguages: media.subtitleLanguages,
+      releaseYear: media.releaseYear,
+      duration: media.duration,
+      rating: media.rating,
+      imdbRating: media.imdbRating,
+      status: media.status,
+      quality: media.quality,
+      viewsCount: media.viewsCount,
+      downloadsCount: media.downloadsCount,
+      likesCount: media.likesCount,
+      commentsCount: media.commentsCount,
+      isFeatured: media.isFeatured,
+      createdAt: media.createdAt,
+      updatedAt: media.updatedAt,
+      uploader: {
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+      },
+    })
+    .from(media)
+    .leftJoin(users, eq(media.uploaderId, users.id))
+    .where(eq(media.id, id))
+    .limit(1);
+    
+    return result;
+  }
+
+  async getMediaBySlug(slug: string): Promise<any | undefined> {
+    const { media, users } = await import("@shared/schema");
+    const { eq } = await import("drizzle-orm");
+    
+    const [result] = await db.select({
+      id: media.id,
+      uploaderId: media.uploaderId,
+      title: media.title,
+      slug: media.slug,
+      description: media.description,
+      type: media.type,
+      coverUrl: media.coverUrl,
+      bannerUrl: media.bannerUrl,
+      trailerUrl: media.trailerUrl,
+      genres: media.genres,
+      language: media.language,
+      subtitleLanguages: media.subtitleLanguages,
+      releaseYear: media.releaseYear,
+      duration: media.duration,
+      rating: media.rating,
+      imdbRating: media.imdbRating,
+      status: media.status,
+      quality: media.quality,
+      viewsCount: media.viewsCount,
+      downloadsCount: media.downloadsCount,
+      likesCount: media.likesCount,
+      commentsCount: media.commentsCount,
+      isFeatured: media.isFeatured,
+      createdAt: media.createdAt,
+      updatedAt: media.updatedAt,
+      uploader: {
+        id: users.id,
+        firstName: users.firstName,
+        lastName: users.lastName,
+        profileImageUrl: users.profileImageUrl,
+      },
+    })
+    .from(media)
+    .leftJoin(users, eq(media.uploaderId, users.id))
+    .where(eq(media.slug, slug))
+    .limit(1);
+    
+    return result;
+  }
+
+  async createMedia(data: any): Promise<any> {
+    const { media } = await import("@shared/schema");
+    
+    const [result] = await db.insert(media)
+      .values(data)
+      .returning();
+    
+    return result;
+  }
+
+  async updateMedia(id: string, data: any): Promise<any | undefined> {
+    const { media } = await import("@shared/schema");
+    const { eq } = await import("drizzle-orm");
+    
+    const [result] = await db.update(media)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(media.id, id))
+      .returning();
+    
+    return result;
+  }
+
+  async deleteMedia(id: string): Promise<void> {
+    const { media } = await import("@shared/schema");
+    const { eq } = await import("drizzle-orm");
+    
+    await db.delete(media).where(eq(media.id, id));
+  }
 }
 
 export const storage = new DatabaseStorage();

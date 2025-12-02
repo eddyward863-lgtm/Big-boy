@@ -907,4 +907,12 @@ export interface IStorage {
   updateSeasonalGuide(id: string, data: UpdateSeasonalGuide): Promise<SeasonalGuide | undefined>;
   addSeasonalGuideItem(data: InsertSeasonalGuideItem): Promise<SeasonalGuideItem>;
   removeSeasonalGuideItem(itemId: string): Promise<void>;
+
+  // Media/Entertainment operations
+  getAllMedia(): Promise<any[]>;
+  getMediaById(id: string): Promise<any | undefined>;
+  getMediaBySlug(slug: string): Promise<any | undefined>;
+  createMedia(data: any): Promise<any>;
+  updateMedia(id: string, data: any): Promise<any | undefined>;
+  deleteMedia(id: string): Promise<void>;
 }

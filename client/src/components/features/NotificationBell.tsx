@@ -34,7 +34,6 @@ export default function NotificationBell() {
         // Get WebSocket token
         const tokenResponse = await fetch("/api/auth/ws-token", { credentials: "include" });
         if (!tokenResponse.ok) {
-          console.log("Not authenticated, skipping WebSocket for notifications");
           return;
         }
 
@@ -48,7 +47,6 @@ export default function NotificationBell() {
         const socket = new WebSocket(wsUrl);
         
         socket.onopen = () => {
-          console.log("NotificationBell: WebSocket connected, authenticating...");
           socket.send(JSON.stringify({ type: "auth", token }));
         };
 
@@ -56,23 +54,16 @@ export default function NotificationBell() {
           try {
             const data = JSON.parse(event.data);
             
-            if (data.type === "auth_success") {
-              console.log("NotificationBell: WebSocket authenticated");
-            } else if (data.type === "new_notification") {
-              console.log("NotificationBell: Received new notification via WebSocket");
-              // Invalidate the notifications cache to refresh the list
+            if (data.type === "new_notification") {
               queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
             }
           } catch (error) {
-            console.error("Error parsing WebSocket message:", error);
           }
         };
 
         socket.onclose = () => {
-          console.log("NotificationBell: WebSocket disconnected");
           wsRef.current = null;
           
-          // Attempt to reconnect after 5 seconds
           if (mounted) {
             reconnectTimeoutRef.current = setTimeout(() => {
               if (mounted) connectWebSocket();
@@ -80,13 +71,11 @@ export default function NotificationBell() {
           }
         };
 
-        socket.onerror = (error) => {
-          console.error("NotificationBell: WebSocket error:", error);
+        socket.onerror = () => {
         };
 
         wsRef.current = socket;
       } catch (error) {
-        console.error("Failed to connect WebSocket for notifications:", error);
       }
     };
 

@@ -254,7 +254,7 @@ export default function TokensPage() {
                     Flexible Options
                   </Badge>
                   <p className="text-sm text-muted-foreground">
-                    Choose from 7, 30, or 90 day periods
+                    Choose from 30, 60, or 90 day periods
                   </p>
                 </div>
               </div>

@@ -29,6 +29,9 @@ export const novels = pgTable("novels", {
   visibility: novelVisibilityEnum("visibility").notNull().default("public"),
   isAdult: boolean("is_adult").default(false),
   language: varchar("language", { length: 50 }).default("English"),
+  price: decimal("price", { precision: 10, scale: 2 }),
+  isFree: boolean("is_free").default(true),
+  currency: varchar("currency", { length: 10 }).default("NGN"),
   wordCount: integer("word_count").default(0),
   viewsCount: integer("views_count").default(0),
   likesCount: integer("likes_count").default(0),
@@ -60,6 +63,9 @@ export const insertNovelSchema = createInsertSchema(novels, {
   visibility: z.enum(["public", "private", "followers_only"]).optional(),
   isAdult: z.boolean().optional(),
   language: z.string().max(50).optional(),
+  price: z.string().optional().nullable(),
+  isFree: z.boolean().optional(),
+  currency: z.string().max(10).optional(),
 }).omit({
   id: true,
   authorId: true,
@@ -87,6 +93,9 @@ export const createNovelSchema = z.object({
   visibility: z.enum(["public", "private", "followers_only"]).optional().default("public"),
   isAdult: z.boolean().optional().default(false),
   language: z.string().max(50).optional().default("English"),
+  price: z.string().optional().nullable(),
+  isFree: z.boolean().optional().default(true),
+  currency: z.string().max(10).optional().default("NGN"),
 });
 
 export type Novel = typeof novels.$inferSelect;

@@ -9,6 +9,9 @@ export interface Novel {
   visibility?: string;
   isAdult?: boolean;
   language?: string;
+  price?: string | null;
+  isFree?: boolean;
+  currency?: string;
   wordCount: number;
   viewsCount: number;
   likesCount: number;

@@ -635,6 +635,243 @@ router.post("/admin/flash-sales/toggle", isAuthenticated, requireAdmin, async (r
   }
 });
 
+// ============================================
+// Entertainment / Media Management Routes
+// ============================================
+
+router.get("/admin/media", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const { status, type, featured, search, page = 1, limit = 20 } = req.query;
+    const allMedia = await storage.getAllMedia();
+    
+    let filteredMedia = allMedia;
+    
+    if (status && status !== "all") {
+      filteredMedia = filteredMedia.filter(m => m.status === status);
+    }
+    if (type && type !== "all") {
+      filteredMedia = filteredMedia.filter(m => m.type === type);
+    }
+    if (featured === "true") {
+      filteredMedia = filteredMedia.filter(m => m.isFeatured);
+    }
+    if (search) {
+      const searchLower = (search as string).toLowerCase();
+      filteredMedia = filteredMedia.filter(m => 
+        m.title.toLowerCase().includes(searchLower) ||
+        (m.description || "").toLowerCase().includes(searchLower)
+      );
+    }
+    
+    filteredMedia.sort((a, b) => 
+      new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+    );
+    
+    const pageNum = parseInt(page as string) || 1;
+    const limitNum = parseInt(limit as string) || 20;
+    const offset = (pageNum - 1) * limitNum;
+    const paginatedMedia = filteredMedia.slice(offset, offset + limitNum);
+    
+    res.json({
+      media: paginatedMedia,
+      total: filteredMedia.length,
+      page: pageNum,
+      totalPages: Math.ceil(filteredMedia.length / limitNum),
+    });
+  } catch (error) {
+    console.error("Error fetching admin media:", error);
+    res.status(500).json({ message: "Failed to fetch media" });
+  }
+});
+
+router.get("/admin/media/stats", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const allMedia = await storage.getAllMedia();
+    
+    const stats = {
+      total: allMedia.length,
+      approved: allMedia.filter(m => m.status === "approved").length,
+      pending: allMedia.filter(m => m.status === "pending").length,
+      rejected: allMedia.filter(m => m.status === "rejected").length,
+      featured: allMedia.filter(m => m.isFeatured).length,
+      byType: {
+        movie: allMedia.filter(m => m.type === "movie").length,
+        anime: allMedia.filter(m => m.type === "anime").length,
+        series: allMedia.filter(m => m.type === "series").length,
+        documentary: allMedia.filter(m => m.type === "documentary").length,
+      },
+      totalViews: allMedia.reduce((sum, m) => sum + (m.viewsCount || 0), 0),
+      totalLikes: allMedia.reduce((sum, m) => sum + (m.likesCount || 0), 0),
+    };
+    
+    res.json(stats);
+  } catch (error) {
+    console.error("Error fetching media stats:", error);
+    res.status(500).json({ message: "Failed to fetch media stats" });
+  }
+});
+
+router.post("/admin/media", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const userId = getUserId(req);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    
+    const { 
+      title, 
+      slug, 
+      description, 
+      type, 
+      coverUrl, 
+      bannerUrl, 
+      trailerUrl,
+      genres, 
+      language, 
+      subtitleLanguages,
+      releaseYear, 
+      duration, 
+      imdbRating,
+      quality,
+      isFeatured,
+      status = "approved"
+    } = req.body;
+    
+    if (!title || !slug || !type) {
+      return res.status(400).json({ message: "Title, slug, and type are required" });
+    }
+    
+    const existingMedia = await storage.getMediaBySlug(slug);
+    if (existingMedia) {
+      return res.status(400).json({ message: "A media with this slug already exists" });
+    }
+    
+    const newMedia = await storage.createMedia({
+      uploaderId: userId,
+      title,
+      slug,
+      description,
+      type,
+      coverUrl,
+      bannerUrl,
+      trailerUrl,
+      genres: genres || [],
+      language: language || "English",
+      subtitleLanguages: subtitleLanguages || [],
+      releaseYear,
+      duration,
+      imdbRating,
+      quality: quality || "720p",
+      isFeatured: isFeatured || false,
+      status,
+    });
+    
+    res.status(201).json({ message: "Media created successfully", media: newMedia });
+  } catch (error) {
+    console.error("Error creating media:", error);
+    res.status(500).json({ message: "Failed to create media" });
+  }
+});
+
+router.patch("/admin/media/:id", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const { id } = req.params;
+    const updateData = req.body;
+    
+    const existingMedia = await storage.getMediaById(id);
+    if (!existingMedia) {
+      return res.status(404).json({ message: "Media not found" });
+    }
+    
+    if (updateData.slug && updateData.slug !== existingMedia.slug) {
+      const slugExists = await storage.getMediaBySlug(updateData.slug);
+      if (slugExists) {
+        return res.status(400).json({ message: "A media with this slug already exists" });
+      }
+    }
+    
+    const updatedMedia = await storage.updateMedia(id, updateData);
+    res.json({ message: "Media updated successfully", media: updatedMedia });
+  } catch (error) {
+    console.error("Error updating media:", error);
+    res.status(500).json({ message: "Failed to update media" });
+  }
+});
+
+router.delete("/admin/media/:id", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const { id } = req.params;
+    
+    const existingMedia = await storage.getMediaById(id);
+    if (!existingMedia) {
+      return res.status(404).json({ message: "Media not found" });
+    }
+    
+    await storage.deleteMedia(id);
+    res.json({ message: "Media deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting media:", error);
+    res.status(500).json({ message: "Failed to delete media" });
+  }
+});
+
+router.patch("/admin/media/:id/status", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    
+    if (!["pending", "approved", "rejected"].includes(status)) {
+      return res.status(400).json({ message: "Invalid status" });
+    }
+    
+    const existingMedia = await storage.getMediaById(id);
+    if (!existingMedia) {
+      return res.status(404).json({ message: "Media not found" });
+    }
+    
+    const updatedMedia = await storage.updateMedia(id, { status });
+    res.json({ message: `Media ${status} successfully`, media: updatedMedia });
+  } catch (error) {
+    console.error("Error updating media status:", error);
+    res.status(500).json({ message: "Failed to update media status" });
+  }
+});
+
+router.patch("/admin/media/:id/featured", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const { id } = req.params;
+    const { isFeatured } = req.body;
+    
+    const existingMedia = await storage.getMediaById(id);
+    if (!existingMedia) {
+      return res.status(404).json({ message: "Media not found" });
+    }
+    
+    const updatedMedia = await storage.updateMedia(id, { isFeatured });
+    res.json({ 
+      message: isFeatured ? "Media added to featured" : "Media removed from featured", 
+      media: updatedMedia 
+    });
+  } catch (error) {
+    console.error("Error updating featured status:", error);
+    res.status(500).json({ message: "Failed to update featured status" });
+  }
+});
+
+router.get("/admin/media/featured", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const allMedia = await storage.getAllMedia();
+    const featuredMedia = allMedia
+      .filter(m => m.isFeatured && m.status === "approved")
+      .sort((a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime());
+    
+    res.json(featuredMedia);
+  } catch (error) {
+    console.error("Error fetching featured media:", error);
+    res.status(500).json({ message: "Failed to fetch featured media" });
+  }
+});
+
 export function registerAdminRoutes(app: Express) {
   app.use("/api", router);
 }

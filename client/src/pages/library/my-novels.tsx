@@ -70,6 +70,9 @@ interface AuthorNovel {
   visibility: string;
   isAdult: boolean;
   language: string;
+  price?: string | null;
+  isFree?: boolean;
+  currency?: string;
   wordCount: number;
   viewsCount: number;
   likesCount: number;
@@ -136,6 +139,9 @@ export default function MyNovelsPage() {
       visibility: "public",
       isAdult: false,
       language: "English",
+      price: null,
+      isFree: true,
+      currency: "NGN",
     },
   });
 
@@ -150,6 +156,9 @@ export default function MyNovelsPage() {
       visibility: "public",
       isAdult: false,
       language: "English",
+      price: null,
+      isFree: true,
+      currency: "NGN",
     },
   });
 
@@ -242,6 +251,9 @@ export default function MyNovelsPage() {
       visibility: novel.visibility as "public" | "private" | "followers_only",
       isAdult: novel.isAdult,
       language: novel.language,
+      price: novel.price || null,
+      isFree: novel.isFree !== false,
+      currency: novel.currency || "NGN",
     });
   };
 
@@ -446,6 +458,75 @@ export default function MyNovelsPage() {
                     </FormItem>
                   )}
                 />
+                <FormField
+                  control={createForm.control}
+                  name="isFree"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                      <div className="space-y-0.5">
+                        <FormLabel>Free Novel</FormLabel>
+                        <FormDescription>
+                          Toggle off to set a price for your novel
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          data-testid="switch-novel-free"
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                {!createForm.watch("isFree") && (
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={createForm.control}
+                      name="price"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Price</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              step="0.01" 
+                              min="0" 
+                              placeholder="0.00" 
+                              {...field}
+                              value={field.value || ""}
+                              data-testid="input-novel-price"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={createForm.control}
+                      name="currency"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Currency</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value || "NGN"}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-novel-currency">
+                                <SelectValue placeholder="Select currency" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="NGN">NGN (Naira)</SelectItem>
+                              <SelectItem value="USD">USD (Dollar)</SelectItem>
+                              <SelectItem value="EUR">EUR (Euro)</SelectItem>
+                              <SelectItem value="GBP">GBP (Pound)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                )}
                 <DialogFooter>
                   <Button type="button" variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
                     Cancel
@@ -733,6 +814,75 @@ export default function MyNovelsPage() {
                   </FormItem>
                 )}
               />
+              <FormField
+                control={editForm.control}
+                name="isFree"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                    <div className="space-y-0.5">
+                      <FormLabel>Free Novel</FormLabel>
+                      <FormDescription>
+                        Toggle off to set a price for your novel
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        data-testid="switch-edit-free"
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              {!editForm.watch("isFree") && (
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={editForm.control}
+                    name="price"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Price</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            step="0.01" 
+                            min="0" 
+                            placeholder="0.00" 
+                            {...field}
+                            value={field.value || ""}
+                            data-testid="input-edit-price"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={editForm.control}
+                    name="currency"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Currency</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value || "NGN"}>
+                          <FormControl>
+                            <SelectTrigger data-testid="select-edit-currency">
+                              <SelectValue placeholder="Select currency" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="NGN">NGN (Naira)</SelectItem>
+                            <SelectItem value="USD">USD (Dollar)</SelectItem>
+                            <SelectItem value="EUR">EUR (Euro)</SelectItem>
+                            <SelectItem value="GBP">GBP (Pound)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setEditingNovel(null)}>
                   Cancel

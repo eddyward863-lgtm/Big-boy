@@ -135,7 +135,7 @@ export function DataPurchaseSection({ walletBalance }: DataPurchaseSectionProps)
                 <div className="text-destructive text-sm flex items-center gap-2">
                   Insufficient wallet balance
                   <Link href="/wallet">
-                    <Button variant="link" size="sm" className="p-0 h-auto">
+                    <Button variant="ghost" size="sm" className="p-0 h-auto">
                       Fund Wallet
                     </Button>
                   </Link>

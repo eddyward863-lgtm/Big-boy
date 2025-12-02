@@ -14,12 +14,26 @@ export type PostWithAuthor = SocialPost & {
   sharesCount?: number;
 };
 
+export interface PrivacySettings {
+  hideProfileViews: boolean;
+  hideFollowersCount: boolean;
+  hideLikesCount: boolean;
+  privateFollowList: boolean;
+}
+
 export interface FollowStats {
   followerCount: number;
   followingCount: number;
   isFollowing: boolean;
   likesReceivedCount: number;
   profileViewsCount: number;
+  isOwnProfile?: boolean;
+  privacySettings?: PrivacySettings;
+}
+
+export interface PrivateListResponse {
+  isPrivate: boolean;
+  message: string;
 }
 
 export type ProfileUser = User;

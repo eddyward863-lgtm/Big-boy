@@ -357,9 +357,24 @@ router.delete("/users/:id/follow", isAuthenticated, async (req: any, res) => {
   }
 });
 
-router.get("/users/:id/followers", async (req, res) => {
+router.get("/users/:id/followers", async (req: any, res) => {
   try {
-    const followersData = await storage.getFollowers(req.params.id);
+    const currentUserId = getUserId(req);
+    const targetUserId = req.params.id;
+    const isOwnProfile = currentUserId === targetUserId;
+    
+    // Check privacy settings for non-owners
+    if (!isOwnProfile) {
+      const targetUserSettings = await storage.getOrCreateUserSettings(targetUserId);
+      if (targetUserSettings.privateFollowList) {
+        return res.json({ 
+          isPrivate: true, 
+          message: "This user has made their followers list private" 
+        });
+      }
+    }
+    
+    const followersData = await storage.getFollowers(targetUserId);
     const users = followersData.map(f => f.follower).filter(Boolean);
     res.json(users);
   } catch (error) {
@@ -368,9 +383,24 @@ router.get("/users/:id/followers", async (req, res) => {
   }
 });
 
-router.get("/users/:id/following", async (req, res) => {
+router.get("/users/:id/following", async (req: any, res) => {
   try {
-    const followingData = await storage.getFollowing(req.params.id);
+    const currentUserId = getUserId(req);
+    const targetUserId = req.params.id;
+    const isOwnProfile = currentUserId === targetUserId;
+    
+    // Check privacy settings for non-owners
+    if (!isOwnProfile) {
+      const targetUserSettings = await storage.getOrCreateUserSettings(targetUserId);
+      if (targetUserSettings.privateFollowList) {
+        return res.json({ 
+          isPrivate: true, 
+          message: "This user has made their following list private" 
+        });
+      }
+    }
+    
+    const followingData = await storage.getFollowing(targetUserId);
     const users = followingData.map(f => f.following).filter(Boolean);
     res.json(users);
   } catch (error) {
@@ -382,20 +412,40 @@ router.get("/users/:id/following", async (req, res) => {
 router.get("/users/:id/follow-stats", async (req: any, res) => {
   try {
     const userId = getUserId(req);
-    const [followerCount, followingCount, isFollowing, profileStats] = await Promise.all([
-      storage.getFollowerCount(req.params.id),
-      storage.getFollowingCount(req.params.id),
-      userId ? storage.isFollowing(userId, req.params.id) : Promise.resolve(false),
-      storage.getProfileStats(req.params.id),
+    const targetUserId = req.params.id;
+    const isOwnProfile = userId === targetUserId;
+    
+    const [followerCount, followingCount, isFollowing, profileStats, targetUserSettings] = await Promise.all([
+      storage.getFollowerCount(targetUserId),
+      storage.getFollowingCount(targetUserId),
+      userId ? storage.isFollowing(userId, targetUserId) : Promise.resolve(false),
+      storage.getProfileStats(targetUserId),
+      storage.getOrCreateUserSettings(targetUserId),
     ]);
 
-    res.json({
+    // Prepare response with privacy filtering for non-owners
+    const response: any = {
       followerCount,
       followingCount,
       isFollowing,
       likesReceivedCount: profileStats.likesReceivedCount,
       profileViewsCount: profileStats.profileViewsCount,
-    });
+    };
+    
+    // Include privacy settings so the client can handle display logic
+    if (!isOwnProfile) {
+      response.privacySettings = {
+        hideProfileViews: targetUserSettings.hideProfileViews || false,
+        hideFollowersCount: targetUserSettings.hideFollowersCount || false,
+        hideLikesCount: targetUserSettings.hideLikesCount || false,
+        privateFollowList: targetUserSettings.privateFollowList || false,
+      };
+    }
+    
+    // For own profile, always include full stats
+    response.isOwnProfile = isOwnProfile;
+
+    res.json(response);
   } catch (error) {
     console.error("Error fetching follow stats:", error);
     res.status(500).json({ message: "Failed to fetch follow stats" });

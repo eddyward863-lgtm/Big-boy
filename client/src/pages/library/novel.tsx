@@ -234,13 +234,22 @@ export default function NovelDetailPage() {
           </div>
 
           <div className="flex-1">
-            <div className="flex items-center gap-2 mb-2">
-              <Badge className={statusColors[novel.status]} size="sm">
+            <div className="flex items-center gap-2 mb-2 flex-wrap">
+              <Badge className={statusColors[novel.status]}>
                 {novel.status}
               </Badge>
               {novel.isAdult && (
-                <Badge variant="destructive" size="sm">18+</Badge>
+                <Badge variant="destructive">18+</Badge>
               )}
+              {novel.isFree ? (
+                <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  Free
+                </Badge>
+              ) : novel.price ? (
+                <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                  {novel.currency || "NGN"} {parseFloat(novel.price).toLocaleString()}
+                </Badge>
+              ) : null}
             </div>
 
             <h1 className="text-2xl font-bold mb-2" data-testid="text-novel-title">

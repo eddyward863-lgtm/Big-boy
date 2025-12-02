@@ -29,31 +29,45 @@ import { useToast } from "@/hooks/use-toast";
 
 const GIFT_CATEGORIES = [
   { id: "all", label: "All", icon: Gift },
+  { id: "appreciation", label: "Thanks", icon: HandHeart },
   { id: "love", label: "Love", icon: Heart },
-  { id: "celebration", label: "Celebration", icon: PartyPopper },
-  { id: "support", label: "Support", icon: HandHeart },
-  { id: "fun", label: "Fun", icon: Sparkles },
-  { id: "premium", label: "Premium", icon: Crown },
+  { id: "celebration", label: "Celebrate", icon: PartyPopper },
+  { id: "motivation", label: "Motivation", icon: Sparkles },
+  { id: "luxury", label: "Luxury", icon: Crown },
 ];
 
 const getCategoryIcon = (category: string) => {
   switch (category) {
+    case "appreciation": return <HandHeart className="h-3 w-3" />;
     case "love": return <Heart className="h-3 w-3" />;
     case "celebration": return <PartyPopper className="h-3 w-3" />;
-    case "support": return <HandHeart className="h-3 w-3" />;
-    case "fun": return <Sparkles className="h-3 w-3" />;
-    case "premium": return <Crown className="h-3 w-3" />;
+    case "motivation": return <Sparkles className="h-3 w-3" />;
+    case "luxury": return <Crown className="h-3 w-3" />;
+    case "nature": return <Sparkles className="h-3 w-3" />;
+    case "food": return <Gift className="h-3 w-3" />;
+    case "gaming": return <Sparkles className="h-3 w-3" />;
+    case "music": return <Sparkles className="h-3 w-3" />;
+    case "spiritual": return <Crown className="h-3 w-3" />;
+    case "nigerian_culture": return <HandHeart className="h-3 w-3" />;
+    case "academic": return <Gift className="h-3 w-3" />;
     default: return <Gift className="h-3 w-3" />;
   }
 };
 
 const getCategoryColor = (category: string) => {
   switch (category) {
+    case "appreciation": return "bg-blue-500/10 text-blue-500";
     case "love": return "bg-pink-500/10 text-pink-500";
     case "celebration": return "bg-amber-500/10 text-amber-500";
-    case "support": return "bg-blue-500/10 text-blue-500";
-    case "fun": return "bg-green-500/10 text-green-500";
-    case "premium": return "bg-purple-500/10 text-purple-500";
+    case "motivation": return "bg-green-500/10 text-green-500";
+    case "luxury": return "bg-purple-500/10 text-purple-500";
+    case "nature": return "bg-emerald-500/10 text-emerald-500";
+    case "food": return "bg-orange-500/10 text-orange-500";
+    case "gaming": return "bg-indigo-500/10 text-indigo-500";
+    case "music": return "bg-violet-500/10 text-violet-500";
+    case "spiritual": return "bg-yellow-500/10 text-yellow-600";
+    case "nigerian_culture": return "bg-green-600/10 text-green-600";
+    case "academic": return "bg-cyan-500/10 text-cyan-600";
     default: return "bg-muted text-muted-foreground";
   }
 };

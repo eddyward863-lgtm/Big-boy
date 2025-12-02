@@ -19,6 +19,9 @@ import { BackToTop } from "@/components/layout/BackToTop";
 import { EmailVerificationBanner } from "@/components/shared/EmailVerificationBanner";
 import { CompareFloatingButton } from "@/components/features/CompareFloatingButton";
 import { MobileKeyboardContext, useMobileKeyboardProvider } from "@/hooks/useMobileKeyboard";
+import { PageSkeleton, AuthLoadingSkeleton } from "@/components/shared/PageSkeleton";
+import { ConnectionStatus } from "@/components/shared/ConnectionStatus";
+import { AnimatePresence, motion } from "framer-motion";
 
 // Redirect component for backwards compatibility
 function RedirectToVtuTab({ tab }: { tab: string }) {
@@ -79,14 +82,28 @@ const FlashSalesPage = lazy(() => import("@/pages/flash-sales"));
 const GiftCardsPage = lazy(() => import("@/pages/gift-cards"));
 const CataloguePage = lazy(() => import("@/pages/catalogue"));
 
+const pageTransitionVariants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1 },
+  exit: { opacity: 0 },
+};
+
+const pageTransitionSettings = {
+  initial: "initial",
+  animate: "animate",
+  exit: "exit",
+  variants: pageTransitionVariants,
+  transition: { duration: 0.15, ease: "easeInOut" },
+};
+
 function PageLoadingSpinner() {
   return (
-    <div className="flex h-screen w-full items-center justify-center bg-background">
-      <div className="text-center">
-        <div className="inline-block h-10 w-10 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
-        <p className="mt-4 text-sm text-muted-foreground">Loading...</p>
-      </div>
-    </div>
+    <motion.div 
+      className="min-h-screen w-full bg-background"
+      {...pageTransitionSettings}
+    >
+      <PageSkeleton />
+    </motion.div>
   );
 }
 
@@ -105,15 +122,15 @@ function Router() {
   const isPublicCatalogueRoute = location.startsWith('/catalogue/');
   const isPublicRoute = isPublicSecretRoute || isPublicSendRoute || isVerifyEmailRoute || isResetPasswordRoute || isPublicStoreRoute || isPublicLibraryRoute || isPublicProductRoute || isPublicCatalogueRoute;
 
-  // Show loading spinner while checking authentication (but not for public routes)
+  // Show skeleton loading while checking authentication (but not for public routes)
   if (isLoading && !isPublicRoute) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <div className="text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
-          <p className="mt-4 text-muted-foreground">Loading...</p>
-        </div>
-      </div>
+      <motion.div
+        key="auth-loading"
+        {...pageTransitionSettings}
+      >
+        <AuthLoadingSkeleton />
+      </motion.div>
     );
   }
 
@@ -313,8 +330,13 @@ function Router() {
             <EmailVerificationBanner />
           </div>
         )}
-        <Suspense fallback={<PageLoadingSpinner />}>
-          <Switch>
+        <AnimatePresence mode="wait">
+          <Suspense fallback={<PageLoadingSpinner />}>
+            <motion.div
+              key={location}
+              {...pageTransitionSettings}
+            >
+              <Switch>
             <Route path="/" component={() => (
               <ErrorBoundary>
                 <Home />
@@ -539,8 +561,10 @@ function Router() {
                 <NotFound />
               </ErrorBoundary>
             )} />
-          </Switch>
-        </Suspense>
+              </Switch>
+            </motion.div>
+          </Suspense>
+        </AnimatePresence>
       </main>
       <BottomNav />
     </>

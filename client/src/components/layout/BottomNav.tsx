@@ -89,6 +89,7 @@ export function BottomNav() {
   return (
     <nav
       className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background lg:hidden"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       data-testid="bottom-nav"
     >
       <div className="grid h-16 grid-cols-5">
