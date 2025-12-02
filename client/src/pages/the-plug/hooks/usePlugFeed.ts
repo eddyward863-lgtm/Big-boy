@@ -89,6 +89,8 @@ export function usePlugFeed() {
     queryKey: hashtagFilter 
       ? ["/api/feed", { type: activeTab, hashtag: hashtagFilter }]
       : ["/api/feed", { type: activeTab }],
+    refetchInterval: 30000,
+    staleTime: 15000,
   });
 
   const clearHashtagFilter = useCallback(() => {

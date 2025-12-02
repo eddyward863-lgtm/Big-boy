@@ -44,7 +44,10 @@ import {
   X,
   Check,
   AlertCircle,
+  Palmtree,
 } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { Link, useLocation } from "wouter";
 import type { Product } from "@shared/schema";
 import {
@@ -699,6 +702,30 @@ export default function SellerDashboard() {
   const { user, isLoading: authLoading, isSeller } = useAuth();
   const { toast } = useToast();
   const [salesPeriod, setSalesPeriod] = useState("7");
+  const [vacationMode, setVacationMode] = useState(false);
+
+  const vacationModeMutation = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      return await apiRequest("PATCH", "/api/seller/vacation-mode", { enabled });
+    },
+    onSuccess: (_, enabled) => {
+      setVacationMode(enabled);
+      queryClient.invalidateQueries({ queryKey: ["/api/products/my-listings"] });
+      toast({
+        title: enabled ? "Vacation Mode Enabled" : "Vacation Mode Disabled",
+        description: enabled 
+          ? "Your products are now hidden from buyers. Enjoy your break!" 
+          : "Your products are now visible to buyers again.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update vacation mode",
+        variant: "destructive",
+      });
+    },
+  });
 
   useEffect(() => {
     if (!authLoading && !isSeller) {
@@ -785,7 +812,18 @@ export default function SellerDashboard() {
             Welcome back, {user.firstName}! Here&apos;s how your store is performing.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-md border bg-card">
+            <Palmtree className={`h-4 w-4 ${vacationMode ? 'text-amber-500' : 'text-muted-foreground'}`} />
+            <Label htmlFor="vacation-mode" className="text-sm cursor-pointer">Vacation</Label>
+            <Switch
+              id="vacation-mode"
+              checked={vacationMode}
+              onCheckedChange={(checked) => vacationModeMutation.mutate(checked)}
+              disabled={vacationModeMutation.isPending}
+              data-testid="switch-vacation-mode"
+            />
+          </div>
           <BulkUploadDialog />
           <Button variant="outline" asChild data-testid="button-view-products">
             <Link href="/products">
@@ -801,6 +839,24 @@ export default function SellerDashboard() {
           </Button>
         </div>
       </div>
+
+      {vacationMode && (
+        <Card className="border-amber-500/50 bg-amber-50/50 dark:bg-amber-900/10">
+          <CardContent className="py-4">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
+                <Palmtree className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-medium text-amber-800 dark:text-amber-200">Vacation Mode Active</h3>
+                <p className="text-sm text-amber-600 dark:text-amber-400">
+                  Your products are temporarily hidden from buyers. Toggle off when you're back!
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {statsLoading ? (
         <StatsSkeleton />

@@ -1,5 +1,6 @@
-import { useRef } from "react";
-import { Camera, Eye, BadgeCheck, AtSign, MapPin, Calendar } from "lucide-react";
+import { useRef, useState } from "react";
+import { Camera, Eye, BadgeCheck, AtSign, MapPin, Calendar, Share2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { SiInstagram } from "react-icons/si";
@@ -9,6 +10,47 @@ import { ProfileStats } from "./ProfileStats";
 import { LocationBadge } from "@/components/features/LocationBadge";
 import type { ProfileUser, FollowStats, StoryWithAuthor } from "../types";
 import { formatJoinDate, isEKSUPlugAccount, getFullName, getUserInitials } from "../utils";
+import { Button } from "@/components/ui/button";
+
+function ShareProfileButton({ username, fullName }: { username: string; fullName: string }) {
+  const { toast } = useToast();
+  
+  const handleShare = async () => {
+    const profileUrl = `${window.location.origin}/profile/${username}`;
+    const shareData = {
+      title: `${fullName} on EKSU Marketplace`,
+      text: `Check out ${fullName}'s profile on EKSU Marketplace`,
+      url: profileUrl,
+    };
+    
+    if (navigator.share && navigator.canShare(shareData)) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          await navigator.clipboard.writeText(profileUrl);
+          toast({ title: "Profile link copied!" });
+        }
+      }
+    } else {
+      await navigator.clipboard.writeText(profileUrl);
+      toast({ title: "Profile link copied!" });
+    }
+  };
+
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={handleShare}
+      className="h-7 px-2 text-muted-foreground"
+      data-testid="button-share-profile"
+    >
+      <Share2 className="h-4 w-4 mr-1" />
+      Share
+    </Button>
+  );
+}
 
 interface ProfileHeaderProps {
   user: ProfileUser;
@@ -234,6 +276,8 @@ export function ProfileHeader({
                 Joined {formatJoinDate(user.createdAt)}
               </span>
             )}
+            
+            <ShareProfileButton username={user.username || user.id} fullName={fullName} />
           </div>
           
           <ProfileStats followStats={followStats} userId={user.id} shouldHide={shouldHideFollowStats} />
