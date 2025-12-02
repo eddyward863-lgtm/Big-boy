@@ -38,12 +38,33 @@ export function FlashSalesSection({
   });
 
   const [expiredIds, setExpiredIds] = useState<Set<string>>(new Set());
+  const [lastRefetchTime, setLastRefetchTime] = useState<number>(Date.now());
 
   const handleExpire = useCallback((saleId: string) => {
-    setExpiredIds((prev) => new Set(prev).add(saleId));
-  }, []);
+    const now = Date.now();
+    const sale = flashSales.find(s => s.id === saleId);
+    if (sale) {
+      const endTime = new Date(sale.endTime).getTime();
+      const bufferMs = 5000;
+      if (now >= endTime - bufferMs) {
+        setExpiredIds((prev) => new Set(prev).add(saleId));
+      }
+    }
+  }, [flashSales]);
 
-  const activeSales = flashSales.filter((sale) => !expiredIds.has(sale.id));
+  const handleRefresh = useCallback(() => {
+    setExpiredIds(new Set());
+    setLastRefetchTime(Date.now());
+    refetch();
+  }, [refetch]);
+
+  const activeSales = flashSales.filter((sale) => {
+    if (expiredIds.has(sale.id)) return false;
+    const now = Date.now();
+    const endTime = new Date(sale.endTime).getTime();
+    const startTime = new Date(sale.startTime).getTime();
+    return endTime > now && startTime <= now;
+  });
   const nearestEndTime = activeSales.length > 0 ? activeSales[0].endTime : null;
 
   if (isLoading) {
@@ -82,7 +103,43 @@ export function FlashSalesSection({
   }
 
   if (activeSales.length === 0) {
-    return null;
+    return (
+      <section className={`py-6 ${className}`} data-testid="flash-sales-empty">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center h-8 w-8 rounded-md bg-red-500/10">
+              <Zap className="h-5 w-5 text-red-500" />
+            </div>
+            <h2 className="text-xl font-bold" data-testid="text-flash-sales-title">{title}</h2>
+          </div>
+          <Button variant="ghost" size="sm" className="gap-1" onClick={handleRefresh} data-testid="button-refresh-flash">
+            <RefreshCw className="h-4 w-4" />
+            Refresh
+          </Button>
+        </div>
+        <Card className="border-dashed">
+          <CardContent className="flex flex-col items-center justify-center py-12 gap-4">
+            <div className="flex items-center justify-center h-16 w-16 rounded-full bg-muted">
+              <Clock className="h-8 w-8 text-muted-foreground" />
+            </div>
+            <div className="text-center">
+              <h3 className="font-semibold text-lg mb-1" data-testid="text-no-flash-title">No Active Flash Sales</h3>
+              <p className="text-muted-foreground text-sm max-w-md">
+                Flash sales are time-limited deals. Check back soon for amazing discounts on popular items!
+              </p>
+            </div>
+            {showViewAll && (
+              <Link href="/flash-sales">
+                <Button variant="outline" size="sm" className="gap-1" data-testid="button-view-upcoming">
+                  View Upcoming Sales
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+    );
   }
 
   return (
@@ -192,7 +249,7 @@ interface FeaturedFlashSalesProps {
 }
 
 export function FeaturedFlashSales({ className = "" }: FeaturedFlashSalesProps) {
-  const { flashSales, isLoading, isError } = useFlashSales({
+  const { flashSales, isLoading, isError, refetch } = useFlashSales({
     activeOnly: true,
     limit: 6,
     sortBy: "endingSoon",
@@ -201,10 +258,29 @@ export function FeaturedFlashSales({ className = "" }: FeaturedFlashSalesProps) 
   const [expiredIds, setExpiredIds] = useState<Set<string>>(new Set());
 
   const handleExpire = useCallback((saleId: string) => {
-    setExpiredIds((prev) => new Set(prev).add(saleId));
-  }, []);
+    const now = Date.now();
+    const sale = flashSales.find(s => s.id === saleId);
+    if (sale) {
+      const endTime = new Date(sale.endTime).getTime();
+      const bufferMs = 5000;
+      if (now >= endTime - bufferMs) {
+        setExpiredIds((prev) => new Set(prev).add(saleId));
+      }
+    }
+  }, [flashSales]);
 
-  const activeSales = flashSales.filter((sale) => !expiredIds.has(sale.id));
+  const handleRefresh = useCallback(() => {
+    setExpiredIds(new Set());
+    refetch();
+  }, [refetch]);
+
+  const activeSales = flashSales.filter((sale) => {
+    if (expiredIds.has(sale.id)) return false;
+    const now = Date.now();
+    const endTime = new Date(sale.endTime).getTime();
+    const startTime = new Date(sale.startTime).getTime();
+    return endTime > now && startTime <= now;
+  });
 
   if (isLoading) {
     return (
@@ -226,8 +302,48 @@ export function FeaturedFlashSales({ className = "" }: FeaturedFlashSalesProps) 
     );
   }
 
-  if (isError || activeSales.length === 0) {
-    return null;
+  if (isError) {
+    return (
+      <Card className={`overflow-hidden ${className}`} data-testid="featured-flash-error">
+        <CardHeader className="bg-gradient-to-r from-red-500 to-orange-500 text-white py-3 px-4">
+          <div className="flex items-center gap-2">
+            <Zap className="h-5 w-5" />
+            <CardTitle className="text-lg">Flash Sales</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="py-8 text-center">
+          <p className="text-muted-foreground mb-4">Unable to load flash sales</p>
+          <Button variant="outline" size="sm" onClick={handleRefresh} className="gap-1">
+            <RefreshCw className="h-4 w-4" />
+            Try Again
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (activeSales.length === 0) {
+    return (
+      <Card className={`overflow-hidden ${className}`} data-testid="featured-flash-empty">
+        <CardHeader className="bg-gradient-to-r from-red-500 to-orange-500 text-white py-3 px-4">
+          <div className="flex items-center gap-2">
+            <Zap className="h-5 w-5" />
+            <CardTitle className="text-lg">Flash Sales</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="py-8 text-center">
+          <Clock className="h-10 w-10 mx-auto mb-3 text-muted-foreground" />
+          <p className="font-medium mb-1">No Active Flash Sales</p>
+          <p className="text-sm text-muted-foreground mb-4">Check back soon for amazing deals!</p>
+          <Link href="/flash-sales">
+            <Button variant="outline" size="sm" className="gap-1">
+              View Upcoming Sales
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+          </Link>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (

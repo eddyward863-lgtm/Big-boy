@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Wifi, WifiOff, Server, Activity, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/collapsible";
 import { useHealthCheck, type HealthStatus } from "@/hooks/useHealthCheck";
 import { cn } from "@/lib/utils";
+
+const INITIAL_DELAY_MS = 5000;
 
 interface ConnectionStatusProps {
   variant?: "compact" | "detailed" | "indicator";
@@ -64,26 +66,35 @@ function CompactStatus({
   onReconnect: () => void;
   showReconnectButton?: boolean;
 }) {
+  const [initialDelayPassed, setInitialDelayPassed] = useState(false);
+  
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setInitialDelayPassed(true);
+    }, INITIAL_DELAY_MS);
+    
+    return () => clearTimeout(timer);
+  }, []);
+
   const overallStatus = getOverallStatus(status);
   const isHealthy = status.isOnline && 
     status.serverHealthState === "healthy" && 
     status.webSocketState === "connected";
   
-  // Hide completely when healthy - only show when there's actually an issue
   const isConnecting = status.serverHealthState === "checking" || status.webSocketState === "connecting";
   
-  // Don't show anything when healthy or just connecting briefly
   if (isHealthy) {
     return null;
   }
   
-  // Only show connecting status if it's been connecting for a while (handled by parent)
-  // For brief connection states, don't show anything
+  if (!initialDelayPassed) {
+    return null;
+  }
+  
   if (isConnecting && status.reconnectAttempts === 0) {
     return null;
   }
 
-  // Only show status for actual issues
   if (!status.isOnline || status.serverHealthState === "unhealthy" || status.webSocketState === "error") {
     return (
       <div className="flex items-center gap-2">

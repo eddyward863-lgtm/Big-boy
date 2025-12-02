@@ -58,17 +58,12 @@ function isDismissedRecently(): boolean {
 export function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [isInstalled, setIsInstalled] = useState(() => isPWAInstalled());
   const promptHandledRef = useRef(false);
 
   useEffect(() => {
     if (isPWAInstalled()) {
       setIsInstalled(true);
-      return;
-    }
-
-    if (isDismissedRecently()) {
-      return;
     }
 
     const handleBeforeInstallPrompt = (e: Event) => {
@@ -119,12 +114,14 @@ export function PWAInstallPrompt() {
     const standaloneQuery = window.matchMedia('(display-mode: standalone)');
     const fullscreenQuery = window.matchMedia('(display-mode: fullscreen)');
     const minimalUiQuery = window.matchMedia('(display-mode: minimal-ui)');
+    const windowControlsQuery = window.matchMedia('(display-mode: window-controls-overlay)');
 
     standaloneQuery.addEventListener('change', handleDisplayModeChange);
     fullscreenQuery.addEventListener('change', handleDisplayModeChange);
     minimalUiQuery.addEventListener('change', handleDisplayModeChange);
+    windowControlsQuery.addEventListener('change', handleDisplayModeChange);
 
-    if (standaloneQuery.matches || fullscreenQuery.matches || minimalUiQuery.matches) {
+    if (standaloneQuery.matches || fullscreenQuery.matches || minimalUiQuery.matches || windowControlsQuery.matches) {
       localStorage.setItem(PWA_INSTALLED_KEY, 'true');
       setIsInstalled(true);
     }
@@ -133,6 +130,7 @@ export function PWAInstallPrompt() {
       standaloneQuery.removeEventListener('change', handleDisplayModeChange);
       fullscreenQuery.removeEventListener('change', handleDisplayModeChange);
       minimalUiQuery.removeEventListener('change', handleDisplayModeChange);
+      windowControlsQuery.removeEventListener('change', handleDisplayModeChange);
     };
   }, []);
 

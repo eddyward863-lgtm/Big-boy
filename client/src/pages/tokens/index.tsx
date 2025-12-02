@@ -77,16 +77,18 @@ export default function TokensPage() {
       <TokenBalanceCard wallet={wallet} />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <Card className="hover-elevate cursor-pointer border-primary/20" data-testid="quick-action-games">
-          <Link href="/games">
-            <CardContent className="pt-5 pb-4 text-center">
-              <div className="inline-flex items-center justify-center p-2 rounded-full bg-primary/10 mb-2">
-                <Gamepad2 className="h-5 w-5 text-primary" />
-              </div>
-              <p className="font-medium text-sm">Play Games</p>
-              <p className="text-xs text-muted-foreground">Stake & win</p>
-            </CardContent>
-          </Link>
+        <Card 
+          className="hover-elevate cursor-pointer border-green-500/20" 
+          data-testid="quick-action-buy"
+          onClick={() => setActiveTab("buy")}
+        >
+          <CardContent className="pt-5 pb-4 text-center">
+            <div className="inline-flex items-center justify-center p-2 rounded-full bg-green-500/10 mb-2">
+              <Plus className="h-5 w-5 text-green-500" />
+            </div>
+            <p className="font-medium text-sm">Buy Tokens</p>
+            <p className="text-xs text-muted-foreground">Add more</p>
+          </CardContent>
         </Card>
         <Card 
           className="hover-elevate cursor-pointer border-pink-500/20" 

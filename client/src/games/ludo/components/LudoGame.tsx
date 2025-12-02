@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Volume2, VolumeX, History, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -149,6 +149,12 @@ export function LudoGame(props: LudoGameProps) {
 
   const [showVS, setShowVS] = useState(false);
   const [showWinScreen, setShowWinScreen] = useState(false);
+
+  useEffect(() => {
+    if (gameOver && winner) {
+      setShowWinScreen(true);
+    }
+  }, [gameOver, winner]);
 
   const handleStartGame = useCallback(() => {
     setShowVS(true);
@@ -355,25 +361,6 @@ export function LudoGame(props: LudoGameProps) {
           isOpen={historyOpen}
           onToggle={toggleHistory}
         />
-
-        {gameOver && winner && !showWinScreen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="p-4"
-          >
-            <Button 
-              onClick={handleGameEnd}
-              className="w-full min-h-[48px]"
-              style={{
-                background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
-              }}
-              data-testid="button-show-results"
-            >
-              View Results
-            </Button>
-          </motion.div>
-        )}
       </div>
 
       <AnimatePresence>
