@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Megaphone, Sparkles, AlertTriangle, Pin, Trash2, Edit, Plus } from "lucide-react";
+import { Megaphone, Sparkles, AlertTriangle, Pin, Trash2, Edit, Plus, Info, CheckCircle2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import type { Announcement } from "@shared/schema";
 
@@ -13,6 +13,12 @@ interface AnnouncementListProps {
   onCreateNew: () => void;
   isDeletePending: boolean;
 }
+
+const typeConfig = {
+  info: { icon: Info, label: "Info", className: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30" },
+  warning: { icon: AlertTriangle, label: "Warning", className: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/30" },
+  success: { icon: CheckCircle2, label: "Success", className: "bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30" },
+};
 
 const categoryConfig = {
   update: { icon: Megaphone, className: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30" },
@@ -55,8 +61,10 @@ export function AnnouncementList({
   return (
     <div className="space-y-4">
       {announcements.map((announcement) => {
-        const config = categoryConfig[announcement.category as keyof typeof categoryConfig] || categoryConfig.update;
-        const CategoryIcon = config.icon;
+        const tConfig = typeConfig[(announcement.type as keyof typeof typeConfig) || "info"] || typeConfig.info;
+        const TypeIcon = tConfig.icon;
+        const cConfig = categoryConfig[announcement.category as keyof typeof categoryConfig] || categoryConfig.update;
+        const CategoryIcon = cConfig.icon;
         
         return (
           <div 
@@ -67,7 +75,11 @@ export function AnnouncementList({
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <Badge className={config.className} variant="outline">
+                  <Badge className={tConfig.className} variant="outline">
+                    <TypeIcon className="h-3 w-3 mr-1" />
+                    {tConfig.label}
+                  </Badge>
+                  <Badge className={cConfig.className} variant="outline">
                     <CategoryIcon className="h-3 w-3 mr-1" />
                     {announcement.category}
                   </Badge>

@@ -11,6 +11,7 @@ import type { AnnouncementFormData } from "../types";
 const defaultFormData: AnnouncementFormData = {
   title: "",
   content: "",
+  type: "info",
   category: "update",
   priority: "normal",
   isPinned: false,
@@ -34,11 +35,12 @@ export function AnnouncementsTab() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/announcements"] });
       queryClient.invalidateQueries({ queryKey: ["/api/announcements"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/announcements/active"] });
       setDialogOpen(false);
       setFormData(defaultFormData);
       toast({
         title: "Success",
-        description: "Announcement created successfully",
+        description: "Announcement created and broadcast to all users",
       });
     },
   });
@@ -50,6 +52,7 @@ export function AnnouncementsTab() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/announcements"] });
       queryClient.invalidateQueries({ queryKey: ["/api/announcements"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/announcements/active"] });
       setDialogOpen(false);
       setEditingAnnouncement(null);
       toast({
@@ -66,6 +69,7 @@ export function AnnouncementsTab() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/announcements"] });
       queryClient.invalidateQueries({ queryKey: ["/api/announcements"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/announcements/active"] });
       toast({
         title: "Success",
         description: "Announcement deleted successfully",
@@ -79,6 +83,7 @@ export function AnnouncementsTab() {
       setFormData({
         title: announcement.title,
         content: announcement.content,
+        type: (announcement.type || "info") as "info" | "warning" | "success",
         category: (announcement.category || "update") as "update" | "feature" | "alert",
         priority: (announcement.priority || "normal") as "low" | "normal" | "high",
         isPinned: announcement.isPinned || false,

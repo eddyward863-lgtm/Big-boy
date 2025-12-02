@@ -13,6 +13,7 @@ export interface KycVerificationWithUser extends KycVerification {
 export interface AnnouncementFormData {
   title: string;
   content: string;
+  type: "info" | "warning" | "success";
   category: "update" | "feature" | "alert";
   priority: "low" | "normal" | "high";
   isPinned: boolean;

@@ -14,6 +14,8 @@ import {
 import { users } from "@shared/schemas/auth/users.schema";
 import { createNovelRatingSchema, updateNovelRatingSchema, createNovelSchema } from "@shared/schemas/library";
 import type { SafeUser } from "@shared/schema";
+import { upload } from "../common";
+import { uploadToObjectStorage } from "../../object-storage";
 
 interface AuthRequest extends Request {
   user?: SafeUser;
@@ -743,10 +745,28 @@ export function registerLibraryRoutes(app: Express) {
     }
   });
 
-  app.post("/api/library/novels", isAuthenticated, async (req: AuthRequest, res: Response) => {
+  app.post("/api/library/novels", isAuthenticated, upload.single("cover"), async (req: AuthRequest, res: Response) => {
     try {
       const userId = req.user!.id;
-      const data = createNovelSchema.parse(req.body);
+      
+      let coverUrl: string | undefined;
+      
+      if (req.file) {
+        coverUrl = await uploadToObjectStorage(req.file, "novel-covers/");
+        if (!coverUrl) {
+          return res.status(400).json({ message: "Failed to upload cover image. Please try again." });
+        }
+      }
+      
+      const bodyData = {
+        ...req.body,
+        coverUrl: coverUrl || req.body.coverUrl,
+        genres: req.body.genres ? (typeof req.body.genres === 'string' ? JSON.parse(req.body.genres) : req.body.genres) : [],
+        isAdult: req.body.isAdult === 'true' || req.body.isAdult === true,
+        isFree: req.body.isFree === 'true' || req.body.isFree === true,
+      };
+      
+      const data = createNovelSchema.parse(bodyData);
 
       const existingSlug = await db
         .select({ id: novels.id })
@@ -767,17 +787,39 @@ export function registerLibraryRoutes(app: Express) {
     } catch (error: any) {
       console.error("Error creating novel:", error);
       if (error.name === "ZodError") {
+        const coverError = error.errors?.find((e: any) => e.path?.includes('coverUrl'));
+        if (coverError) {
+          return res.status(400).json({ message: "Cover image is required. Please upload a cover for your novel." });
+        }
         return res.status(400).json({ message: "Validation error", errors: error.errors });
       }
       res.status(500).json({ message: "Failed to create novel" });
     }
   });
 
-  app.put("/api/library/novels/:id", isAuthenticated, async (req: AuthRequest, res: Response) => {
+  app.put("/api/library/novels/:id", isAuthenticated, upload.single("cover"), async (req: AuthRequest, res: Response) => {
     try {
       const userId = req.user!.id;
       const { id } = req.params;
-      const data = createNovelSchema.partial().parse(req.body);
+      
+      let coverUrl: string | undefined;
+      
+      if (req.file) {
+        coverUrl = await uploadToObjectStorage(req.file, "novel-covers/");
+        if (!coverUrl) {
+          return res.status(400).json({ message: "Failed to upload cover image. Please try again." });
+        }
+      }
+      
+      const bodyData = {
+        ...req.body,
+        ...(coverUrl && { coverUrl }),
+        genres: req.body.genres ? (typeof req.body.genres === 'string' ? JSON.parse(req.body.genres) : req.body.genres) : undefined,
+        isAdult: req.body.isAdult !== undefined ? (req.body.isAdult === 'true' || req.body.isAdult === true) : undefined,
+        isFree: req.body.isFree !== undefined ? (req.body.isFree === 'true' || req.body.isFree === true) : undefined,
+      };
+      
+      const data = createNovelSchema.partial().parse(bodyData);
 
       const existingNovel = await db
         .select()

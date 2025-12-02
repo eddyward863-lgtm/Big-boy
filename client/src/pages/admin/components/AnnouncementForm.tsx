@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Megaphone, Sparkles, AlertTriangle, Pin, Plus } from "lucide-react";
+import { Megaphone, Sparkles, AlertTriangle, Pin, Plus, Info, CheckCircle2 } from "lucide-react";
 import type { Announcement } from "@shared/schema";
 import type { AnnouncementFormData } from "../types";
 
@@ -68,6 +68,39 @@ export function AnnouncementForm({
               className="min-h-32"
               data-testid="input-announcement-content"
             />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="type">Banner Type</Label>
+            <Select
+              value={formData.type}
+              onValueChange={(value: "info" | "warning" | "success") => 
+                onFormChange({ ...formData, type: value })
+              }
+            >
+              <SelectTrigger data-testid="select-announcement-type">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="info">
+                  <span className="flex items-center gap-2">
+                    <Info className="h-4 w-4 text-blue-500" />
+                    Info (Blue)
+                  </span>
+                </SelectItem>
+                <SelectItem value="warning">
+                  <span className="flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 text-yellow-500" />
+                    Warning (Yellow)
+                  </span>
+                </SelectItem>
+                <SelectItem value="success">
+                  <span className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-green-500" />
+                    Success (Green)
+                  </span>
+                </SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">

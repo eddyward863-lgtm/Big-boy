@@ -17,6 +17,7 @@ import { IOSInstallPrompt } from "@/components/features/PWAInstallPrompt";
 import { OfflineIndicator } from "@/components/layout/OfflineIndicator";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { EmailVerificationBanner } from "@/components/shared/EmailVerificationBanner";
+import { AnnouncementBanner } from "@/components/features/AnnouncementBanner";
 import { CompareFloatingButton } from "@/components/features/CompareFloatingButton";
 import { MobileKeyboardContext, useMobileKeyboardProvider } from "@/hooks/useMobileKeyboard";
 import { PageSkeleton, AuthLoadingSkeleton } from "@/components/shared/PageSkeleton";
@@ -323,6 +324,7 @@ function Router() {
   // Show authenticated app
   return (
     <>
+      <AnnouncementBanner />
       <Header />
       <main className="pb-16 lg:pb-0">
         {/* Show email verification banner for non-admin users who haven't verified */}

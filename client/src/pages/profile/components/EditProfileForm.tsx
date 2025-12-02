@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Settings, AtSign, Music, Clock, Calendar } from "lucide-react";
@@ -55,6 +56,12 @@ export function EditProfileForm({
     defaultValues,
   });
 
+  useEffect(() => {
+    if (isOpen) {
+      form.reset(defaultValues);
+    }
+  }, [isOpen, defaultValues, form]);
+
   const isUsernameDisabled = usernameCooldown?.isInCooldown ?? false;
 
   const formatLastChangeDate = (date: Date | null) => {
@@ -68,7 +75,10 @@ export function EditProfileForm({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent 
+        className="max-w-lg max-h-[90vh] overflow-y-auto"
+        data-testid="dialog-edit-profile"
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Settings className="h-5 w-5" />

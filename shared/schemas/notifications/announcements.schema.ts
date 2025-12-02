@@ -14,11 +14,13 @@ import { users } from '../auth/users.schema';
 
 export const announcementCategoryEnum = pgEnum("announcement_category", ["general", "update", "promotion", "maintenance", "policy"]);
 export const announcementPriorityEnum = pgEnum("announcement_priority", ["low", "normal", "high", "urgent"]);
+export const announcementTypeEnum = pgEnum("announcement_type", ["info", "warning", "success"]);
 
 export const announcements = pgTable("announcements", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: varchar("title", { length: 200 }).notNull(),
   content: text("content").notNull(),
+  type: announcementTypeEnum("type").default("info"),
   category: announcementCategoryEnum("category").default("general"),
   priority: announcementPriorityEnum("priority").default("normal"),
   imageUrl: text("image_url"),
@@ -35,6 +37,7 @@ export const announcements = pgTable("announcements", {
   index("idx_announcements_category").on(table.category),
   index("idx_announcements_active").on(table.isActive),
   index("idx_announcements_published").on(table.publishedAt),
+  index("idx_announcements_type").on(table.type),
 ]);
 
 export const announcementReads = pgTable("announcement_reads", {
@@ -56,12 +59,14 @@ export const insertAnnouncementSchema = createInsertSchema(announcements).omit({
 export const createAnnouncementSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters").max(200),
   content: z.string().min(10, "Content must be at least 10 characters"),
+  type: z.enum(["info", "warning", "success"]).optional().default("info"),
   category: z.enum(["general", "update", "promotion", "maintenance", "policy"]).optional(),
   priority: z.enum(["low", "normal", "high", "urgent"]).optional(),
   imageUrl: z.string().optional(),
   actionUrl: z.string().optional(),
   actionText: z.string().max(50).optional(),
   targetAudience: z.string().optional(),
+  isActive: z.boolean().optional().default(true),
   publishedAt: z.date().optional(),
   expiresAt: z.date().optional(),
 });

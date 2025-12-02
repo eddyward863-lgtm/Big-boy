@@ -717,6 +717,24 @@ export function registerMiscRoutes(app: Express) {
 
   // ==================== ANNOUNCEMENTS ====================
 
+  app.get("/api/announcements/active", async (req: any, res) => {
+    try {
+      const now = new Date();
+      const activeAnnouncements = await storage.getAnnouncements(false);
+      
+      const filteredAnnouncements = activeAnnouncements.filter(a => {
+        if (!a.isActive) return false;
+        if (a.expiresAt && new Date(a.expiresAt) < now) return false;
+        return true;
+      });
+
+      res.json(filteredAnnouncements);
+    } catch (error) {
+      console.error("Error fetching active announcements:", error);
+      res.status(500).json({ message: "Failed to fetch active announcements" });
+    }
+  });
+
   app.get("/api/announcements", async (req: any, res) => {
     try {
       const userId = getUserId(req);

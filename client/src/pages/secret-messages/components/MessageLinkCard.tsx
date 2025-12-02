@@ -21,7 +21,7 @@ export function MessageLinkCard({ link, onDelete, onToggle }: MessageLinkCardPro
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
   
-  const fullUrl = getFullUrl(link.slug);
+  const fullUrl = getFullUrl(link.linkCode);
 
   const handleCopy = async () => {
     const success = await copyToClipboard(fullUrl);
