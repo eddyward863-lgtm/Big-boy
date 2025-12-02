@@ -1,7 +1,22 @@
+import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Heart,
@@ -13,6 +28,13 @@ import {
   Bookmark,
   Eye,
   Check,
+  Gift,
+  Loader2,
+  PartyPopper,
+  HandHeart,
+  Sparkles,
+  Crown,
+  X,
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { Link } from "wouter";
@@ -22,6 +44,39 @@ import type { ReactionType } from "../constants";
 import { formatEngagement, getInitials, getUsername, isEKSUPlugAccount } from "../hooks/utils";
 import { MediaGrid } from "./MediaGrid";
 import { VerifiedBadge, SellerBadge, EKSUPlugBadge } from "./UserBadges";
+import { useGiftItems, useSendGift, useTokenWallet, type GiftItem } from "@/pages/tokens/hooks/useTokens";
+import { useToast } from "@/hooks/use-toast";
+
+const GIFT_CATEGORIES = [
+  { id: "all", label: "All", icon: Gift },
+  { id: "love", label: "Love", icon: Heart },
+  { id: "celebration", label: "Celebration", icon: PartyPopper },
+  { id: "support", label: "Support", icon: HandHeart },
+  { id: "fun", label: "Fun", icon: Sparkles },
+  { id: "premium", label: "Premium", icon: Crown },
+];
+
+const getCategoryIcon = (category: string) => {
+  switch (category) {
+    case "love": return <Heart className="h-3 w-3" />;
+    case "celebration": return <PartyPopper className="h-3 w-3" />;
+    case "support": return <HandHeart className="h-3 w-3" />;
+    case "fun": return <Sparkles className="h-3 w-3" />;
+    case "premium": return <Crown className="h-3 w-3" />;
+    default: return <Gift className="h-3 w-3" />;
+  }
+};
+
+const getCategoryColor = (category: string) => {
+  switch (category) {
+    case "love": return "bg-pink-500/10 text-pink-500";
+    case "celebration": return "bg-amber-500/10 text-amber-500";
+    case "support": return "bg-blue-500/10 text-blue-500";
+    case "fun": return "bg-green-500/10 text-green-500";
+    case "premium": return "bg-purple-500/10 text-purple-500";
+    default: return "bg-muted text-muted-foreground";
+  }
+};
 
 interface FeedItemProps {
   post: PostWithAuthor;
@@ -111,6 +166,95 @@ export function FeedItem({
   followMutationPending,
 }: FeedItemProps) {
   const liked = isPostLiked(post);
+  const { toast } = useToast();
+  
+  const [giftDialogOpen, setGiftDialogOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedGift, setSelectedGift] = useState<GiftItem | null>(null);
+  const [giftMessage, setGiftMessage] = useState("");
+  const [isAnonymous, setIsAnonymous] = useState(false);
+
+  const { data: gifts, isLoading: giftsLoading } = useGiftItems();
+  const { data: wallet } = useTokenWallet();
+  const sendGiftMutation = useSendGift();
+
+  const filteredGifts = useMemo(() => {
+    if (!gifts) return [];
+    if (selectedCategory === "all") return gifts.filter(g => g.isActive);
+    return gifts.filter(g => g.category === selectedCategory && g.isActive);
+  }, [gifts, selectedCategory]);
+
+  const hasEnoughBalance = wallet && selectedGift ? wallet.balance >= selectedGift.price : false;
+
+  const handleOpenGiftDialog = () => {
+    if (!user) {
+      toast({
+        variant: "destructive",
+        title: "Login Required",
+        description: "Please login to send gifts",
+      });
+      return;
+    }
+    if (post.authorId === user.id) {
+      toast({
+        variant: "destructive",
+        title: "Cannot Send Gift",
+        description: "You cannot send a gift to yourself",
+      });
+      return;
+    }
+    setGiftDialogOpen(true);
+  };
+
+  const handleCloseGiftDialog = () => {
+    setGiftDialogOpen(false);
+    setSelectedGift(null);
+    setGiftMessage("");
+    setIsAnonymous(false);
+    setSelectedCategory("all");
+  };
+
+  const handleSendGift = async () => {
+    if (!selectedGift || !post.author) {
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please select a gift",
+      });
+      return;
+    }
+
+    if (!hasEnoughBalance) {
+      toast({
+        variant: "destructive",
+        title: "Insufficient Tokens",
+        description: `You need ${selectedGift.price.toLocaleString()} tokens but only have ${(wallet?.balance || 0).toLocaleString()}`,
+      });
+      return;
+    }
+
+    try {
+      await sendGiftMutation.mutateAsync({
+        recipientId: post.authorId,
+        giftItemId: selectedGift.id,
+        message: giftMessage.trim() || undefined,
+        isAnonymous,
+      });
+
+      toast({
+        title: "Gift Sent!",
+        description: `You sent a ${selectedGift.name} to ${post.author.firstName}${isAnonymous ? " anonymously" : ""}`,
+      });
+
+      handleCloseGiftDialog();
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Failed to Send Gift",
+        description: error.message || "Please try again later",
+      });
+    }
+  };
 
   return (
     <motion.article
@@ -332,6 +476,16 @@ export function FeedItem({
               <Share className="h-[18px] w-[18px]" />
             </Button>
 
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleOpenGiftDialog}
+              className="h-8 px-0 gap-1.5 text-muted-foreground hover:text-pink-500 hover:bg-transparent group"
+              data-testid={`button-gift-${post.id}`}
+            >
+              <Gift className="h-[18px] w-[18px]" />
+            </Button>
+
             {(post.viewsCount ?? 0) > 0 && (
               <span className="text-[13px] text-muted-foreground tabular-nums flex items-center gap-1">
                 <Eye className="h-3.5 w-3.5" />
@@ -422,6 +576,172 @@ export function FeedItem({
           </AnimatePresence>
         </div>
       </div>
+
+      <Dialog open={giftDialogOpen} onOpenChange={setGiftDialogOpen}>
+        <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto" data-testid={`dialog-send-gift-${post.id}`}>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Gift className="h-5 w-5 text-pink-500" />
+              Send a Gift
+            </DialogTitle>
+            <DialogDescription>
+              Send a gift to {post.author?.firstName} {post.author?.lastName}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30">
+              <Avatar className="h-10 w-10">
+                <AvatarImage src={post.author?.profileImageUrl || undefined} />
+                <AvatarFallback>
+                  {getInitials(post.author?.firstName, post.author?.lastName)}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <p className="font-medium">
+                  {post.author?.firstName} {post.author?.lastName}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  @{getUsername(post.author)}
+                </p>
+              </div>
+            </div>
+
+            <Tabs value={selectedCategory} onValueChange={setSelectedCategory}>
+              <TabsList className="w-full flex-wrap h-auto gap-1 p-1">
+                {GIFT_CATEGORIES.map((cat) => (
+                  <TabsTrigger
+                    key={cat.id}
+                    value={cat.id}
+                    className="text-xs gap-1"
+                    data-testid={`gift-tab-category-${cat.id}`}
+                  >
+                    <cat.icon className="h-3 w-3" />
+                    {cat.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+
+            <div>
+              <Label className="mb-2 block text-sm">Select a Gift</Label>
+              {giftsLoading ? (
+                <div className="grid grid-cols-3 gap-2">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <Skeleton key={i} className="h-24" />
+                  ))}
+                </div>
+              ) : (
+                <ScrollArea className="h-[160px]">
+                  <div className="grid grid-cols-3 gap-2">
+                    {filteredGifts.map((gift) => (
+                      <button
+                        key={gift.id}
+                        onClick={() => setSelectedGift(gift)}
+                        className={`p-3 rounded-lg border text-center transition-all ${
+                          selectedGift?.id === gift.id
+                            ? "border-primary bg-primary/10 ring-2 ring-primary"
+                            : "border-border hover:bg-muted/50"
+                        }`}
+                        data-testid={`gift-item-select-${gift.id}`}
+                      >
+                        <div className="text-2xl mb-1">{gift.icon}</div>
+                        <p className="text-xs font-medium truncate">{gift.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {gift.price.toLocaleString()} tokens
+                        </p>
+                        <Badge
+                          variant="secondary"
+                          className={`mt-1 text-[10px] ${getCategoryColor(gift.category)}`}
+                        >
+                          {getCategoryIcon(gift.category)}
+                          <span className="ml-1 capitalize">{gift.category}</span>
+                        </Badge>
+                      </button>
+                    ))}
+                  </div>
+                </ScrollArea>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="gift-message" className="text-sm">
+                Message <span className="text-muted-foreground">(optional)</span>
+              </Label>
+              <Textarea
+                id="gift-message"
+                placeholder="Add a personal message..."
+                value={giftMessage}
+                onChange={(e) => setGiftMessage(e.target.value.slice(0, 200))}
+                className="resize-none"
+                rows={2}
+                data-testid="input-gift-message"
+              />
+              <p className="text-xs text-muted-foreground text-right">
+                {giftMessage.length}/200
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="anonymous-gift"
+                checked={isAnonymous}
+                onCheckedChange={(checked) => setIsAnonymous(checked as boolean)}
+                data-testid="checkbox-gift-anonymous"
+              />
+              <Label htmlFor="anonymous-gift" className="text-sm cursor-pointer">
+                Send anonymously
+              </Label>
+            </div>
+
+            {selectedGift && (
+              <div className="bg-muted/50 rounded-lg p-3 space-y-1.5">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Gift Price</span>
+                  <span className="font-medium">{selectedGift.price.toLocaleString()} tokens</span>
+                </div>
+                {wallet && (
+                  <div className="flex justify-between text-xs">
+                    <span className="text-muted-foreground">Your Balance</span>
+                    <span className={hasEnoughBalance ? "text-green-600" : "text-destructive"}>
+                      {wallet.balance.toLocaleString()} tokens
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={handleCloseGiftDialog}
+                className="flex-1"
+                data-testid="button-cancel-gift"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleSendGift}
+                disabled={!selectedGift || !hasEnoughBalance || sendGiftMutation.isPending}
+                className="flex-1"
+                data-testid="button-confirm-send-gift"
+              >
+                {sendGiftMutation.isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <Send className="mr-2 h-4 w-4" />
+                    Send Gift
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </motion.article>
   );
 }
