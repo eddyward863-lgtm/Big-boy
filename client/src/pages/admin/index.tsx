@@ -10,7 +10,8 @@ import {
   AnnouncementsTab, 
   KycTab, 
   SettingsTab, 
-  MetricsTab 
+  MetricsTab,
+  FlashSalesTab
 } from "./tabs";
 import { useUsers, useProducts, useAdminStats } from "./hooks";
 
@@ -56,6 +57,7 @@ export default function AdminPanel() {
         <TabsList className="flex-wrap">
           <TabsTrigger value="users" data-testid="tab-users">Users</TabsTrigger>
           <TabsTrigger value="products" data-testid="tab-products">Products</TabsTrigger>
+          <TabsTrigger value="flash-sales" data-testid="tab-flash-sales">Flash Sales</TabsTrigger>
           <TabsTrigger value="announcements" data-testid="tab-announcements">Campus Updates</TabsTrigger>
           <TabsTrigger value="kyc" data-testid="tab-kyc">KYC Review</TabsTrigger>
           <TabsTrigger value="settings" data-testid="tab-settings">Settings</TabsTrigger>
@@ -68,6 +70,10 @@ export default function AdminPanel() {
 
         <TabsContent value="products">
           <ProductsTab />
+        </TabsContent>
+
+        <TabsContent value="flash-sales">
+          <FlashSalesTab />
         </TabsContent>
 
         <TabsContent value="announcements">
