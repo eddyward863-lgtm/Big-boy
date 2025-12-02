@@ -1,0 +1,19 @@
+1. Create and decorate the gift cards as many as possible and price from 10,000 tokens upwards only 
+2. Send gift card to others via username or ID
+3. Sending gifts function should be added to the-plug , communities, novels, entertainments, normal chat messages too . The best way to make it available 
+4. Videos can be added too aside pics when listing a product also there should be comments and reviews of the product by people, there should be historical reviews of seller too, also buyers should be able to add pics, vids and text in the review or comment 
+5. Add the add to Home Screen options to iPhone users too and incase it was cancelled add it in settings or somewhere good so they can add . Also always show notifications in app notifications 
+6. Also I want it in profile to have a feature of number of likes, people who checked profile, feature to keep profile public or private, able to share profile , activity center, offline videos, music , audience control , language, translate post, auto captions for videos if toggle on by the person, adjust text size, ai video generator based on words and other things, data saver
+7. When I clciked on view all flash sales I got a router error 
+8. Why is AI bot background transparent 
+9. Error on movies and anime tab
+10. The AI is overlapping with post button on the plug find a position for the post stuff 
+11. When I click on a post it’s not working to show all other comments like X app
+12. Also in novel library, the search is somehow covering the box for writing, also add more categories, genres, features 
+13. Also on secret links, in received messages, I’m unable to scroll down, also I’m seeing rate test limit msssage 
+14. Also I’m seeing the secret message link doesn’t exist even tho I’ve made it 
+15. Also I hope guest and outsiders can access secret links and seller catalogue without having an account 
+16. Confessions should be available immediately , no moderation also work on the comment stuff not working 
+17. Enrich the admin dashboard add more features
+18. How are products included in the flash sales 
+19. Let every pages in the site always auto refresh not until someone refreshes himself, make site fast and clean
