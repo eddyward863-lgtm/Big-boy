@@ -9,7 +9,7 @@ import { ProfileAvatar } from "./ProfileAvatar";
 import { ProfileStats } from "./ProfileStats";
 import { LocationBadge } from "@/components/features/LocationBadge";
 import type { ProfileUser, FollowStats, StoryWithAuthor } from "../types";
-import { formatJoinDate, isEKSUPlugAccount, getFullName, getUserInitials } from "../utils";
+import { formatJoinDate, isEKSUPlugAccount, getFullName, getUserInitials, formatCount } from "../utils";
 import { Button } from "@/components/ui/button";
 
 function ShareProfileButton({ username, fullName }: { username: string; fullName: string }) {
@@ -280,6 +280,13 @@ export function ProfileHeader({
               <span className="flex items-center gap-1" data-testid="text-join-date">
                 <Calendar className="h-4 w-4" />
                 Joined {formatJoinDate(user.createdAt)}
+              </span>
+            )}
+            
+            {isOwnProfile && followStats?.profileViewsCount !== undefined && followStats.profileViewsCount > 0 && (
+              <span className="flex items-center gap-1" data-testid="text-profile-views-header">
+                <Eye className="h-4 w-4" />
+                {formatCount(followStats.profileViewsCount)} profile views
               </span>
             )}
             

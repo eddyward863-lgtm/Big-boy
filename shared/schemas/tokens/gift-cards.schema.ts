@@ -19,6 +19,8 @@ export const giftCardDesignEnum = pgEnum("gift_card_design", [
   "love",
   "thank-you",
   "celebration",
+  "support",
+  "premium",
 ]);
 
 export const giftCardStatusEnum = pgEnum("gift_card_status", [
@@ -58,7 +60,7 @@ export const createGiftCardSchema = z.object({
   recipientId: z.string().optional(),
   amount: z.number().min(10000, "Minimum gift card amount is 10,000 tokens"),
   message: z.string().max(500).optional(),
-  design: z.enum(["birthday", "christmas", "graduation", "love", "thank-you", "celebration"]).default("celebration"),
+  design: z.enum(["birthday", "christmas", "graduation", "love", "thank-you", "celebration", "support", "premium"]).default("celebration"),
 });
 
 export const redeemGiftCardSchema = z.object({

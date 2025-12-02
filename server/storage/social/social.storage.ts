@@ -191,7 +191,7 @@ export class SocialStorage {
     return !!result;
   }
 
-  async getPostComments(postId: string): Promise<(SocialPostComment & { author: User })[]> {
+  async getPostComments(postId: string): Promise<(SocialPostComment & { author: User; replies?: (SocialPostComment & { author: User })[] })[]> {
     const results = await db
       .select()
       .from(socialPostComments)
@@ -199,24 +199,57 @@ export class SocialStorage {
       .where(eq(socialPostComments.postId, postId))
       .orderBy(socialPostComments.createdAt);
 
-    return results
+    const allComments = results
       .filter(r => r.social_post_comments && r.users)
       .map(r => ({
         ...r.social_post_comments!,
         author: r.users!,
+        replies: [] as (SocialPostComment & { author: User })[],
       }));
+
+    const commentMap = new Map<string, SocialPostComment & { author: User; replies: (SocialPostComment & { author: User })[] }>();
+    for (const comment of allComments) {
+      commentMap.set(comment.id, comment);
+    }
+
+    const topLevelComments: (SocialPostComment & { author: User; replies: (SocialPostComment & { author: User })[] })[] = [];
+
+    for (const comment of allComments) {
+      if (comment.parentId && commentMap.has(comment.parentId)) {
+        const parent = commentMap.get(comment.parentId)!;
+        parent.replies.push(comment);
+      } else if (!comment.parentId) {
+        topLevelComments.push(comment);
+      } else {
+        topLevelComments.push(comment);
+      }
+    }
+
+    return topLevelComments;
   }
 
-  async createPostComment(comment: { postId: string; authorId: string; content: string }): Promise<SocialPostComment> {
+  async createPostComment(comment: { postId: string; authorId: string; content: string; parentId?: string | null }): Promise<SocialPostComment> {
     const [created] = await db
       .insert(socialPostComments)
-      .values(comment)
+      .values({
+        postId: comment.postId,
+        authorId: comment.authorId,
+        content: comment.content,
+        parentId: comment.parentId || null,
+      })
       .returning();
 
     await db
       .update(socialPosts)
       .set({ commentsCount: sql`COALESCE(${socialPosts.commentsCount}, 0) + 1` })
       .where(eq(socialPosts.id, comment.postId));
+
+    if (comment.parentId) {
+      await db
+        .update(socialPostComments)
+        .set({ repliesCount: sql`COALESCE(${socialPostComments.repliesCount}, 0) + 1` })
+        .where(eq(socialPostComments.id, comment.parentId));
+    }
 
     return created;
   }

@@ -161,6 +161,13 @@ export default function Profile() {
     };
   }, [previewUrl]);
 
+  useEffect(() => {
+    if (urlUserId && !isOwnProfile && profileUser) {
+      fetch(`/api/users/${urlUserId}/profile-view`)
+        .catch(() => {});
+    }
+  }, [urlUserId, isOwnProfile, profileUser]);
+
   const updateMutation = useMutation({
     mutationFn: async (data: UpdateProfileData) => {
       return await apiRequest("PUT", `/api/users/${currentUser?.id}`, data);

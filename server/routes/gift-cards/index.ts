@@ -9,13 +9,14 @@ export function registerGiftCardRoutes(app: Express) {
   app.get("/api/gift-cards/config", (req, res) => {
     res.json({
       amounts: GIFT_CARD_AMOUNTS,
-      designs: ["birthday", "christmas", "graduation", "love", "thank-you", "celebration"],
+      designs: ["birthday", "graduation", "love", "thank_you", "celebration", "support", "premium"],
       validityDays: 90,
       minAmount: 10000,
     });
   });
 
-  app.post("/api/gift-cards", isAuthenticated, async (req: any, res) => {
+  // Handler function for creating gift cards
+  const createGiftCardHandler = async (req: any, res: any) => {
     try {
       const userId = getUserId(req);
       if (!userId) {
@@ -74,7 +75,13 @@ export function registerGiftCardRoutes(app: Express) {
       console.error("Error creating gift card:", error);
       res.status(500).json({ message: "Failed to create gift card" });
     }
-  });
+  };
+
+  // POST /api/gift-cards/send - Create a gift card and deduct tokens from sender
+  app.post("/api/gift-cards/send", isAuthenticated, createGiftCardHandler);
+
+  // POST /api/gift-cards - Alias for send endpoint (backward compatibility)
+  app.post("/api/gift-cards", isAuthenticated, createGiftCardHandler);
 
   app.get("/api/gift-cards/sent", isAuthenticated, async (req: any, res) => {
     try {
@@ -137,7 +144,8 @@ export function registerGiftCardRoutes(app: Express) {
     }
   });
 
-  app.post("/api/gift-cards/:code/redeem", isAuthenticated, async (req: any, res) => {
+  // Handler function for redeeming gift cards
+  const redeemGiftCardHandler = async (req: any, res: any) => {
     try {
       const userId = getUserId(req);
       if (!userId) {
@@ -162,5 +170,11 @@ export function registerGiftCardRoutes(app: Express) {
       console.error("Error redeeming gift card:", error);
       res.status(500).json({ message: "Failed to redeem gift card" });
     }
-  });
+  };
+
+  // POST /api/gift-cards/redeem/:code - Redeem a gift card (requested format)
+  app.post("/api/gift-cards/redeem/:code", isAuthenticated, redeemGiftCardHandler);
+
+  // POST /api/gift-cards/:code/redeem - Alias for redeem endpoint
+  app.post("/api/gift-cards/:code/redeem", isAuthenticated, redeemGiftCardHandler);
 }

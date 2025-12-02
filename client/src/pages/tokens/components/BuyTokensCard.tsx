@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Coins, CreditCard, Loader2, Wallet, AlertCircle, ExternalLink } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Coins, CreditCard, Loader2, Wallet, AlertCircle, ExternalLink, Sparkles, Star, Zap, Gift } from "lucide-react";
 import { useTokenConfig } from "../hooks/useTokens";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -11,8 +10,22 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
-const PRESET_AMOUNTS = [500, 1000, 2500, 5000, 10000];
-const NAIRA_TO_TOKEN_RATE = 10;
+interface TokenPackage {
+  tokens: number;
+  price: number;
+  bonusPercentage: number;
+  bonusTokens: number;
+  badge?: 'popular' | 'best-value';
+}
+
+const TOKEN_PACKAGES: TokenPackage[] = [
+  { tokens: 1000, price: 100, bonusPercentage: 0, bonusTokens: 0 },
+  { tokens: 5000, price: 450, bonusPercentage: 10, bonusTokens: 500 },
+  { tokens: 10000, price: 850, bonusPercentage: 15, bonusTokens: 1500, badge: 'popular' },
+  { tokens: 25000, price: 2000, bonusPercentage: 20, bonusTokens: 5000 },
+  { tokens: 50000, price: 3750, bonusPercentage: 25, bonusTokens: 12500 },
+  { tokens: 100000, price: 7000, bonusPercentage: 30, bonusTokens: 30000, badge: 'best-value' },
+];
 
 interface PurchaseStatus {
   squadConfigured: boolean;
@@ -22,8 +35,19 @@ interface PurchaseStatus {
   methods: string[];
 }
 
+function formatNaira(amount: number): string {
+  return `₦${amount.toLocaleString()}`;
+}
+
+function formatTokens(amount: number): string {
+  if (amount >= 1000) {
+    return `${(amount / 1000).toLocaleString()}K`;
+  }
+  return amount.toLocaleString();
+}
+
 export function BuyTokensCard() {
-  const [amount, setAmount] = useState<number>(1000);
+  const [selectedPackage, setSelectedPackage] = useState<TokenPackage>(TOKEN_PACKAGES[2]);
   const [paymentMethod, setPaymentMethod] = useState<'wallet' | 'squad'>('wallet');
   const { toast } = useToast();
   const { data: config } = useTokenConfig();
@@ -54,15 +78,15 @@ export function BuyTokensCard() {
 
   const handlePurchase = async () => {
     try {
+      const totalTokens = selectedPackage.tokens + selectedPackage.bonusTokens;
       if (paymentMethod === 'wallet') {
-        const result = await buyWithWalletMutation.mutateAsync(amount);
+        const result = await buyWithWalletMutation.mutateAsync(totalTokens);
         toast({
           title: "Tokens Purchased!",
-          description: result.message || `${amount.toLocaleString()} tokens have been added to your wallet`,
+          description: result.message || `${totalTokens.toLocaleString()} tokens have been added to your wallet`,
         });
-        setAmount(1000);
       } else {
-        const result = await buyWithPaymentMutation.mutateAsync(amount);
+        const result = await buyWithPaymentMutation.mutateAsync(totalTokens);
         if (result.checkoutUrl) {
           window.location.href = result.checkoutUrl;
         }
@@ -76,11 +100,11 @@ export function BuyTokensCard() {
     }
   };
 
-  const nairaEquivalent = amount / NAIRA_TO_TOKEN_RATE;
-  const hasWalletBalance = (purchaseStatus?.nairaBalance || 0) >= nairaEquivalent;
+  const hasWalletBalance = (purchaseStatus?.nairaBalance || 0) >= selectedPackage.price;
   const canUseWallet = purchaseStatus?.methods?.includes('wallet');
   const canUseSquad = purchaseStatus?.methods?.includes('squad');
   const isPending = buyWithWalletMutation.isPending || buyWithPaymentMutation.isPending;
+  const totalTokens = selectedPackage.tokens + selectedPackage.bonusTokens;
 
   if (statusLoading) {
     return (
@@ -100,59 +124,113 @@ export function BuyTokensCard() {
           Buy Campus Tokens
         </CardTitle>
         <CardDescription>
-          Add tokens to your wallet. 10 tokens = N1
+          Choose a package and get bonus tokens on larger purchases!
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-5 gap-2">
-          {PRESET_AMOUNTS.map((preset) => (
-            <Button
-              key={preset}
-              variant={amount === preset ? "default" : "outline"}
-              size="sm"
-              onClick={() => setAmount(preset)}
-              className="text-sm"
-              data-testid={`button-preset-${preset}`}
-            >
-              {preset >= 1000 ? `${preset/1000}K` : preset}
-            </Button>
-          ))}
+      <CardContent className="space-y-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {TOKEN_PACKAGES.map((pkg) => {
+            const isSelected = selectedPackage.tokens === pkg.tokens;
+            return (
+              <div
+                key={pkg.tokens}
+                onClick={() => setSelectedPackage(pkg)}
+                className={`relative cursor-pointer rounded-lg border-2 p-3 transition-all ${
+                  isSelected
+                    ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
+                    : 'border-border hover-elevate'
+                }`}
+                data-testid={`package-${pkg.tokens}`}
+              >
+                {pkg.badge === 'best-value' && (
+                  <Badge 
+                    className="absolute -top-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 text-[10px] px-2"
+                    data-testid="badge-best-value"
+                  >
+                    <Star className="h-3 w-3 mr-1" />
+                    BEST VALUE
+                  </Badge>
+                )}
+                {pkg.badge === 'popular' && (
+                  <Badge 
+                    className="absolute -top-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-purple-500 to-pink-500 text-white border-0 text-[10px] px-2"
+                    data-testid="badge-popular"
+                  >
+                    <Zap className="h-3 w-3 mr-1" />
+                    POPULAR
+                  </Badge>
+                )}
+                
+                <div className="text-center space-y-2 pt-1">
+                  <div className="flex items-center justify-center gap-1">
+                    <Coins className="h-4 w-4 text-amber-500" />
+                    <span className="font-bold text-lg" data-testid={`text-tokens-${pkg.tokens}`}>
+                      {formatTokens(pkg.tokens)}
+                    </span>
+                  </div>
+                  
+                  <div className="text-xl font-bold text-primary" data-testid={`text-price-${pkg.tokens}`}>
+                    {formatNaira(pkg.price)}
+                  </div>
+                  
+                  {pkg.bonusPercentage > 0 ? (
+                    <div className="space-y-1">
+                      <Badge 
+                        variant="secondary" 
+                        className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20"
+                        data-testid={`badge-bonus-${pkg.tokens}`}
+                      >
+                        <Sparkles className="h-3 w-3 mr-1" />
+                        +{pkg.bonusPercentage}% BONUS
+                      </Badge>
+                      <div className="flex items-center justify-center gap-1 text-xs text-green-600 dark:text-green-400">
+                        <Gift className="h-3 w-3" />
+                        <span data-testid={`text-bonus-tokens-${pkg.tokens}`}>
+                          +{pkg.bonusTokens.toLocaleString()} free
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-xs text-muted-foreground h-[44px] flex items-center justify-center">
+                      Starter package
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="amount">Token Amount</Label>
-          <Input
-            id="amount"
-            type="number"
-            inputMode="numeric"
-            value={amount}
-            onChange={(e) => setAmount(Math.max(100, parseInt(e.target.value) || 0))}
-            onKeyDown={(e) => {
-              if (["e", "E", "+", "-", "."].includes(e.key)) {
-                e.preventDefault();
-              }
-            }}
-            min={100}
-            step={100}
-            data-testid="input-token-amount"
-          />
-          {amount < 100 && (
-            <p className="text-sm text-destructive">Minimum purchase is 100 tokens</p>
+        <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 rounded-lg p-4 space-y-3 border border-amber-500/20">
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-muted-foreground">Base Tokens</span>
+            <span className="font-medium">{selectedPackage.tokens.toLocaleString()}</span>
+          </div>
+          {selectedPackage.bonusTokens > 0 && (
+            <div className="flex justify-between items-center text-sm">
+              <span className="text-green-600 dark:text-green-400 flex items-center gap-1">
+                <Gift className="h-3 w-3" />
+                Bonus Tokens ({selectedPackage.bonusPercentage}%)
+              </span>
+              <span className="font-medium text-green-600 dark:text-green-400">
+                +{selectedPackage.bonusTokens.toLocaleString()}
+              </span>
+            </div>
           )}
-        </div>
-
-        <div className="bg-muted/50 rounded-lg p-4 space-y-2">
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">Tokens</span>
-            <span className="font-medium">{amount.toLocaleString()}</span>
+          <div className="border-t border-amber-500/20 pt-3 flex justify-between items-center">
+            <div>
+              <span className="font-semibold text-lg">Total Tokens</span>
+              <p className="text-xs text-muted-foreground">You receive</p>
+            </div>
+            <span className="font-bold text-2xl text-primary" data-testid="text-total-tokens">
+              {totalTokens.toLocaleString()}
+            </span>
           </div>
-          <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">Naira Equivalent</span>
-            <span className="font-medium">N{nairaEquivalent.toLocaleString()}</span>
-          </div>
-          <div className="border-t pt-2 flex justify-between">
+          <div className="flex justify-between items-center pt-2 border-t border-amber-500/20">
             <span className="font-medium">You Pay</span>
-            <span className="font-bold text-lg text-primary">N{nairaEquivalent.toLocaleString()}</span>
+            <span className="font-bold text-xl" data-testid="text-final-price">
+              {formatNaira(selectedPackage.price)}
+            </span>
           </div>
         </div>
 
@@ -178,7 +256,7 @@ export function BuyTokensCard() {
                 <div className="flex justify-between items-center text-sm bg-muted/30 rounded-md p-3">
                   <span className="text-muted-foreground">Wallet Balance:</span>
                   <span className={`font-medium ${hasWalletBalance ? 'text-green-600' : 'text-destructive'}`}>
-                    N{(purchaseStatus?.nairaBalance || 0).toLocaleString()}
+                    {formatNaira(purchaseStatus?.nairaBalance || 0)}
                   </span>
                 </div>
               )}
@@ -186,7 +264,7 @@ export function BuyTokensCard() {
                 <Alert variant="destructive">
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription>
-                    Insufficient balance. You need N{nairaEquivalent.toLocaleString()} but have N{(purchaseStatus?.nairaBalance || 0).toLocaleString()}.
+                    Insufficient balance. You need {formatNaira(selectedPackage.price)} but have {formatNaira(purchaseStatus?.nairaBalance || 0)}.
                   </AlertDescription>
                 </Alert>
               )}
@@ -213,7 +291,6 @@ export function BuyTokensCard() {
           size="lg"
           disabled={
             isPending || 
-            amount < 100 || 
             (paymentMethod === 'wallet' && !hasWalletBalance) ||
             (!canUseWallet && !canUseSquad)
           }
@@ -227,12 +304,12 @@ export function BuyTokensCard() {
           ) : paymentMethod === 'squad' ? (
             <>
               <ExternalLink className="mr-2 h-4 w-4" />
-              Pay N{nairaEquivalent.toLocaleString()}
+              Pay {formatNaira(selectedPackage.price)}
             </>
           ) : (
             <>
               <Coins className="mr-2 h-4 w-4" />
-              Buy {amount.toLocaleString()} Tokens
+              Buy {totalTokens.toLocaleString()} Tokens
             </>
           )}
         </Button>

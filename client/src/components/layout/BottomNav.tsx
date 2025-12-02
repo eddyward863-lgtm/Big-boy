@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useMobileKeyboard } from "@/hooks/useMobileKeyboard";
 
 interface NavItemProps {
   icon: React.ReactNode;
@@ -50,6 +51,7 @@ export function BottomNav() {
   const [location, setLocation] = useLocation();
   const { isAuthenticated } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
+  const { isKeyboardOpen } = useMobileKeyboard();
 
   const { data: unreadData } = useQuery<{ count: number }>({
     queryKey: ["/api/messages/unread-count"],
@@ -79,6 +81,10 @@ export function BottomNav() {
   ];
 
   const isMoreActive = moreMenuItems.some(item => isActive(item.href));
+
+  if (isKeyboardOpen) {
+    return null;
+  }
 
   return (
     <nav

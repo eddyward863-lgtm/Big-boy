@@ -18,6 +18,8 @@ export interface FollowStats {
   followerCount: number;
   followingCount: number;
   isFollowing: boolean;
+  likesReceivedCount: number;
+  profileViewsCount: number;
 }
 
 export type ProfileUser = User;

@@ -104,6 +104,27 @@ export function FlashSalesTab() {
     queryKey: ["/api/products"],
   });
 
+  const { data: flashSalesStatus, isLoading: isStatusLoading } = useQuery<{ enabled: boolean }>({
+    queryKey: ["/api/admin/flash-sales/status"],
+  });
+
+  const toggleMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("POST", "/api/admin/flash-sales/toggle");
+    },
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/flash-sales/status"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/flash-sales"] });
+      toast({ 
+        title: data.enabled ? "Flash Sales Enabled" : "Flash Sales Disabled",
+        description: data.message
+      });
+    },
+    onError: (error: any) => {
+      toast({ title: "Failed to toggle flash sales", description: error.message, variant: "destructive" });
+    },
+  });
+
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
       return await apiRequest("POST", "/api/flash-sales", data);
@@ -178,6 +199,8 @@ export function FlashSalesTab() {
     );
   }
 
+  const isFlashSalesEnabled = flashSalesStatus?.enabled ?? true;
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -195,6 +218,37 @@ export function FlashSalesTab() {
           Create Flash Sale
         </Button>
       </div>
+
+      <Card>
+        <CardContent className="pt-6">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className={`p-2 rounded-lg ${isFlashSalesEnabled ? 'bg-green-100 dark:bg-green-900/30' : 'bg-muted'}`}>
+                <Zap className={`h-5 w-5 ${isFlashSalesEnabled ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`} />
+              </div>
+              <div>
+                <h3 className="font-medium">Flash Sales Enabled</h3>
+                <p className="text-sm text-muted-foreground">
+                  {isFlashSalesEnabled 
+                    ? "Flash sales are visible to all users" 
+                    : "Flash sales are hidden from users"}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              {toggleMutation.isPending && (
+                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+              )}
+              <Switch
+                checked={isFlashSalesEnabled}
+                onCheckedChange={() => toggleMutation.mutate()}
+                disabled={isStatusLoading || toggleMutation.isPending}
+                data-testid="switch-flash-sales-enabled"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 md:grid-cols-4">
         <Card>

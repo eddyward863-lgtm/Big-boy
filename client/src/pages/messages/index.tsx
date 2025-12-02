@@ -5,6 +5,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useSearch, useParams } from "wouter";
 import { Lightbox, useLightbox } from "@/components/ui/lightbox";
 import { SafetyShieldModal, hasSafetyBeenAcknowledged } from "@/components/modals/SafetyShieldModal";
+import { useMobileKeyboard } from "@/hooks/useMobileKeyboard";
 
 import { useConversations, useMessages, useWebSocket } from "./hooks";
 import { 
@@ -23,6 +24,7 @@ export default function Messages() {
   const queryUserId = searchParams.get("user");
   const preselectedUserId = urlUserId || queryUserId;
   const isMobile = useIsMobile();
+  const { isKeyboardOpen } = useMobileKeyboard();
   
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
   const [pendingUserId, setPendingUserId] = useState<string | null>(null);
@@ -271,10 +273,13 @@ export default function Messages() {
     return (
       <>
         <div 
-          className="flex flex-col pb-20"
+          className="flex flex-col"
           style={{
-            height: 'calc(100dvh - 4rem)',
-            paddingBottom: 'calc(5rem + env(safe-area-inset-bottom, 0px))'
+            height: '100dvh',
+            paddingTop: '4rem',
+            paddingBottom: isKeyboardOpen 
+              ? 'env(safe-area-inset-bottom, 0px)' 
+              : 'calc(5rem + env(safe-area-inset-bottom, 0px))'
           }}
         >
           {showMobileChat ? ChatContent : ThreadListContent}

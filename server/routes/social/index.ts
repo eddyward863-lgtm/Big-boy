@@ -179,7 +179,7 @@ export function registerSocialRoutes(app: Express) {
     }
   });
 
-  // Add a comment to a post
+  // Add a comment to a post (supports replies via parentId)
   app.post("/api/social-posts/:id/comments", isAuthenticated, async (req: any, res) => {
     try {
       const userId = getUserId(req);
@@ -188,7 +188,7 @@ export function registerSocialRoutes(app: Express) {
       }
 
       const postId = req.params.id;
-      const { content } = req.body;
+      const { content, parentId } = req.body;
 
       if (!content || content.trim().length === 0) {
         return res.status(400).json({ message: "Comment content is required" });
@@ -198,10 +198,23 @@ export function registerSocialRoutes(app: Express) {
         postId,
         authorId: userId,
         content: content.trim(),
+        parentId: parentId || null,
       });
 
       const comments = await storage.getPostComments(postId);
-      const fullComment = comments.find(c => c.id === comment.id);
+      
+      const findComment = (comments: any[], id: string): any => {
+        for (const c of comments) {
+          if (c.id === id) return c;
+          if (c.replies && c.replies.length > 0) {
+            const found = findComment(c.replies, id);
+            if (found) return found;
+          }
+        }
+        return null;
+      };
+      
+      const fullComment = findComment(comments, comment.id);
       
       res.status(201).json(fullComment || comment);
     } catch (error) {

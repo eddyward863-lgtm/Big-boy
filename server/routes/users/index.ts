@@ -382,20 +382,45 @@ router.get("/users/:id/following", async (req, res) => {
 router.get("/users/:id/follow-stats", async (req: any, res) => {
   try {
     const userId = getUserId(req);
-    const [followerCount, followingCount, isFollowing] = await Promise.all([
+    const [followerCount, followingCount, isFollowing, profileStats] = await Promise.all([
       storage.getFollowerCount(req.params.id),
       storage.getFollowingCount(req.params.id),
       userId ? storage.isFollowing(userId, req.params.id) : Promise.resolve(false),
+      storage.getProfileStats(req.params.id),
     ]);
 
     res.json({
       followerCount,
       followingCount,
       isFollowing,
+      likesReceivedCount: profileStats.likesReceivedCount,
+      profileViewsCount: profileStats.profileViewsCount,
     });
   } catch (error) {
     console.error("Error fetching follow stats:", error);
     res.status(500).json({ message: "Failed to fetch follow stats" });
+  }
+});
+
+router.get("/users/:id/profile-view", async (req: any, res) => {
+  try {
+    const viewerId = getUserId(req);
+    const targetUserId = req.params.id;
+    
+    if (viewerId === targetUserId) {
+      return res.json({ success: false, message: "Cannot count own profile views" });
+    }
+    
+    const targetUser = await storage.getUser(targetUserId);
+    if (!targetUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    const newCount = await storage.incrementProfileViews(targetUserId);
+    res.json({ success: true, profileViewsCount: newCount });
+  } catch (error) {
+    console.error("Error incrementing profile views:", error);
+    res.status(500).json({ message: "Failed to record profile view" });
   }
 });
 

@@ -5,3 +5,4 @@ export { KycTab } from './KycTab';
 export { SettingsTab } from './SettingsTab';
 export { MetricsTab } from './MetricsTab';
 export { FlashSalesTab } from './FlashSalesTab';
+export { ModerationTab } from './ModerationTab';

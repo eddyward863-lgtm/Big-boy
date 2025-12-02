@@ -26,13 +26,15 @@ import {
   Search,
   ArrowRight,
   Loader2,
-  ChevronLeft
+  ChevronLeft,
+  HandHeart,
+  Crown
 } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 
-type GiftCardDesign = "birthday" | "christmas" | "graduation" | "love" | "thank-you" | "celebration";
+type GiftCardDesign = "birthday" | "christmas" | "graduation" | "love" | "thank-you" | "celebration" | "support" | "premium";
 type GiftCardStatus = "pending" | "redeemed" | "expired";
 
 interface GiftCard {
@@ -116,6 +118,20 @@ const DESIGN_CONFIG: Record<GiftCardDesign, {
     label: "Celebration",
     icon: Gift,
     gradient: "from-emerald-500 via-teal-500 to-cyan-500",
+    bgPattern: "bg-gradient-to-br",
+    textColor: "text-white",
+  },
+  support: {
+    label: "Support",
+    icon: HandHeart,
+    gradient: "from-violet-500 via-purple-500 to-fuchsia-500",
+    bgPattern: "bg-gradient-to-br",
+    textColor: "text-white",
+  },
+  premium: {
+    label: "Premium",
+    icon: Crown,
+    gradient: "from-yellow-500 via-amber-500 to-orange-500",
     bgPattern: "bg-gradient-to-br",
     textColor: "text-white",
   },

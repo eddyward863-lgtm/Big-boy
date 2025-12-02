@@ -64,6 +64,36 @@ export const seasonEnum = pgEnum("season_type", [
   "holiday",
 ]);
 
+export const promotedContentTypeEnum = pgEnum("promoted_content_type", [
+  "product",
+  "novel",
+  "entertainment",
+  "hostel",
+  "study_material",
+  "post",
+]);
+
+export const promotionTypeEnum = pgEnum("promotion_type", [
+  "featured",
+  "spotlight",
+  "banner",
+  "boosted",
+]);
+
+export const promotionStatusEnum = pgEnum("promotion_status", [
+  "pending",
+  "active",
+  "paused",
+  "completed",
+  "cancelled",
+]);
+
+export const promotionEventTypeEnum = pgEnum("promotion_event_type", [
+  "impression",
+  "click",
+  "conversion",
+]);
+
 export const promoFlashSales = pgTable("promo_flash_sales", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   sellerId: varchar("seller_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -194,6 +224,44 @@ export const seasonalGuideItems = pgTable("seasonal_guide_items", {
   index("idx_seasonal_guide_items_sort_order").on(table.sortOrder),
 ]);
 
+export const promotedContent = pgTable("promoted_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  contentType: promotedContentTypeEnum("content_type").notNull(),
+  contentId: varchar("content_id", { length: 255 }).notNull(),
+  promotedBy: varchar("promoted_by").notNull().references(() => users.id, { onDelete: "cascade" }),
+  promotionType: promotionTypeEnum("promotion_type").notNull(),
+  budget: decimal("budget", { precision: 12, scale: 2 }).notNull(),
+  spent: decimal("spent", { precision: 12, scale: 2 }).notNull().default("0"),
+  impressions: integer("impressions").notNull().default(0),
+  clicks: integer("clicks").notNull().default(0),
+  startsAt: timestamp("starts_at").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  targetLocation: varchar("target_location", { length: 255 }),
+  targetDepartments: text("target_departments").array(),
+  status: promotionStatusEnum("status").notNull().default("pending"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_promoted_content_content_type").on(table.contentType),
+  index("idx_promoted_content_promoted_by").on(table.promotedBy),
+  index("idx_promoted_content_status").on(table.status),
+  index("idx_promoted_content_starts_at").on(table.startsAt),
+  index("idx_promoted_content_expires_at").on(table.expiresAt),
+  index("idx_promoted_content_promotion_type").on(table.promotionType),
+]);
+
+export const promotionAnalytics = pgTable("promotion_analytics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  promotionId: varchar("promotion_id").notNull().references(() => promotedContent.id, { onDelete: "cascade" }),
+  eventType: promotionEventTypeEnum("event_type").notNull(),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => [
+  index("idx_promotion_analytics_promotion").on(table.promotionId),
+  index("idx_promotion_analytics_event_type").on(table.eventType),
+  index("idx_promotion_analytics_user").on(table.userId),
+  index("idx_promotion_analytics_created_at").on(table.createdAt),
+]);
+
 export const insertPromoFlashSaleSchema = createInsertSchema(promoFlashSales, {
   sellerId: z.string().min(1, "Seller ID is required"),
   productId: z.string().min(1, "Product ID is required"),
@@ -308,3 +376,31 @@ export type UpdateSeasonalGuide = z.infer<typeof updateSeasonalGuideSchema>;
 
 export type SeasonalGuideItem = typeof seasonalGuideItems.$inferSelect;
 export type InsertSeasonalGuideItem = z.infer<typeof insertSeasonalGuideItemSchema>;
+
+export const insertPromotedContentSchema = createInsertSchema(promotedContent, {
+  contentType: z.enum(["product", "novel", "entertainment", "hostel", "study_material", "post"]),
+  contentId: z.string().min(1, "Content ID is required"),
+  promotedBy: z.string().min(1, "Promoted by user ID is required"),
+  promotionType: z.enum(["featured", "spotlight", "banner", "boosted"]),
+  budget: z.string().refine(val => !isNaN(parseFloat(val)) && parseFloat(val) > 0, "Budget must be a positive number"),
+  startsAt: z.coerce.date(),
+  expiresAt: z.coerce.date(),
+  targetLocation: z.string().max(255).optional(),
+  targetDepartments: z.array(z.string()).optional(),
+  status: z.enum(["pending", "active", "paused", "completed", "cancelled"]).optional(),
+}).omit({ id: true, spent: true, impressions: true, clicks: true, createdAt: true });
+
+export const updatePromotedContentSchema = insertPromotedContentSchema.partial();
+
+export const insertPromotionAnalyticsSchema = createInsertSchema(promotionAnalytics, {
+  promotionId: z.string().min(1, "Promotion ID is required"),
+  eventType: z.enum(["impression", "click", "conversion"]),
+  userId: z.string().optional(),
+}).omit({ id: true, createdAt: true });
+
+export type PromotedContent = typeof promotedContent.$inferSelect;
+export type InsertPromotedContent = z.infer<typeof insertPromotedContentSchema>;
+export type UpdatePromotedContent = z.infer<typeof updatePromotedContentSchema>;
+
+export type PromotionAnalytics = typeof promotionAnalytics.$inferSelect;
+export type InsertPromotionAnalytics = z.infer<typeof insertPromotionAnalyticsSchema>;

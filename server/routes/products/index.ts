@@ -30,6 +30,7 @@ function calculateHaversineDistance(lat1: number, lon1: number, lat2: number, lo
 router.get("/categories", async (req, res) => {
   try {
     const categories = await storage.getCategories();
+    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
     res.json(categories);
   } catch (error) {
     console.error("Error fetching categories:", error);
@@ -94,6 +95,7 @@ router.get("/products", async (req, res) => {
       });
     }
     
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     res.json(productsWithSellerSettings);
   } catch (error) {
     console.error("Error fetching products:", error);
@@ -126,6 +128,77 @@ router.get("/products/seller", isAuthenticated, async (req: any, res) => {
   } catch (error) {
     console.error("Error fetching seller products:", error);
     res.status(500).json({ message: "Failed to fetch products" });
+  }
+});
+
+router.get("/sellers/:id/catalogue", async (req: any, res) => {
+  try {
+    const sellerId = req.params.id;
+    
+    const seller = await storage.getUser(sellerId);
+    if (!seller) {
+      return res.status(404).json({ message: "Seller not found" });
+    }
+    
+    const products = await storage.getProducts({
+      sellerId: sellerId,
+    });
+    
+    const [followerCount, followingCount, sellerSettings] = await Promise.all([
+      storage.getFollowerCount(sellerId),
+      storage.getFollowingCount(sellerId),
+      storage.getOrCreateUserSettings(sellerId).catch(() => null),
+    ]);
+    
+    const userId = getUserId(req);
+    let isFollowing = false;
+    if (userId) {
+      isFollowing = await storage.isFollowing(userId, sellerId);
+    }
+    
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+    
+    res.json({
+      seller: {
+        id: seller.id,
+        firstName: seller.firstName,
+        lastName: seller.lastName,
+        username: seller.username,
+        profileImageUrl: seller.profileImageUrl,
+        bio: seller.bio,
+        isVerified: seller.isVerified,
+        isTrustedSeller: seller.isTrustedSeller,
+        studentVerified: seller.studentVerified,
+        ninVerified: seller.ninVerified,
+        createdAt: seller.createdAt,
+        location: (sellerSettings as any)?.locationVisible ? seller.location : null,
+      },
+      stats: {
+        followerCount,
+        followingCount,
+        productCount: products.length,
+        isFollowing,
+      },
+      products: products.map(product => ({
+        id: product.id,
+        title: product.title,
+        description: product.description,
+        price: product.price,
+        originalPrice: product.originalPrice,
+        isOnSale: product.isOnSale,
+        images: product.images,
+        condition: product.condition,
+        location: product.location,
+        categoryId: product.categoryId,
+        views: product.views,
+        createdAt: product.createdAt,
+        negotiable: product.negotiable,
+        isAvailable: product.isAvailable,
+      })),
+    });
+  } catch (error) {
+    console.error("Error fetching seller catalogue:", error);
+    res.status(500).json({ message: "Failed to fetch seller catalogue" });
   }
 });
 
@@ -181,6 +254,7 @@ router.get("/products/:id", async (req: any, res) => {
       console.error("Error recording product view:", viewError);
     });
     
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
     res.json({ ...product, sellerSettings, followStats });
   } catch (error) {
     console.error("Error fetching product:", error);
@@ -502,6 +576,13 @@ router.get("/seller/products", isAuthenticated, async (req: any, res) => {
 
 router.get("/flash-sales", async (req, res) => {
   try {
+    const setting = await storage.getPlatformSetting("flash_sales_enabled");
+    const flashSalesEnabled = setting?.value !== "false";
+    
+    if (!flashSalesEnabled) {
+      return res.json([]);
+    }
+    
     const flashSales = await storage.getActiveFlashSales();
     res.json(flashSales);
   } catch (error) {
@@ -512,6 +593,13 @@ router.get("/flash-sales", async (req, res) => {
 
 router.get("/flash-sales/upcoming", async (req, res) => {
   try {
+    const setting = await storage.getPlatformSetting("flash_sales_enabled");
+    const flashSalesEnabled = setting?.value !== "false";
+    
+    if (!flashSalesEnabled) {
+      return res.json([]);
+    }
+    
     const flashSales = await storage.getUpcomingFlashSales();
     res.json(flashSales);
   } catch (error) {

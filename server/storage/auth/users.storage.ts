@@ -398,6 +398,34 @@ export class UsersStorage {
     return result.length > 0;
   }
 
+  async incrementProfileViews(userId: string): Promise<number> {
+    const [user] = await db
+      .update(users)
+      .set({
+        profileViewsCount: sql`COALESCE(${users.profileViewsCount}, 0) + 1`,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning({ profileViewsCount: users.profileViewsCount });
+    
+    return user?.profileViewsCount || 0;
+  }
+
+  async getProfileStats(userId: string): Promise<{ likesReceivedCount: number; profileViewsCount: number }> {
+    const [user] = await db
+      .select({
+        likesReceivedCount: users.likesReceivedCount,
+        profileViewsCount: users.profileViewsCount,
+      })
+      .from(users)
+      .where(eq(users.id, userId));
+    
+    return {
+      likesReceivedCount: user?.likesReceivedCount || 0,
+      profileViewsCount: user?.profileViewsCount || 0,
+    };
+  }
+
   async autoFollowSystemUserAndSendWelcomeDM(
     userId: string,
     createMessage: (message: { senderId: string; receiverId: string; content: string }) => Promise<any>

@@ -77,6 +77,9 @@ export const users = pgTable("users", {
   locationSharingEnabled: boolean("location_sharing_enabled").default(false),
   defaultLatitude: decimal("default_latitude", { precision: 10, scale: 8 }),
   defaultLongitude: decimal("default_longitude", { precision: 11, scale: 8 }),
+  likesReceivedCount: integer("likes_received_count").default(0),
+  profileViewsCount: integer("profile_views_count").default(0),
+  isProfilePublic: boolean("is_profile_public").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

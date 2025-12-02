@@ -601,6 +601,40 @@ router.patch("/admin/reseller-withdrawals/:id", isAuthenticated, async (req: any
   }
 });
 
+router.get("/admin/flash-sales/status", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const setting = await storage.getPlatformSetting("flash_sales_enabled");
+    const enabled = setting?.value !== "false";
+    res.json({ enabled });
+  } catch (error) {
+    console.error("Error fetching flash sales status:", error);
+    res.status(500).json({ message: "Failed to fetch flash sales status" });
+  }
+});
+
+router.post("/admin/flash-sales/toggle", isAuthenticated, requireAdmin, async (req: any, res) => {
+  try {
+    const userId = getUserId(req);
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const currentSetting = await storage.getPlatformSetting("flash_sales_enabled");
+    const currentValue = currentSetting?.value !== "false";
+    const newValue = !currentValue;
+    
+    await storage.updatePlatformSetting("flash_sales_enabled", String(newValue), userId);
+    
+    res.json({ 
+      enabled: newValue,
+      message: newValue ? "Flash sales have been enabled" : "Flash sales have been disabled"
+    });
+  } catch (error) {
+    console.error("Error toggling flash sales:", error);
+    res.status(500).json({ message: "Failed to toggle flash sales" });
+  }
+});
+
 export function registerAdminRoutes(app: Express) {
   app.use("/api", router);
 }

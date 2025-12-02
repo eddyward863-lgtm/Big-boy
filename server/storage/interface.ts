@@ -304,6 +304,8 @@ export interface IStorage {
   getFollowerCount(userId: string): Promise<number>;
   getFollowingCount(userId: string): Promise<number>;
   isFollowing(followerId: string, followingId: string): Promise<boolean>;
+  incrementProfileViews(userId: string): Promise<number>;
+  getProfileStats(userId: string): Promise<{ likesReceivedCount: number; profileViewsCount: number }>;
   
   // Hostel operations
   createHostel(hostel: InsertHostel & { agentId: string }): Promise<Hostel>;

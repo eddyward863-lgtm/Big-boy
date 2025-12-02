@@ -1,10 +1,11 @@
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Paperclip, Send, Smile } from "lucide-react";
 import { EmojiPicker } from "./EmojiPicker";
 import { ImagePreview } from "./ImagePreview";
+import { useMobileKeyboard } from "@/hooks/useMobileKeyboard";
 
 interface MessageInputProps {
   messageContent: string;
@@ -40,6 +41,13 @@ export function MessageInput({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isTextareaFocusedRef = useRef(false);
   const typingDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  const { setInputFocused } = useMobileKeyboard();
+
+  useEffect(() => {
+    return () => {
+      setInputFocused(false);
+    };
+  }, [setInputFocused]);
 
   const handleTextareaChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newContent = e.target.value;
@@ -135,6 +143,7 @@ export function MessageInput({
             onFocus={(e) => {
               isTextareaFocusedRef.current = true;
               if (isMobile) {
+                setInputFocused(true);
                 setTimeout(() => {
                   if (isTextareaFocusedRef.current) {
                     e.target.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -144,6 +153,9 @@ export function MessageInput({
             }}
             onBlur={() => {
               isTextareaFocusedRef.current = false;
+              if (isMobile) {
+                setInputFocused(false);
+              }
             }}
             onTouchStart={(e) => {
               e.stopPropagation();

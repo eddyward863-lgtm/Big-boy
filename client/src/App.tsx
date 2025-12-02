@@ -13,10 +13,12 @@ import ChatBot from "@/components/features/ChatBot";
 import { setupGlobalErrorHandler } from "@/lib/globalErrorHandler";
 import { lazy, Suspense, useEffect } from "react";
 import { PWAInstallPrompt } from "@/components/shared/PWAInstallPrompt";
+import { IOSInstallPrompt } from "@/components/features/PWAInstallPrompt";
 import { OfflineIndicator } from "@/components/layout/OfflineIndicator";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { EmailVerificationBanner } from "@/components/shared/EmailVerificationBanner";
 import { CompareFloatingButton } from "@/components/features/CompareFloatingButton";
+import { MobileKeyboardContext, useMobileKeyboardProvider } from "@/hooks/useMobileKeyboard";
 
 // Redirect component for backwards compatibility
 function RedirectToVtuTab({ tab }: { tab: string }) {
@@ -75,6 +77,7 @@ const StudentVerificationPage = lazy(() => import("@/pages/verification/student-
 const ComparePage = lazy(() => import("@/pages/compare"));
 const FlashSalesPage = lazy(() => import("@/pages/flash-sales"));
 const GiftCardsPage = lazy(() => import("@/pages/gift-cards"));
+const CataloguePage = lazy(() => import("@/pages/catalogue"));
 
 function PageLoadingSpinner() {
   return (
@@ -91,13 +94,16 @@ function Router() {
   const { isAuthenticated, isLoading, isError, isEmailVerified, isAdmin } = useAuth();
   const [location] = useLocation();
 
-  // Check if current path is a public route (secret messages, email verification, reset password, store, or library)
+  // Check if current path is a public route (secret messages, email verification, reset password, store, library, products, or catalogue)
   const isPublicSecretRoute = location === '/secret' || location.startsWith('/secret/');
+  const isPublicSendRoute = location.startsWith('/send/');
   const isVerifyEmailRoute = location === '/verify-email' || location.startsWith('/verify-email');
   const isResetPasswordRoute = location === '/reset-password' || location.startsWith('/reset-password');
   const isPublicStoreRoute = location.startsWith('/store/');
   const isPublicLibraryRoute = (location === '/library' || location.startsWith('/library/')) && !location.startsWith('/library/my-novels');
-  const isPublicRoute = isPublicSecretRoute || isVerifyEmailRoute || isResetPasswordRoute || isPublicStoreRoute || isPublicLibraryRoute;
+  const isPublicProductRoute = location.match(/^\/products\/[^/]+$/) !== null && !location.includes('/new') && !location.includes('/edit');
+  const isPublicCatalogueRoute = location.startsWith('/catalogue/');
+  const isPublicRoute = isPublicSecretRoute || isPublicSendRoute || isVerifyEmailRoute || isResetPasswordRoute || isPublicStoreRoute || isPublicLibraryRoute || isPublicProductRoute || isPublicCatalogueRoute;
 
   // Show loading spinner while checking authentication (but not for public routes)
   if (isLoading && !isPublicRoute) {
@@ -142,6 +148,28 @@ function Router() {
             <Route path="/store/:subdomain" component={() => (
               <ErrorBoundary>
                 <StorePage />
+              </ErrorBoundary>
+            )} />
+            <Route component={() => (
+              <ErrorBoundary>
+                <NotFound />
+              </ErrorBoundary>
+            )} />
+          </Switch>
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
+
+  // Handle public /send/:code route - accessible without authentication (guest access for secret messages)
+  if (isPublicSendRoute) {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={<PageLoadingSpinner />}>
+          <Switch>
+            <Route path="/send/:code" component={() => (
+              <ErrorBoundary>
+                <SendSecretPage />
               </ErrorBoundary>
             )} />
             <Route component={() => (
@@ -206,6 +234,50 @@ function Router() {
             <Route path="/library/read/:chapterId" component={() => (
               <ErrorBoundary>
                 <LibraryReaderPage />
+              </ErrorBoundary>
+            )} />
+            <Route component={() => (
+              <ErrorBoundary>
+                <NotFound />
+              </ErrorBoundary>
+            )} />
+          </Switch>
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
+
+  // Handle public product view route - accessible without authentication
+  if (isPublicProductRoute) {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={<PageLoadingSpinner />}>
+          <Switch>
+            <Route path="/products/:id" component={() => (
+              <ErrorBoundary>
+                <ProductView />
+              </ErrorBoundary>
+            )} />
+            <Route component={() => (
+              <ErrorBoundary>
+                <NotFound />
+              </ErrorBoundary>
+            )} />
+          </Switch>
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
+
+  // Handle public seller catalogue route - accessible without authentication
+  if (isPublicCatalogueRoute) {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={<PageLoadingSpinner />}>
+          <Switch>
+            <Route path="/catalogue/:sellerId" component={() => (
+              <ErrorBoundary>
+                <CataloguePage />
               </ErrorBoundary>
             )} />
             <Route component={() => (
@@ -476,6 +548,8 @@ function Router() {
 }
 
 function App() {
+  const mobileKeyboardValue = useMobileKeyboardProvider();
+
   useEffect(() => {
     setupGlobalErrorHandler();
 
@@ -489,15 +563,18 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <ComparisonProvider>
-            <TooltipProvider>
-              <OfflineIndicator />
-              <Toaster />
-              <Router />
-              <ChatBot />
-              <CompareFloatingButton />
-              <BackToTop />
-              <PWAInstallPrompt />
-            </TooltipProvider>
+            <MobileKeyboardContext.Provider value={mobileKeyboardValue}>
+              <TooltipProvider>
+                <OfflineIndicator />
+                <Toaster />
+                <Router />
+                <ChatBot />
+                <CompareFloatingButton />
+                <BackToTop />
+                <PWAInstallPrompt />
+                <IOSInstallPrompt />
+              </TooltipProvider>
+            </MobileKeyboardContext.Provider>
           </ComparisonProvider>
         </ThemeProvider>
       </QueryClientProvider>

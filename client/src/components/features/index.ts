@@ -6,4 +6,5 @@ export { LocationBadge, DistanceBadge, SellerLocationBadge, default as LocationB
 export { VerificationBadge, getUserBadgeType, UserBadges, type VerificationType } from "./VerificationBadge";
 export { SponsoredAdCard } from "./SponsoredAdCard";
 export { UserActionsMenu } from "./UserActionsMenu";
-export { ChatBot } from "./ChatBot";
+export { default as ChatBot } from "./ChatBot";
+export { IOSInstallPrompt } from "./PWAInstallPrompt";

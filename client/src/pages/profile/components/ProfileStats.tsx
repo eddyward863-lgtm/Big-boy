@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Heart, Eye } from "lucide-react";
 import { formatCount } from "../utils";
 import type { FollowStats } from "../types";
 import { FollowersDialog } from "./FollowersDialog";
@@ -32,7 +33,7 @@ export function ProfileStats({ followStats, userId, shouldHide = false }: Profil
 
   return (
     <>
-      <div className="flex items-center gap-4 text-sm">
+      <div className="flex items-center gap-4 text-sm flex-wrap">
         <button 
           className="hover:underline"
           onClick={handleOpenFollowing}
@@ -49,6 +50,16 @@ export function ProfileStats({ followStats, userId, shouldHide = false }: Profil
           <span className="font-semibold">{formatCount(followStats?.followerCount || 0)}</span>
           <span className="text-muted-foreground ml-1">Followers</span>
         </button>
+        <span className="flex items-center gap-1" data-testid="text-likes-received">
+          <Heart className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="font-semibold">{formatCount(followStats?.likesReceivedCount || 0)}</span>
+          <span className="text-muted-foreground">Likes</span>
+        </span>
+        <span className="flex items-center gap-1" data-testid="text-profile-views">
+          <Eye className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="font-semibold">{formatCount(followStats?.profileViewsCount || 0)}</span>
+          <span className="text-muted-foreground">Views</span>
+        </span>
       </div>
 
       {openDialog && (
