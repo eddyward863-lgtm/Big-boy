@@ -1,0 +1,225 @@
+AI CHATBOT OVERLAPPING POST BUTTON
+File: client/src/components/features/ChatBot/index.tsx line 111
+Problem: FAB button overlaps with CreatePostButton on mobile in The Plug
+Solution: Change bottom-20 to bottom-36 for mobile spacing
+POST COMMENTS NOT SHOWING
+File: client/src/pages/post-detail/index.tsx
+Problem: Comments don't load or display in threaded view like Twitter/X
+Solution: Fix comment fetching in usePostDetail hook and ensure all replies are visible
+SECRET MESSAGES SCROLL AND RATE LIMIT
+File: client/src/pages/secret-messages/components/MessagesList.tsx
+Problem: Cannot scroll in received messages, rate limit errors showing
+Solution: Wrap content in ScrollArea component and check rate limiting logic in backend
+SECRET MESSAGE LINK DOESNT EXIST ERROR
+Problem: Created links show as non-existent when accessed
+Solution: Debug link validation in server/routes/secret-messages.ts
+CONFESSIONS NOT PUBLISHING IMMEDIATELY
+File: server/routes/confessions.ts
+Problem: Confessions require moderation before appearing
+Solution: Remove approval requirement so confessions publish immediately. Also fix comments in CommentsSheet.tsx
+CHAT KEYBOARD LAYOUT BREAKING ON MOBILE
+Problem: When iPhone keyboard opens, the chat layout breaks completely - navigation bar appears mid-screen, chat content collapses
+Solution: Use 100dvh instead of 100vh for container height, add visualViewport API listener for keyboard resize, hide bottom navigation when input is focused
+PART B: SMARTER ALGORITHM IMPLEMENTATION
+
+Current State: Basic algorithm using location proximity plus recency plus engagement score
+Goal: AI-powered personalization like TikTok and Instagram
+
+Files to Modify:
+
+server/storage/social/social.storage.ts (getSocialPostsWithAlgorithm function)
+Create new folder: server/storage/recommendations/
+LOCATION-BASED PRIORITY (Expanding Radius):
+
+0-5km from Campus: Add 2000 points (highest priority)
+5-50km Ado-Ekiti area: Add 1500 points
+50-100km Ekiti State: Add 1000 points
+100-250km Southwest Nigeria: Add 500 points
+250-500km Rest of Nigeria: Add 200 points
+500km and beyond: Add 50 points
+USER INTEREST PROFILING:
+
+Track which hashtags user engages with most
+Track which categories user likes and comments on
+Store in userSettings.preferences as JSON with interests array and likedHashtags array
+COLLABORATIVE FILTERING:
+
+Implement "Users who liked X also liked Y" logic
+Find similar users based on follow and like patterns
+Recommend content from accounts that similar users follow
+CONTENT-BASED RECOMMENDATIONS:
+
+Analyze post content for keywords and categories
+Match with user's historical engagement
+Boost posts with matching keywords
+ENGAGEMENT DECAY:
+
+Recent likes worth more than old likes
+Posts lose ranking score over time with half-life of 12 hours
+Formula: score equals baseScore multiplied by exponential decay based on hours old
+DIVERSITY INJECTION:
+
+Do not show same author consecutively
+Mix followed accounts with discovery content in 70/30 ratio
+Include trending posts from outside user's bubble
+PART C: UNIFIED FEED WITH CROSS-CONTENT DISCOVERY
+
+Goal: Create a smart feed that mixes posts, products, novels, entertainment, hostels, and study materials
+
+FEED CONTENT SOURCES:
+
+Social Posts: Always appear in feed from followed users plus discovery
+Products: Sometimes appear when promoted OR randomly discovered OR shared to feed
+Novels: Sometimes appear when trending/new releases OR promoted OR shared
+Entertainment: Sometimes appear when popular movies/music OR promoted
+Hostels: Sometimes appear when near user location OR promoted
+Study Materials: Sometimes appear when matching user's department OR promoted
+Stories: Sometimes appear from followed users only, unless shared to feed
+LUCKY DISCOVERY SYSTEM (Random Injection):
+
+Every 10th feed item equals random discovery from another section
+30 percent chance: trending product
+25 percent chance: popular novel chapter
+20 percent chance: trending entertainment
+15 percent chance: hostel near campus
+10 percent chance: study material for user's department
+SHARE TO FEED FEATURE:
+
+Any content owner can click "Share to Feed" button
+Creates a social post with embedded content preview
+Only then it appears in followers' feeds
+Without sharing, content stays in its own section only
+PART D: ADMIN AD PLATFORM (Promotion System)
+
+Goal: Allow admins to promote any content type and have it appear in feeds
+
+CREATE NEW DATABASE TABLES:
+
+promoted_content table with fields: id, content_type (product/novel/entertainment/hostel/study_material/post), content_id, promoted_by, promotion_type (paid/featured/spotlight/banner), budget, spent, impressions, clicks, starts_at, expires_at, target_location, target_departments, status, created_at
+promotion_analytics table with fields: id, promotion_id, event_type (impression/click/conversion), user_id, created_at
+ADMIN DASHBOARD FEATURES:
+
+Promote Product: Select product, set budget, target audience at /admin/promotions
+Promote Novel: Feature novel in library plus feed
+Promote Entertainment: Spotlight movie or music in entertainment section
+Promote Hostel: Show hostel to students searching for accommodation
+Promote Study Material: Target by department
+Analytics: Views, clicks, conversions per promotion at /admin/promotions/analytics
+Bulk Promote: Promote multiple items at once
+PROMOTION TYPES:
+
+Featured: Appears at top of relevant section, free, admin choice
+Spotlight: Appears in unified feed, costs tokens
+Banner: Shows as banner ad on homepage, premium option
+Boosted: Higher ranking in search results, costs tokens
+SELF-SERVICE PROMOTION FOR SELLERS AND CREATORS:
+
+Sellers can pay tokens to boost their products
+Novel writers can promote their novels
+Cost: 100 tokens per 1000 impressions
+Budget control: Set daily and total limits
+PART E: PAYMENT AND TOKEN SYSTEM ENHANCEMENTS
+
+TOKEN PRICING WITH BONUSES:
+
+1,000 tokens equals 100 Naira with no bonus
+5,000 tokens equals 450 Naira with 10 percent bonus (500 free tokens)
+10,000 tokens equals 850 Naira with 15 percent bonus (1,500 free tokens)
+25,000 tokens equals 2,000 Naira with 20 percent bonus
+50,000 tokens equals 3,750 Naira with 25 percent bonus
+100,000 tokens equals 7,000 Naira with 30 percent bonus
+REVENUE SPLITS:
+
+Gift sent: Creator gets 70 percent, Platform gets 30 percent
+Product sale: Seller gets 90 percent, Platform gets 10 percent commission
+Novel unlock: Creator gets 80 percent, Platform gets 20 percent
+Tip/Support: Creator gets 85 percent, Platform gets 15 percent
+Promotion purchase: Platform gets 100 percent
+Subscription: Platform gets 100 percent
+SUBSCRIPTION SYSTEM:
+
+Create subscriptions table
+Premium tier: 2,000 Naira per month for ad-free experience, badges, priority support
+Creator tier: 5,000 Naira per month for analytics, promotion tools, verification
+WITHDRAWAL RULES:
+
+Minimum withdrawal: 5,000 Naira
+Processing time: 24 to 48 hours
+KYC required for withdrawals over 50,000 Naira
+Maximum daily withdrawal: 500,000 Naira
+ANTI-FRAUD MEASURES:
+
+Daily transaction limits per user
+Velocity checks for too many transactions
+Device fingerprinting
+IP-based restrictions
+PART F: GIFT CARDS SYSTEM
+
+GIFT CARD VARIETIES (10,000+ tokens minimum):
+
+Birthday Gift Card: 10,000 tokens with birthday decorations
+Graduation Gift Card: 15,000 tokens with graduation cap design
+Love Gift Card: 12,000 tokens with hearts and romantic design
+Thank You Gift Card: 10,000 tokens with appreciation theme
+Celebration Gift Card: 20,000 tokens with party decorations
+Support Gift Card: 25,000 tokens with encouragement theme
+Premium Gift Card: 50,000 tokens with luxury gold design
+SEND GIFTS EVERYWHERE:
+
+Add Send Gift button to The Plug posts in FeedItem.tsx
+Add Send Gift button to chat messages in MessageInput.tsx
+Add Send Gift button to novel pages
+Add Send Gift button to entertainment media detail
+Add Send Gift button to community posts
+Allow sending by username OR user ID
+PART G: ADDITIONAL FEATURES
+
+PRODUCT ENHANCEMENTS:
+
+Add videos column to products schema as text array
+Add images and videos columns to reviews schema
+Update product listing forms to accept video uploads
+Allow buyers to add photos and videos in reviews
+Show seller's historical reviews
+PROFILE PAGE ENHANCEMENTS:
+
+Add likesReceivedCount to track total likes received
+Add profileViewsCount to track profile visits
+Add isProfilePublic toggle for privacy
+Add share profile button
+Add activity center showing recent actions
+Add audience control settings
+Add language preference
+Add auto-captions toggle for videos
+Add text size adjustment
+GUEST ACCESS:
+
+Make secret links accessible to non-logged-in users
+Make seller catalogues publicly viewable
+Add public routes that bypass authentication for these endpoints
+REAL-TIME FEATURES:
+
+Implement React Query refetchInterval of 30 seconds for feeds
+Add WebSocket connection for real-time updates in The Plug, Messages, and Notifications
+Optimize image loading with lazy loading
+PWA AND IPHONE SUPPORT:
+
+Update client/index.html with proper iOS meta tags for Add to Home Screen
+Create settings section for notification preferences
+Add install prompt for iOS Safari
+ADMIN DASHBOARD ENHANCEMENTS:
+
+Add Flash Sales Management tab to add and remove products from sales
+Add Content Moderation queue
+Add Advanced Analytics with charts and revenue data
+Add User Reports management
+KYC VERIFICATION:
+
+Implement real NIN verification API integration in server/routes/kyc/index.ts
+Implement real face comparison API
+Add product video support in schema and forms
+• Task 14: Make seller catalogues publicly viewable without login
+• Task 15: Fix post comments threading like X/Twitter
+
+
+There should be flash sales toggle too in admin to on or off
