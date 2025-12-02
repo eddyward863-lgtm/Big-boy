@@ -17,24 +17,30 @@ function ShareProfileButton({ username, fullName }: { username: string; fullName
   
   const handleShare = async () => {
     const profileUrl = `${window.location.origin}/profile/${username}`;
-    const shareData = {
-      title: `${fullName} on EKSU Marketplace`,
-      text: `Check out ${fullName}'s profile on EKSU Marketplace`,
-      url: profileUrl,
-    };
     
-    if (navigator.share && navigator.canShare(shareData)) {
-      try {
-        await navigator.share(shareData);
-      } catch (err) {
-        if ((err as Error).name !== 'AbortError') {
-          await navigator.clipboard.writeText(profileUrl);
-          toast({ title: "Profile link copied!" });
+    try {
+      if (typeof navigator.share === 'function') {
+        const shareData = {
+          title: `${fullName} on EKSU Marketplace`,
+          text: `Check out ${fullName}'s profile on EKSU Marketplace`,
+          url: profileUrl,
+        };
+        
+        const canShare = typeof navigator.canShare === 'function' ? navigator.canShare(shareData) : true;
+        if (canShare) {
+          await navigator.share(shareData);
+          return;
         }
       }
-    } else {
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') return;
+    }
+    
+    try {
       await navigator.clipboard.writeText(profileUrl);
       toast({ title: "Profile link copied!" });
+    } catch {
+      toast({ title: "Unable to share", variant: "destructive" });
     }
   };
 

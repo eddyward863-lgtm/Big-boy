@@ -702,14 +702,19 @@ export default function SellerDashboard() {
   const { user, isLoading: authLoading, isSeller } = useAuth();
   const { toast } = useToast();
   const [salesPeriod, setSalesPeriod] = useState("7");
-  const [vacationMode, setVacationMode] = useState(false);
+
+  const { data: vacationModeData } = useQuery<{ enabled: boolean; endDate: string | null; message: string | null }>({
+    queryKey: ["/api/users/me/vacation-mode"],
+    enabled: isSeller,
+  });
+  const vacationMode = vacationModeData?.enabled ?? false;
 
   const vacationModeMutation = useMutation({
     mutationFn: async (enabled: boolean) => {
-      return await apiRequest("PATCH", "/api/seller/vacation-mode", { enabled });
+      return await apiRequest("PUT", "/api/users/me/vacation-mode", { enabled });
     },
     onSuccess: (_, enabled) => {
-      setVacationMode(enabled);
+      queryClient.setQueryData(["/api/users/me/vacation-mode"], { enabled, endDate: null, message: null });
       queryClient.invalidateQueries({ queryKey: ["/api/products/my-listings"] });
       toast({
         title: enabled ? "Vacation Mode Enabled" : "Vacation Mode Disabled",
